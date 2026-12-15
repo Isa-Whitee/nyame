@@ -1,62 +1,98 @@
 # Nyame
 
-Nyame turns messy, scattered data into one connected picture. Two parts:
-
-- **Explore any data:** drop in any tables (CSV, TSV, JSON). Nyame works out what every column holds,
-  discovers which files describe the same things, links them into one model, draws the links as a graph,
-  and finds clashes (two things overlapping in time while sharing a room, a person, a vehicle).
-- **Case analysis:** for investigation files (sightings, tips, statements), it builds a timeline,
-  flags contradictions between sources and connects shared details.
+Nyame turns messy, scattered data into one connected picture. Drop in a pile of files and it works out
+what's in them, links them together, draws the links, and flags what doesn't add up, with every finding
+traced back to the file and line it came from.
 
 Named after Nyame, the all-seeing sky god of the Akan peoples.
 
-**All data in this repository is synthetic. Every person, place and event is fictional.**
+**Demo video (80 seconds):** [docs/nyame_demo.mp4](docs/nyame_demo.mp4)
 
-## Status
+![Link graph of a fictional case](docs/images/case_graph.png)
 
-- [x] Upload any mix of files in the dashboard, or open a saved case folder
-- [x] Detect what each file is by its content, not its name: sightings tables, tips tables, documents, images
-- [x] Read CSV, TSV, JSON and plain text; report empty, broken and unsupported files instead of skipping them
-- [x] Normalize messy columns, shorthand, clothing, vehicles and 7+ time formats into clean records
-- [x] Pull times, clothing and vehicles out of plain-English statements and notes
-- [x] One timeline, with rule-based flags for place, clothing and time conflicts
-- [x] Connect sightings, tips and statements that share a detail (same clothing, same vehicle)
-- [x] Link graph: events, places, sources, clothing, vehicles, tips, statements and flags as one interactive web, with focus on any one thing
-- [x] Streamlit dashboard (dark theme, tabs): overview, link graph, timeline, flags, connections, tips, files and problems
-- [x] General engine: profiles any table, discovers links between files (ID columns too), follows links like a database join, finds double-bookings, time view
-- [x] Tested on real public data: 930 NYC departures on the Feb 8, 2013 blizzard day (BTS/FAA/NOAA via nycflights13)
-- [ ] Places and people in plain text, per-person rules, SQLite storage and search, PDF and images
+## What it does
+
+### Explore any data
+Upload any tables (CSV, TSV, JSON). Nobody tells Nyame the structure.
+
+1. **Profiles every column** from its values: time, time stored as a number (`517` = 5:17), date, number,
+   days of the week (`MWF`, `Tue/Thu`, `Sat`), ID key, shared thing, or free text.
+2. **Discovers links between files** by comparing values, even when the columns have different names
+   (`flights.origin` and `flights.dest` both link to `airports.faa`).
+3. **Follows links like a database join**, using only the row where a value is unique.
+4. **Finds clashes:** two rows that overlap in time while sharing something that can't be in two places
+   at once (a room, an employee, an aircraft). You choose which things count.
+
+**Tested on real public data:** 930 NYC departures on February 8, 2013, the day the Nemo blizzard hit
+(U.S. BTS, FAA and NOAA data via the open `nycflights13` dataset). Nyame found the 7 joins across 5 files
+on its own and flagged **18 aircraft booked on two flights at the same time**. Each one turned out to be a
+flight that flew plus a cancelled flight still assigned to the same plane.
+
+| Data model it built | Everything linked to aircraft N613JB | Aircraft clashes over the day |
+|---|---|---|
+| ![](docs/images/explore_model.png) | ![](docs/images/explore_focus.png) | ![](docs/images/explore_time.png) |
+
+### Case analysis
+For investigation files (sightings, tips, statements, notes, in any format and with any file names):
+
+- decides what each file is by **reading it**, not by its name
+- pulls times, clothing and vehicles out of plain-English statements
+  (`"like 830? maybe 8:45... changed into his red hoodie"` becomes 8:30 PM, approximate, red hoodie)
+- builds one timeline and flags contradictions between sources for **human review**
+- connects sightings, tips and statements that share a detail
+- reports every empty, broken, duplicate or unsupported file instead of skipping it silently
+
+| Overview | Focus: everything linked to the keycard reader |
+|---|---|
+| ![](docs/images/case_overview.png) | ![](docs/images/case_graph_focus.png) |
+
+All case data in this repository is **fictional**, made up for testing.
 
 ## Run it
-
-From the project folder:
 
 ```
 python3 -m pip install -r requirements.txt
 streamlit run src/app.py        # the dashboard
-python3 src/analyze.py          # the same results in the terminal
+python3 src/analyze.py          # case analysis in the terminal
 ```
 
-## Project structure
+## Tests
 
 ```
-data/raw/        synthetic example cases (clean and messy versions)
-data/uploads/    files uploaded in the dashboard (kept off GitHub)
-src/ingest.py    Layer 1: list every file in a case folder
-src/detect.py    Layer 1b: decide what each file is from its contents
-src/normalize.py Layer 2: turn messy tables into clean records
-src/extract.py   Layer 2b: pull times, clothing and vehicles out of text
-src/analyze.py   Layer 3: timeline, conflict flags, connected details
-src/graph.py     Layer 4: the case as a web of linked things
-src/graph_view.py draws the graph for the dashboard
-src/explore.py   the general engine for any tables
-src/app.py       the dashboard (pages in src/views/)
-data/examples/   sample datasets for Explore any data
-tests/           automated tests
-docs/            plan and project brief
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest
+```
+
+63 tests cover time and date parsing, reading sentences, column profiling, link discovery, the join rule,
+clash detection, the link graph, and the example cases. Every bug found during development has a test.
+
+## How it's built
+
+```
+src/ingest.py      list every file in a folder
+src/detect.py      decide what each file is from its contents
+src/normalize.py   turn messy tables into clean, labeled records
+src/extract.py     pull times, clothing and vehicles out of text
+src/analyze.py     timeline, conflict flags, connected details (case analysis)
+src/explore.py     the general engine for any tables
+src/graph.py       the data as a web of linked things
+src/graph_view.py  draws the graph (vis-network)
+src/app.py         the dashboard (pages in src/views/)
+tests/             pytest tests
+data/raw/          fictional example cases
+data/examples/     example datasets (class schedule; real 2013 NYC flights)
 ```
 
 ## Ground rules
 
-Synthetic data only during development. No profiles of private individuals, no suspect
-identification. Every flag is for human review, never a conclusion.
+- No profiles of private individuals and no suspect identification. Every flag is for human review,
+  never a conclusion.
+- Each visitor's uploads stay private to their own session.
+- Text from uploaded files is escaped before it reaches the browser.
+
+## Known limits
+
+- Reads CSV, TSV, JSON and plain text. Not yet Excel, PDF or images.
+- Links on exact values: `PHYS 351` and `Physics 351` don't match yet.
+- No time zones yet: flight arrival times are local to the destination.
+- In statements, it finds times, clothing and vehicles, not yet places or people.

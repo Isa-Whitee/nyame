@@ -7,7 +7,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from explore import (DAY_NAMES, DAY_ORDER, build_data_graph, build_model_graph, clock_text, default_exclusive,
+from explore import (DAY_NAMES, DAY_ORDER, build_data_graph, build_model_graph, clock_text, default_calendars,
+                     default_exclusive,
                      discover_links, find_overlaps, load_tables, schedule_rows)
 from graph_view import graph_html
 
@@ -61,16 +62,15 @@ graph, styles = build_data_graph(tables, kinds)
 items = schedule_rows(tables, kinds)
 
 table_names = [t["name"] for t in tables]
-default_calendars = [n for n in table_names if any(w in n.lower() for w in ("my", "plan", "calendar"))]
 calendars = st.sidebar.multiselect("Tables that are one calendar (flag any overlap)", table_names,
-                                   default=default_calendars, key=f"calendars-{name}")
+                                   default=default_calendars(table_names), key=f"calendars-{name}")
 kind_names = sorted(set(kinds.values()))
 exclusive = st.sidebar.multiselect("Things that can't be in two places at once", kind_names,
                                    default=default_exclusive(kind_names), key=f"exclusive-{name}")
 clashes = find_overlaps(items, set(calendars), set(exclusive))
 
 # ---------- Header ----------
-st.markdown(f"### {name.replace('_', ' ')}")
+st.markdown("### " + ("Your uploaded files" if kind == "Uploaded" else name.replace("_", " ")))
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Tables", len(tables))
 c2.metric("Rows", sum(len(t["rows"]) for t in tables))
@@ -93,7 +93,10 @@ with tabs[0]:
         table([{"kind": k, "found in": ", ".join(v)} for k, v in sorted(by_kind.items())])
     with right:
         st.markdown("#### Links between files")
-        table(links) if links else st.info("No shared values between files.")
+        if links:
+            table(links)
+        else:
+            st.info("No shared values between files.")
     st.markdown("#### Every column")
     table([{"table": t["name"], "column": c, "Nyame thinks it holds": t["profile"][c],
             "example": next((row.get(c) for _, row in t["rows"] if row.get(c)), "")}

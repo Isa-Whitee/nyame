@@ -293,6 +293,12 @@ def schedule_rows(tables, kinds):
     return items
 
 
+def default_calendars(table_names):
+    """Tables that look like one person's calendar: 'my_plan.csv', 'calendar.json'. Whole words only, so not 'planes.csv'."""
+    words = ("my", "plan", "calendar", "schedule", "mine")
+    return [n for n in table_names if set(re.split(r"[^a-z]+", n.lower())) & set(words)]
+
+
 def default_exclusive(kind_names):
     """Nyame's first guess at which kinds of things can't be in two places at once."""
     return sorted(k for k in kind_names if any(h in k for h in EXCLUSIVE_HINTS))

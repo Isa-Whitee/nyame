@@ -52,6 +52,9 @@ def graph_html(g, height=680, styles=None):
     interaction: {{ hover: true, tooltipDelay: 120 }},
     edges: {{ smooth: {{ type: "continuous" }} }},
   }};
-  const net = new vis.Network(document.getElementById("net"), data, options);
+  const box = document.getElementById("net");
+  const net = new vis.Network(box, data, options);
   net.once("stabilizationIterationsDone", () => net.fit());
+  // A graph drawn inside a hidden tab has no size yet. Re-fit it whenever its box changes size.
+  new ResizeObserver(() => {{ if (box.offsetWidth > 0) {{ net.redraw(); net.fit(); }} }}).observe(box);
 </script></body></html>"""

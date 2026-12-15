@@ -8,3 +8,7 @@ textColor = "#e6edf3"
 [server]
 # Keep uploads small on the public app (megabytes)
 maxUploadSize = 20
+
+[client]
+# Hide the developer toolbar (Deploy button) for visitors
+toolbarMode = "viewer"

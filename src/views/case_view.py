@@ -69,7 +69,7 @@ flagged_ids = {record_id(r) for f in flags for r in f["records"]}
 graph = build_graph(case)
 
 # ================= Header =================
-st.markdown(f"### {name}")
+st.markdown("### " + ("Your uploaded case" if kind == "Uploaded" else name))
 c1, c2, c3, c4, c5, c6 = st.columns(6)
 c1.metric("Files read", sum(f["kind"] in ("sightings", "tips", "document") for f in case["files"]))
 c2.metric("Events", len(timeline))
