@@ -88,7 +88,10 @@ GPA = re.compile(r"\bgpa\b[^\d]{0,12}(\d\.\d{1,2})|(\d\.\d{1,2})\s*(?:/\s*4\.0+)
 ROLE_WORDS = {"intern", "engineer", "manager", "analyst", "director", "developer", "assistant", "specialist",
               "technician", "lead", "researcher", "officer", "consultant", "coordinator", "scientist", "founder",
               "president", "associate", "designer", "teacher", "tutor", "fellow", "architect", "administrator",
-              "representative", "supervisor", "programmer", "head", "chief", "owner", "volunteer", "member"}
+              "representative", "supervisor", "programmer", "head", "chief", "owner", "volunteer", "member",
+              "cook", "chef", "server", "cashier", "clerk", "bartender", "barista", "nurse", "driver", "mechanic",
+              "electrician", "operator", "agent", "instructor", "professor", "trainer", "accountant", "attorney",
+              "editor", "writer", "dishwasher", "host", "manager", "guard", "detective", "sergeant", "captain"}
 ORG_WORDS = {"inc", "llc", "corp", "corporation", "company", "co", "university", "college", "institute",
              "school", "group", "labs", "lab", "laboratory", "agency", "department", "electronics", "energy",
              "space", "systems", "technologies", "aerospace", "foundation", "association", "bank", "hospital"}
@@ -239,6 +242,8 @@ def extract_facts(doc):
     facts = []
     owner = owners(doc)
     for index, line in enumerate(doc["lines"]):
+        if line["text"].strip().startswith("["):
+            continue  # banner lines like [FICTIONAL PRACTICE DATA] are labels, not facts
         for kind, key, as_written in facts_in_line(line["text"]):
             if not key:
                 continue
