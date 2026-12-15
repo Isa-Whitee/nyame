@@ -1,6 +1,6 @@
 """
 Layer 2: normalize.
-Turns a messy sightings spreadsheet into clean records that all have the same labels.
+Turns messy sightings and tips spreadsheets into clean records that all have the same labels.
 """
 import csv
 import re
@@ -9,9 +9,14 @@ from datetime import datetime, timedelta
 # Different files use different column names for the same thing.
 # Each messy name (lowercase) points to Nyame's standard name.
 COLUMN_NAMES = {
+    "tip_id": "tip_id", "id": "tip_id",
+    "received": "date", "date": "date",
+    "caller_type": "caller", "from": "caller",
+    "tip": "tip",
+    "reliability": "rating", "rating": "rating",
     "datetime": "time", "time": "time", "when": "time",
     "location": "place", "where": "place", "place": "place",
-    "source": "source", "who said": "source", "from": "source",
+    "source": "source", "who said": "source",
     "description": "description", "what": "description",
     "clothing": "clothing", "wearing": "clothing",
 }
@@ -76,6 +81,26 @@ def parse_time(text, case_date):
         time += timedelta(days=1)
     return time, approximate
 
+def parse_date(text, case_date):
+    """Turns '2026-03-16', '3/16' or 'march 18' into a real date. Returns None if it can't."""
+    raw = (text or "").strip().lower()
+    if raw == "":
+        return None
+
+    formats = ["%Y-%m-%d", "%m/%d", "%B %d"]
+    for fmt in formats:
+        try:
+            date = datetime.strptime(raw, fmt)
+        except ValueError:
+            continue
+        if fmt != "%Y-%m-%d":
+            date = date.replace(year=case_date.year)
+        return date
+
+    return None
+    
+    
+
 
 def read_records(file_path, case_date):
     """Reads a sightings file and returns a list of clean records, plus rows it couldn't read."""
@@ -119,3 +144,57 @@ def read_records(file_path, case_date):
         })
 
     return records, unreadable
+
+
+def read_tips(file_path, case_date):
+    """Reads a tips file. Returns clean tips, plus notes about rows that had problems."""
+    with open(file_path, "r") as f:
+        lines = f.readlines()
+
+    # Skip banner lines and blank lines at the top.
+    start = 0
+    while start < len(lines) and (lines[start].strip() == "" or lines[start].startswith("[")):
+        start += 1
+
+    reader = csv.DictReader(lines[start:])
+    tips = []
+    problems = []
+
+    for row_number, row in enumerate(reader, start=start + 2):
+        # Extra values that don't fit any column end up under the key None.
+        if None in row:
+            problems.append(f"line {row_number}: extra data that fits no column: {row[None]}")
+
+        record = {}
+        for column, value in row.items():
+            if column is None:
+                continue
+            standard = COLUMN_NAMES.get(column.strip().lower())
+            if standard:
+                record[standard] = (value or "").strip()
+
+        date = parse_date(record.get("date"), case_date)
+        if date is None:
+            problems.append(f"line {row_number}: date missing or unreadable: '{record.get('date', '')}'")
+
+        tips.append({
+            "tip_id": record.get("tip_id", ""),
+            "date": date,
+            "caller": clean_text(record.get("caller")),
+            "tip": clean_text(record.get("tip")),
+            "rating": clean_text(record.get("rating")) or "unrated",
+            "source_file": file_path,
+            "line": row_number,
+        })
+
+    return tips, problems
+
+
+if __name__ == "__main__":
+    case_date = datetime(2026, 3, 14)
+    tips, problems = read_tips("data/raw/case_MOCK-017_messy/tips export (2).csv", case_date)
+    for tip in tips:
+        print(tip["tip_id"], "|", tip["date"], "|", tip["caller"], "|", tip["tip"], "|", tip["rating"])
+    print()
+    for problem in problems:
+        print("PROBLEM:", problem)
