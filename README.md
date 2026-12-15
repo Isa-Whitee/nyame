@@ -16,8 +16,9 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 - [x] Pull times, clothing and vehicles out of plain-English statements and notes
 - [x] One timeline, with rule-based flags for place, clothing and time conflicts
 - [x] Connect sightings, tips and statements that share a detail (same clothing, same vehicle)
-- [x] Streamlit dashboard: timeline chart, flags, connections, tips, data problems
-- [ ] Places and people in plain text, SQLite storage and search, relationship graph, PDF and images
+- [x] Link graph: events, places, sources, clothing, vehicles, tips, statements and flags as one interactive web, with focus on any one thing
+- [x] Streamlit dashboard (dark theme, tabs): overview, link graph, timeline, flags, connections, tips, files and problems
+- [ ] Places and people in plain text, per-person rules, SQLite storage and search, PDF and images
 
 ## Run it
 
@@ -39,6 +40,8 @@ src/detect.py    Layer 1b: decide what each file is from its contents
 src/normalize.py Layer 2: turn messy tables into clean records
 src/extract.py   Layer 2b: pull times, clothing and vehicles out of text
 src/analyze.py   Layer 3: timeline, conflict flags, connected details
+src/graph.py     Layer 4: the case as a web of linked things
+src/graph_view.py draws the graph for the dashboard
 src/app.py       Layer 5: the dashboard
 tests/           automated tests
 docs/            plan and project brief

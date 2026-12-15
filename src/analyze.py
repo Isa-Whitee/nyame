@@ -33,8 +33,8 @@ def check_work_shift(timeline):
     for r in timeline:
         if start["time"] < r["time"] < end["time"] and not same_place(r["place"], start["place"]):
             message = (
-                f"{r['source']} puts him at '{r['place']}' at {r['time']:%I:%M %p}, "
-                f"but {start['source']} and {end['source']} put him at '{start['place']}' "
+                f"{r['source']} puts the subject at '{r['place']}' at {r['time']:%I:%M %p}, "
+                f"but {start['source']} and {end['source']} put the subject at '{start['place']}' "
                 f"from {start['time']:%I:%M %p} to {end['time']:%I:%M %p}."
             )
             flags.append(make_flag("Place conflict", message, [start, r, end]))
