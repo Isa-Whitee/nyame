@@ -1,6 +1,6 @@
 """
 Layer 5: the Nyame dashboard.
-Run from the project folder with:   streamlit run src/app.py
+Run from the project folder with:   python3 -m streamlit run src/app.py
 """
 import os
 from datetime import date, datetime
@@ -12,7 +12,8 @@ import streamlit as st
 from analyze import build_case
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_FOLDER = os.path.join(PROJECT_FOLDER, "data", "raw")
+EXAMPLES_FOLDER = os.path.join(PROJECT_FOLDER, "data", "raw")
+UPLOADS_FOLDER = os.path.join(PROJECT_FOLDER, "data", "uploads")
 
 KIND_COLORS = {
     "Place conflict": "#d1495b",
@@ -28,77 +29,125 @@ def record_id(r):
     return f"{r['source_file']}:{r['line']}"
 
 
-# ---------- Sidebar: pick a case ----------
+def short_path(path):
+    return os.path.relpath(path, PROJECT_FOLDER)
+
+
+def list_cases(folder):
+    if not os.path.isdir(folder):
+        return []
+    return sorted(name for name in os.listdir(folder) if os.path.isdir(os.path.join(folder, name)))
+
+
+# ---------- Sidebar: upload files or pick a case ----------
 st.sidebar.title("Nyame")
 st.sidebar.caption("Sees the whole case.")
 
-case_names = sorted(
-    name for name in os.listdir(DATA_FOLDER)
-    if os.path.isdir(os.path.join(DATA_FOLDER, name))
+st.sidebar.subheader("Upload case files")
+uploaded = st.sidebar.file_uploader(
+    "Drop in any mix of files: spreadsheets, notes, statements, images",
+    accept_multiple_files=True,
 )
-case_name = st.sidebar.selectbox("Case folder", case_names)
+if uploaded and st.sidebar.button("Analyze these files", type="primary"):
+    new_folder = os.path.join(UPLOADS_FOLDER, datetime.now().strftime("upload-%Y%m%d-%H%M%S"))
+    os.makedirs(new_folder, exist_ok=True)
+    for file in uploaded:
+        safe_name = os.path.basename(file.name)
+        with open(os.path.join(new_folder, safe_name), "wb") as out:
+            out.write(file.getbuffer())
+    st.session_state["case"] = "Uploaded: " + os.path.basename(new_folder)
+
+st.sidebar.subheader("Or open a saved case")
+choices = ["Example: " + c for c in list_cases(EXAMPLES_FOLDER)] + ["Uploaded: " + c for c in list_cases(UPLOADS_FOLDER)]
+if st.session_state.get("case") not in choices:
+    st.session_state["case"] = choices[0]
+choice = st.sidebar.selectbox("Case", choices, key="case")
+kind, name = choice.split(": ", 1)
+case_folder = os.path.join(EXAMPLES_FOLDER if kind == "Example" else UPLOADS_FOLDER, name)
+
 case_day = st.sidebar.date_input("Date the case starts", date(2026, 3, 14))
 case_date = datetime(case_day.year, case_day.month, case_day.day)
+st.sidebar.caption("Times written without a date are placed on this day.")
 
 st.sidebar.divider()
-st.sidebar.warning("Synthetic practice data. Every person, place and event is fictional.")
+st.sidebar.warning("Use synthetic practice data only. Example cases are fictional.")
 
-case = build_case(os.path.join(DATA_FOLDER, case_name), case_date)
-
-# ---------- Header ----------
-st.title(f"Case {case_name}")
-if case is None:
-    st.error("No sightings file found in this case folder.")
-    st.stop()
-
+case = build_case(case_folder, case_date)
 timeline = case["timeline"]
 flags = case["flags"]
 
-flagged_ids = set()
-for flag in flags:
-    for r in flag["records"]:
-        flagged_ids.add(record_id(r))
+# ---------- Header ----------
+st.title(name)
 
-col1, col2, col3, col4 = st.columns(4)
-col1.metric("Events on the timeline", len(timeline))
-col2.metric("Flags for human review", len(flags))
-col3.metric("Tips from the public", len(case["tips"]))
-col4.metric("Data problems found", len(case["unreadable"]) + len(case["tip_problems"]))
+flagged_ids = {record_id(r) for flag in flags for r in flag["records"]}
+
+col1, col2, col3, col4, col5 = st.columns(5)
+col1.metric("Files read", sum(f["kind"] in ("sightings", "tips", "document") for f in case["files"]))
+col2.metric("Events on the timeline", len(timeline))
+col3.metric("Flags for human review", len(flags))
+col4.metric("Connected details", len(case["connections"]))
+col5.metric("Data problems", len(case["problems"]) + len(case["unreadable"]))
+
+# ---------- Files ----------
+with st.expander(f"What Nyame found in the {len(case['files'])} files", expanded=False):
+    st.caption("Nyame decides what each file is by looking inside it, not by its name.")
+    st.dataframe(
+        pd.DataFrame([{"file": f["name"], "Nyame thinks it is": f["kind"], "notes": f["note"]} for f in case["files"]]),
+        hide_index=True, width="stretch",
+    )
 
 # ---------- Visual timeline ----------
 st.subheader("Timeline")
-st.caption("Each dot is one event. Red dots are part of at least one flag. Hover a dot for details.")
+st.caption(
+    "Circles are sightings from tables: red ones are part of a flag. "
+    "Diamonds are times mentioned in statements and notes. Hover anything for details."
+)
 
-rows = []
+points = []
 for r in timeline:
-    rows.append({
-        "time": r["time"],
-        "source": r["source"],
-        "place": r["place"],
-        "what": r["description"],
+    points.append({
+        "time": r["time"], "source": r["source"], "place": r["place"], "what": r["description"],
         "clothing": r["clothing"] or "not stated",
         "as written": r["time_as_written"] + (" (approximate)" if r["approximate"] else ""),
-        "line": r["line"],
-        "status": "Flagged" if record_id(r) in flagged_ids else "No conflict",
+        "file": short_path(r["source_file"]), "line": r["line"],
+        "type": "Sighting, flagged" if record_id(r) in flagged_ids else "Sighting",
     })
-table = pd.DataFrame(rows)
+for m in case["mentions_with_time"]:
+    note = " (approximate)" if m["approximate"] else ""
+    note += " (pm assumed)" if m["assumed_pm"] else ""
+    points.append({
+        "time": m["time"], "source": m["source"], "place": "", "what": m["text"][:120],
+        "clothing": m["clothing"] or "not stated", "as written": m["time_as_written"] + note,
+        "file": short_path(m["source_file"]), "line": m["line"], "type": "Statement",
+    })
 
-chart = (
-    alt.Chart(table)
-    .mark_circle(size=260, opacity=0.9)
-    .encode(
-        x=alt.X("time:T", title="Time", axis=alt.Axis(format="%a %I:%M %p")),
-        y=alt.Y("source:N", title="Source", sort=None),
-        color=alt.Color(
-            "status:N",
-            scale=alt.Scale(domain=["Flagged", "No conflict"], range=["#d1495b", "#8d99ae"]),
-            legend=alt.Legend(title=None, orient="top"),
-        ),
-        tooltip=["time:T", "as written", "place", "what", "clothing", "source", "line"],
+if points:
+    table = pd.DataFrame(points)
+    chart = (
+        alt.Chart(table)
+        .mark_point(size=240, filled=True, opacity=0.9)
+        .encode(
+            x=alt.X("time:T", title="Time", axis=alt.Axis(format="%a %I:%M %p")),
+            y=alt.Y("source:N", title="Source", sort=None),
+            color=alt.Color(
+                "type:N",
+                scale=alt.Scale(domain=["Sighting, flagged", "Sighting", "Statement"],
+                                range=["#d1495b", "#8d99ae", "#2a9d8f"]),
+                legend=alt.Legend(title=None, orient="top"),
+            ),
+            shape=alt.Shape(
+                "type:N",
+                scale=alt.Scale(domain=["Sighting, flagged", "Sighting", "Statement"],
+                                range=["circle", "circle", "diamond"]),
+                legend=None,
+            ),
+            tooltip=["time:T", "as written", "place", "what", "clothing", "source", "file", "line"],
+        )
+        .properties(height=max(260, 34 * table["source"].nunique()))
     )
-    .properties(height=320)
-)
-st.altair_chart(chart, width="stretch")
+    st.altair_chart(chart, width="stretch")
+else:
+    st.info("No times found in these files yet.")
 
 # ---------- Flags ----------
 st.subheader(f"Flags for human review ({len(flags)})")
@@ -108,46 +157,63 @@ for number, flag in enumerate(flags, start=1):
     color = KIND_COLORS.get(flag["kind"], "#555555")
     with st.expander(f"{number}. {flag['kind']}: {flag['message']}", expanded=(number == 1)):
         st.markdown(f"<span style='color:{color}; font-weight:600'>{flag['kind']}</span>", unsafe_allow_html=True)
-        evidence = pd.DataFrame([
-            {
-                "time": f"{r['time']:%a %I:%M %p}",
-                "source": r["source"],
-                "place": r["place"],
-                "what": r["description"],
-                "clothing": r["clothing"],
-                "file": os.path.relpath(r["source_file"], PROJECT_FOLDER),
-                "line": r["line"],
-            }
-            for r in flag["records"]
-        ])
-        st.dataframe(evidence, hide_index=True, width="stretch")
+        st.dataframe(
+            pd.DataFrame([
+                {"time": f"{r['time']:%a %I:%M %p}", "source": r["source"], "place": r["place"],
+                 "what": r["description"], "clothing": r["clothing"],
+                 "file": short_path(r["source_file"]), "line": r["line"]}
+                for r in flag["records"]
+            ]),
+            hide_index=True, width="stretch",
+        )
 
-for row_number, value in case["unreadable"]:
-    st.warning(f"Couldn't read the time on line {row_number}: '{value}'")
+# ---------- Connections ----------
+st.subheader(f"Connected details ({len(case['connections'])})")
+st.caption("The same clothing or vehicle described by different sources: sightings, tips and statements. "
+           "A connection is a lead to check, not proof.")
+
+for c in case["connections"]:
+    with st.expander(f"{c['detail']}: {len(c['entries'])} mentions from {c['sources']} sources"):
+        st.dataframe(
+            pd.DataFrame([
+                {"type": e["kind"], "when": e["when"], "source": e["source"], "what it says": e["text"],
+                 "file": short_path(e["source_file"]), "line": e["line"]}
+                for e in c["entries"]
+            ]),
+            hide_index=True, width="stretch",
+        )
 
 # ---------- Tips ----------
 st.subheader(f"Tips from the public ({len(case['tips'])})")
-st.caption("Tips are unverified. Nyame keeps every tip, even from messy rows, and lists what was wrong with the data.")
-
 if case["tips"]:
-    tips_table = pd.DataFrame([
-        {
-            "tip": t["tip_id"],
-            "received": f"{t['date']:%b %d}" if t["date"] else "unknown",
-            "from": t["caller"],
-            "what they said": t["tip"],
-            "rating": t["rating"],
-            "line": t["line"],
-        }
-        for t in case["tips"]
-    ])
-    st.dataframe(tips_table, hide_index=True, width="stretch")
+    st.dataframe(
+        pd.DataFrame([
+            {"tip": t["tip_id"], "received": f"{t['date']:%b %d}" if t["date"] else "unknown",
+             "from": t["caller"], "what they said": t["tip"], "rating": t["rating"],
+             "file": short_path(t["source_file"]), "line": t["line"]}
+            for t in case["tips"]
+        ]),
+        hide_index=True, width="stretch",
+    )
 else:
-    st.info("No tips file in this case folder.")
+    st.info("No tips table found in these files.")
 
-for problem in case["tip_problems"]:
-    st.warning(f"Tips file, {problem}")
+# ---------- Statements ----------
+with st.expander(f"From statements and notes ({len(case['mentions'])} lines with a time, clothing or vehicle)"):
+    st.dataframe(
+        pd.DataFrame([
+            {"source": m["source"], "time": f"{m['time']:%a %I:%M %p}" if m["time"] else "",
+             "clothing": m["clothing"], "vehicle": m["vehicle"], "line text": m["text"],
+             "file": short_path(m["source_file"]), "line": m["line"]}
+            for m in case["mentions"]
+        ]),
+        hide_index=True, width="stretch",
+    )
 
-# ---------- Full table ----------
-with st.expander("All events as a table"):
-    st.dataframe(table.drop(columns=["status"]), hide_index=True, width="stretch")
+# ---------- Problems ----------
+problems = case["problems"] + [f"{name}, line {line}: couldn't read the time '{value}'" for name, line, value in case["unreadable"]]
+if problems:
+    st.subheader(f"Data problems ({len(problems)})")
+    st.caption("Nyame never drops data silently. Everything it skipped or doubted is listed here.")
+    for p in problems:
+        st.warning(p)

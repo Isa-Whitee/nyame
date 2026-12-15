@@ -15,3 +15,6 @@ venv/
 # Tool folders created on this laptop (AI assistant skills, editor settings)
 .agents/
 .claude/
+
+# Files people upload into the dashboard (never commit real case data)
+data/uploads/
