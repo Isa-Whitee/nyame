@@ -11,8 +11,8 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 
 - [x] Layer 1: ingest. Reads every TXT and CSV file in a case folder and its subfolders,
       finds images, handles any capitalization and warns about empty files.
-- [ ] Layer 2: structured records and normalized times
-- [ ] Layer 3: timeline and contradiction flags
+- [x] Layer 2: normalize. Messy column names, shorthand, clothing and 7 time formats become clean records with file and line kept
+- [x] Layer 3: analyze. One timeline, plus rule-based flags for place, clothing and time conflicts
 - [ ] Layer 4: relationship graph
 - [ ] Layer 5: Streamlit dashboard
 
@@ -21,7 +21,7 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 From the project folder:
 
 ```
-python3 src/ingest.py
+python3 src/analyze.py
 ```
 
 ## Project structure

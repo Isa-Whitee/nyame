@@ -1,5 +1,8 @@
+"""
+Layer 1: ingest.
+Finds and reads every file in a case folder.
+"""
 import os
-import csv
 
 
 def ingest(case_folder):
@@ -22,18 +25,5 @@ def ingest(case_folder):
                 print(f"Image file found: {file_path}")
 
 
-def read_records(file_path):
-    with open(file_path, "r") as f:
-        reader = csv.DictReader(f)
-        records = []
-        for row in reader:
-            records.append(row)
-    return records
-
-
-# ingest("data/raw/case_MOCK-017_messy")
-# ingest("data/raw/case_MOCK-017")
-
-records = read_records("data/raw/case_MOCK-017/sightings.csv")
-for record in records:
-    print(record["datetime"], "|", record["location"], "|", record["clothing"])
+if __name__ == "__main__":
+    ingest("data/raw/case_MOCK-017_messy")
