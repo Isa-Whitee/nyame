@@ -5,11 +5,12 @@ Works out what each file IS by looking inside it, not at its name.
 import os
 
 from normalize import load_rows, standard_name
+from pdf_text import describe_pdf
 
 TABLE_TYPES = (".csv", ".tsv", ".json")
 TEXT_TYPES = (".txt", ".md", ".text", ".log")
 IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".gif", ".heic", ".webp")
-LATER_TYPES = {".pdf": "PDF", ".docx": "Word", ".doc": "Word", ".xlsx": "Excel", ".xls": "Excel",
+LATER_TYPES = {".docx": "Word", ".doc": "Word", ".xlsx": "Excel", ".xls": "Excel",
                ".mp4": "video", ".mov": "video", ".mp3": "audio", ".m4a": "audio", ".wav": "audio"}
 
 
@@ -57,6 +58,8 @@ def describe_file(file_path):
         if kind == "unknown table":
             note += " (Nyame doesn't know these columns yet)"
         return kind, note
+    if extension == ".pdf":
+        return describe_pdf(file_path)
     if extension in LATER_TYPES:
         return "not supported yet", f"{LATER_TYPES[extension]} files come in Phase 2"
     if name.endswith(TEXT_TYPES) or looks_like_text(file_path):

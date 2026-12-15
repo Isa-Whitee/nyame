@@ -100,7 +100,8 @@ data/examples/     example datasets (class schedule; real 2013 NYC flights)
 
 ## Known limits
 
-- Reads CSV, TSV, JSON and plain text. Not yet Excel, PDF or images.
+- Reads CSV, TSV, JSON, plain text and text PDFs (every finding keeps its page and line). Scanned PDFs
+  have no text inside, so they are listed as needing OCR. Not yet Excel or images.
 - Links on exact values: `PHYS 351` and `Physics 351` don't match yet.
 - No time zones yet: flight arrival times are local to the destination.
 - In statements, it finds times, clothing and vehicles, not yet places or people.

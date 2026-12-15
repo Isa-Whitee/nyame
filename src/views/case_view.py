@@ -20,11 +20,18 @@ if "session_folder" not in st.session_state:
 UPLOADS_FOLDER = st.session_state["session_folder"]
 
 def record_id(r):
-    return f"{r['source_file']}:{r['line']}"
+    return f"{r['source_file']}:{r.get('page') or ''}:{r['line']}"
+
+
+def file_label(r):
+    """File name, plus the page for lines that came from a PDF."""
+    page = r.get("page")
+    return short_path(r["source_file"]) + (f", page {page}" if page else "")
 
 
 def short_path(path):
-    return os.path.relpath(path, PROJECT_FOLDER)
+    """The file's name inside the case, without the private upload folder in front."""
+    return os.path.relpath(path, case_folder)
 
 
 def list_cases(folder):
@@ -147,14 +154,14 @@ with tabs[2]:
         "time": r["time"], "source": r["source"], "place": r["place"], "what": r["description"],
         "clothing": r["clothing"] or "not stated",
         "as written": r["time_as_written"] + (" (approximate)" if r["approximate"] else ""),
-        "file": short_path(r["source_file"]), "line": r["line"],
+        "file": file_label(r), "line": r["line"],
         "type": "Sighting, flagged" if record_id(r) in flagged_ids else "Sighting",
     } for r in timeline] + [{
         "time": m["time"], "source": m["source"], "place": "", "what": m["text"][:120],
         "clothing": m["clothing"] or "not stated",
         "as written": m["time_as_written"] + (" (approximate)" if m["approximate"] else "")
                       + (" (pm assumed)" if m["assumed_pm"] else ""),
-        "file": short_path(m["source_file"]), "line": m["line"], "type": "Statement",
+        "file": file_label(m), "line": m["line"], "type": "Statement",
     } for m in case["mentions_with_time"]]
     if points:
         df = pd.DataFrame(points)
@@ -174,7 +181,7 @@ with tabs[2]:
         st.altair_chart(chart, width="stretch")
     with st.expander("All events as a table"):
         table([{"time": f"{r['time']:%a %I:%M %p}", "place": r["place"], "what": r["description"],
-                "source": r["source"], "clothing": r["clothing"], "file": short_path(r["source_file"]),
+                "source": r["source"], "clothing": r["clothing"], "file": file_label(r),
                 "line": r["line"]} for r in timeline])
 
 # ================= Flags =================
@@ -184,7 +191,7 @@ with tabs[3]:
         with st.expander(f"{number}. {f['kind']}: {f['message']}", expanded=(number == 1)):
             table([{"time": f"{r['time']:%a %I:%M %p}", "source": r["source"], "place": r["place"],
                     "what": r["description"], "clothing": r["clothing"],
-                    "file": short_path(r["source_file"]), "line": r["line"]} for r in f["records"]])
+                    "file": file_label(r), "line": r["line"]} for r in f["records"]])
 
 # ================= Connections =================
 with tabs[4]:
@@ -192,7 +199,7 @@ with tabs[4]:
     for c in case["connections"]:
         with st.expander(f"{c['detail']}: {len(c['entries'])} mentions from {c['sources']} sources", expanded=True):
             table([{"type": e["kind"], "when": e["when"], "source": e["source"], "what it says": e["text"],
-                    "file": short_path(e["source_file"]), "line": e["line"]} for e in c["entries"]])
+                    "file": file_label(e), "line": e["line"]} for e in c["entries"]])
 
 # ================= Tips & statements =================
 with tabs[5]:
@@ -200,11 +207,11 @@ with tabs[5]:
     if case["tips"]:
         table([{"tip": t["tip_id"], "received": f"{t['date']:%b %d}" if t["date"] else "unknown",
                 "from": t["caller"], "what they said": t["tip"], "rating": t["rating"],
-                "file": short_path(t["source_file"]), "line": t["line"]} for t in case["tips"]])
+                "file": file_label(t), "line": t["line"]} for t in case["tips"]])
     st.markdown(f"#### Lines from statements and notes ({len(case['mentions'])})")
     table([{"source": m["source"], "time": f"{m['time']:%a %I:%M %p}" if m["time"] else "",
             "clothing": m["clothing"], "vehicle": m["vehicle"], "line text": m["text"],
-            "file": short_path(m["source_file"]), "line": m["line"]} for m in case["mentions"]])
+            "file": file_label(m), "line": m["line"]} for m in case["mentions"]])
 
 # ================= Files & problems =================
 with tabs[6]:

@@ -66,18 +66,19 @@ class CaseGraph:
 
 
 def evidence(record):
-    return f"{record['source_file'].split('/')[-1]}, line {record['line']}"
+    where = f"page {record['page']}, " if record.get("page") else ""
+    return f"{record['source_file'].split('/')[-1]}, {where}line {record['line']}"
 
 
 def build_graph(case):
     g = CaseGraph()
-    flagged = {(r["source_file"], r["line"]) for f in case["flags"] for r in f["records"]}
+    flagged = {(r["source_file"], r.get("page"), r["line"]) for f in case["flags"] for r in f["records"]}
 
     # Sightings: each one is an event linked to its place, its source and any clothing or vehicle.
     for r in case["timeline"]:
-        is_flagged = (r["source_file"], r["line"]) in flagged
+        is_flagged = (r["source_file"], r.get("page"), r["line"]) in flagged
         event = g.add_node(
-            f"event:{r['source_file']}:{r['line']}",
+            f"event:{r['source_file']}:{r.get('page') or ''}:{r['line']}",
             f"{r['time']:%I:%M %p}\n{r['description'][:28]}",
             "Flagged event" if is_flagged else "Event",
             f"{r['time']:%a %b %d, %I:%M %p}\n{r['description']}\nplace: {r['place']}\n"
@@ -121,6 +122,6 @@ def build_graph(case):
     for number, f in enumerate(case["flags"], start=1):
         flag = g.add_node(f"flag:{number}", f"Flag {number}\n{f['kind']}", "Flag", f"{f['kind']}\n{f['message']}")
         for r in f["records"]:
-            g.add_edge(flag, f"event:{r['source_file']}:{r['line']}", "involves", evidence(r))
+            g.add_edge(flag, f"event:{r['source_file']}:{r.get('page') or ''}:{r['line']}", "involves", evidence(r))
 
     return g

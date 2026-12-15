@@ -105,7 +105,8 @@ def connect_details(timeline, tips, mentions):
     for m in mentions:
         entry = {"kind": "statement", "source": m["source"],
                  "when": f"{m['time']:%a %I:%M %p}" if m["time"] else "no time given",
-                 "text": m["text"], "source_file": m["source_file"], "line": m["line"]}
+                 "text": m["text"], "source_file": m["source_file"], "line": m["line"],
+                 "page": m.get("page")}
         add(m["clothing"], entry)
         add(m["vehicle"], entry)
 
@@ -136,7 +137,7 @@ def build_case(case_folder, case_date):
                 problems += [f"{f['name']}, {p}" for p in tip_problems]
         elif f["kind"] == "document":
             mentions += extract_mentions(f["path"], case_date)
-        elif f["kind"] in ("empty", "unreadable table", "unknown table", "not supported yet"):
+        elif f["kind"] in ("empty", "unreadable table", "unreadable file", "unknown table", "not supported yet"):
             problems.append(f"{f['name']}: {f['kind']} ({f['note']})")
 
     # The same sighting can show up in two files. Keep the first copy and note the duplicate.

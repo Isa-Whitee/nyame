@@ -2,3 +2,4 @@
 #   python3 -m pip install -r requirements-dev.txt
 -r requirements.txt
 pytest
+reportlab

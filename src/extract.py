@@ -8,6 +8,7 @@ import re
 from datetime import timedelta
 
 from normalize import find_clothing, find_vehicle
+from pdf_text import pdf_lines
 
 # A number counts as a time only with a clue: a colon, am/pm, 'hrs', 'ish', or a word like 'around' before it.
 TIME_CUES = {"around", "about", "like", "maybe", "approx", "approximately", "at", "til", "until", "before", "after", "by"}
@@ -71,9 +72,16 @@ def source_name(file_path):
 def extract_mentions(file_path, case_date):
     """Every line of a document that mentions a time, clothing or a vehicle."""
     mentions = []
-    with open(file_path, "r", errors="replace") as f:
-        lines = f.read().splitlines()
-    for line_number, line in enumerate(lines, start=1):
+    if file_path.lower().endswith(".pdf"):
+        lines = pdf_lines(file_path)  # (page, text) pairs
+    else:
+        with open(file_path, "r", errors="replace") as f:
+            lines = [(None, line) for line in f.read().splitlines()]
+    # Line numbers restart on every PDF page, so "page 2, line 4" means line 4 of page 2.
+    line_number, last_page = 0, None
+    for page, line in lines:
+        line_number = line_number + 1 if page == last_page else 1
+        last_page = page
         text = line.strip()
         if not text or text.startswith("["):
             continue
@@ -93,5 +101,6 @@ def extract_mentions(file_path, case_date):
             "source": source_name(file_path),
             "source_file": file_path,
             "line": line_number,
+            "page": page,
         })
     return mentions
