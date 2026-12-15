@@ -1,5 +1,6 @@
 """Nyame dashboard page: analyze one case (sightings, tips, statements)."""
 import os
+import uuid
 from datetime import date, datetime
 
 import altair as alt
@@ -12,7 +13,11 @@ from graph_view import graph_html
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXAMPLES_FOLDER = os.path.join(PROJECT_FOLDER, "data", "raw")
-UPLOADS_FOLDER = os.path.join(PROJECT_FOLDER, "data", "uploads")
+UPLOADS_ROOT = os.path.join(PROJECT_FOLDER, "data", "uploads")
+# Each visitor gets their own private uploads folder, so nobody can see anyone else's files.
+if "session_folder" not in st.session_state:
+    st.session_state["session_folder"] = os.path.join(UPLOADS_ROOT, uuid.uuid4().hex)
+UPLOADS_FOLDER = st.session_state["session_folder"]
 
 def record_id(r):
     return f"{r['source_file']}:{r['line']}"

@@ -1,5 +1,6 @@
 """Nyame dashboard page: explore ANY set of tables. Nyame works out the columns, the links and the clashes."""
 import os
+import uuid
 from datetime import datetime
 
 import altair as alt
@@ -14,7 +15,11 @@ MAX_NODES = 400
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXAMPLES_FOLDER = os.path.join(PROJECT_FOLDER, "data", "examples")
-UPLOADS_FOLDER = os.path.join(PROJECT_FOLDER, "data", "uploads")
+UPLOADS_ROOT = os.path.join(PROJECT_FOLDER, "data", "uploads")
+# Each visitor gets their own private uploads folder, so nobody can see anyone else's files.
+if "session_folder" not in st.session_state:
+    st.session_state["session_folder"] = os.path.join(UPLOADS_ROOT, uuid.uuid4().hex)
+UPLOADS_FOLDER = st.session_state["session_folder"]
 
 
 def list_folders(folder):
