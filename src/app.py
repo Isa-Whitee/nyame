@@ -59,10 +59,11 @@ for flag in flags:
     for r in flag["records"]:
         flagged_ids.add(record_id(r))
 
-col1, col2, col3 = st.columns(3)
+col1, col2, col3, col4 = st.columns(4)
 col1.metric("Events on the timeline", len(timeline))
 col2.metric("Flags for human review", len(flags))
-col3.metric("Rows Nyame couldn't read", len(case["unreadable"]))
+col3.metric("Tips from the public", len(case["tips"]))
+col4.metric("Data problems found", len(case["unreadable"]) + len(case["tip_problems"]))
 
 # ---------- Visual timeline ----------
 st.subheader("Timeline")
@@ -123,6 +124,29 @@ for number, flag in enumerate(flags, start=1):
 
 for row_number, value in case["unreadable"]:
     st.warning(f"Couldn't read the time on line {row_number}: '{value}'")
+
+# ---------- Tips ----------
+st.subheader(f"Tips from the public ({len(case['tips'])})")
+st.caption("Tips are unverified. Nyame keeps every tip, even from messy rows, and lists what was wrong with the data.")
+
+if case["tips"]:
+    tips_table = pd.DataFrame([
+        {
+            "tip": t["tip_id"],
+            "received": f"{t['date']:%b %d}" if t["date"] else "unknown",
+            "from": t["caller"],
+            "what they said": t["tip"],
+            "rating": t["rating"],
+            "line": t["line"],
+        }
+        for t in case["tips"]
+    ])
+    st.dataframe(tips_table, hide_index=True, width="stretch")
+else:
+    st.info("No tips file in this case folder.")
+
+for problem in case["tip_problems"]:
+    st.warning(f"Tips file, {problem}")
 
 # ---------- Full table ----------
 with st.expander("All events as a table"):

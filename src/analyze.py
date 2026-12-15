@@ -6,7 +6,7 @@ Every flag is for human review, never a conclusion.
 import os
 from datetime import datetime
 
-from normalize import read_records
+from normalize import read_records, read_tips
 
 
 def same_place(a, b):
@@ -14,11 +14,12 @@ def same_place(a, b):
     return a in b or b in a
 
 
-def find_sightings_file(case_folder):
+def find_csv(case_folder, name_start):
+    """Finds the first CSV in the case folder whose name starts with name_start, like 'sightings' or 'tips'."""
     for folder, subfolders, files in os.walk(case_folder):
         for file in files:
             name = file.lower()
-            if name.startswith("sightings") and name.endswith(".csv"):
+            if name.startswith(name_start) and name.endswith(".csv"):
                 return os.path.join(folder, file)
     return None
 
@@ -87,13 +88,22 @@ def check_time_disagreements(timeline):
 
 def build_case(case_folder, case_date):
     """Runs every layer and returns the results, for printing or for the dashboard."""
-    sightings_file = find_sightings_file(case_folder)
+    sightings_file = find_csv(case_folder, "sightings")
     if not sightings_file:
         return None
     records, unreadable = read_records(sightings_file, case_date)
     timeline = sorted(records, key=lambda r: r["time"])
     flags = check_work_shift(timeline) + check_clothing(timeline) + check_time_disagreements(timeline)
-    return {"sightings_file": sightings_file, "timeline": timeline, "flags": flags, "unreadable": unreadable}
+
+    tips, tip_problems = [], []
+    tips_file = find_csv(case_folder, "tips")
+    if tips_file:
+        tips, tip_problems = read_tips(tips_file, case_date)
+
+    return {
+        "sightings_file": sightings_file, "timeline": timeline, "flags": flags, "unreadable": unreadable,
+        "tips_file": tips_file, "tips": tips, "tip_problems": tip_problems,
+    }
 
 
 def print_case(case_folder, case_date):
