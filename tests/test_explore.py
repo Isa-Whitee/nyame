@@ -80,3 +80,11 @@ def test_class_schedule_example():
 
 def test_calendar_guess_matches_whole_words_only():
     assert default_calendars(["my_plan.csv", "planes.csv", "Calendar 2027.json", "mystery.csv"]) == ["my_plan.csv", "Calendar 2027.json"]
+
+
+def test_lookup_table_names_can_be_joined():
+    # A lookup table names each thing once ("Diversified Banks"), with spaces, so it isn't a code-like key,
+    # but it still has to join to the table that uses those names.
+    from explore import profile_column
+    assert profile_column("sub_industry", ["Diversified Banks", "Regional Banks", "Insurance Brokers"]) == "key"
+    assert profile_column("notes", ["He left early.", "Nobody saw the car.", "Called back at noon."]) == "text"

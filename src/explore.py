@@ -118,6 +118,11 @@ def profile_column(name, values):
     hinted = any(hint == lower or lower.endswith(" " + hint) or lower.startswith(hint) for hint in THING_HINTS)
     if average_length <= 40 and (repeats or hinted):
         return "thing"
+    # One short label per row ("Diversified Banks", "Health Care") is how lookup tables name things,
+    # so it can be joined on like a key. Long sentences stay free text.
+    if (not repeats and len(filled) >= 3 and average_length <= 40
+            and share(lambda v: len(v.split()) <= 5 and not v.endswith(".")) >= 0.9):
+        return "key"
     return "text"
 
 
