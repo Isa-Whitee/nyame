@@ -34,6 +34,20 @@ flight that flew plus a cancelled flight still assigned to the same plane.
 |---|---|---|
 | ![](docs/images/explore_model.png) | ![](docs/images/explore_focus.png) | ![](docs/images/explore_time.png) |
 
+### Compare documents
+Upload any mix of files (PDF, text, CSV, JSON) and Nyame checks whether they **add up**.
+
+1. **Pulls out the facts** in each file: names, companies and schools, job titles, date ranges, GPA,
+   emails, phone numbers, links and dollar amounts, each with its file, page and line.
+2. **Matches the same fact across files**, even when it's written differently
+   (`Brightline Robotics` and `Brightline Robotics Inc`; `Jun 2025` and `June 2025`).
+3. **Pins each date and job title to the company it belongs to**, using where it sits on the page.
+4. **Flags what doesn't add up:** the same company with different dates or a different title, or two
+   different GPAs, emails or phone numbers. It also lists what only one file says.
+
+Example: a resume against the same person's LinkedIn profile (saved as a PDF). Nyame only compares the
+files it's given; it never looks anyone up online.
+
 ### Case analysis
 For investigation files (sightings, tips, statements, notes, in any format and with any file names):
 
@@ -83,6 +97,8 @@ src/normalize.py   turn messy tables into clean, labeled records
 src/extract.py     pull times, clothing and vehicles out of text
 src/analyze.py     timeline, conflict flags, connected details (case analysis)
 src/explore.py     the general engine for any tables
+src/documents.py   facts from any document, and whether the documents agree
+src/pdf_text.py    reads the text out of PDFs, page by page
 src/graph.py       the data as a web of linked things
 src/graph_view.py  draws the graph (vis-network)
 src/app.py         the dashboard (pages in src/views/)

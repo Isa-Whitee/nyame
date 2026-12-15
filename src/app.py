@@ -11,5 +11,6 @@ st.sidebar.caption("Sees the whole picture.")
 page = st.navigation([
     st.Page("views/case_view.py", title="Case analysis", icon=":material/search:", default=True),
     st.Page("views/explore_view.py", title="Explore any data", icon=":material/hub:"),
+    st.Page("views/compare_view.py", title="Compare documents", icon=":material/fact_check:"),
 ])
 page.run()
