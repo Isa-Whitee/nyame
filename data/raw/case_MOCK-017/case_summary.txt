@@ -1,0 +1,16 @@
+FICTIONAL PRACTICE DATA - NOT A REAL CASE
+
+CASE: MOCK-017
+Name: Jordan Hale (fictional)
+Age: 24   Sex: M   Height: 5'10"   Build: slim   Hair: short, dark brown
+Home: apartment near W 13th Ave, Eugene, OR (fictional address)
+Job: line cook, Riverside Diner (fictional business)
+Vehicle: grey 2012 Honda Civic (fictional plate: MOCK-117)
+Reported missing: Sunday, March 15, 2026 by roommate
+Last confirmed contact: Saturday, March 14, 2026, evening
+
+Summary:
+Jordan worked a Saturday shift at Riverside Diner. Accounts differ on when he
+left work and whether he went home first. A gas station camera recorded a man
+matching his description that night. His phone last connected to a cell tower
+north of town shortly after midnight. His car has not been found.

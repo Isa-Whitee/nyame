@@ -1,0 +1,76 @@
+NYAME - PROJECT PLAN
+Named after Nyame, the all-seeing sky god of the Akan peoples.
+Fill in every line that ends in ___ together.
+
+=============================================================
+WHAT NYAME IS (one sentence)
+=============================================================
+___
+
+=============================================================
+WHO'S ON THE TEAM AND WHAT EACH PERSON DOES
+=============================================================
+Eric:    ___
+Brother: ___
+
+=============================================================
+THE RULES
+=============================================================
+1. Practice only on made-up cases until the tool works.
+2. No profiles of private people (suspects, family, witnesses).
+3. If it ever finds something real, it goes to the agency on the
+   case as a tip, never posted publicly.
+4. ___ (add your own)
+
+=============================================================
+THE 5 LAYERS
+=============================================================
+For each layer, answer the big 4 before writing any code.
+
+LAYER 1 - INGEST: read every file in the case folder
+  Goal:    ___
+  Inputs:  ___
+  Outputs: ___
+  Steps:   B, E, C, D, A  (get file list, loop through files,
+           check type, read it, print it)
+  Status:  started (step B works)
+
+LAYER 2 - TIMELINE: put every event in time order
+  Goal:    ___
+  Inputs:  ___
+  Outputs: ___
+  Steps:   ___
+  Status:  not started
+
+LAYER 3 - CONFLICTS: flag where sources disagree
+  Goal:    ___
+  Inputs:  ___
+  Outputs: ___
+  Steps:   ___
+  Status:  not started
+
+LAYER 4 - CONNECTIONS: link people, places, vehicles across files
+  Goal:    ___
+  Inputs:  ___
+  Outputs: ___
+  Steps:   ___
+  Status:  not started
+
+LAYER 5 - VIEWS: a map and a visual timeline (Streamlit app)
+  Goal:    ___
+  Inputs:  ___
+  Outputs: ___
+  Steps:   ___
+  Status:  not started
+
+=============================================================
+HOW WE KNOW NYAME WORKS
+=============================================================
+Hand the output to someone who has never seen the case.
+If they can explain what happened and what doesn't add up,
+Nyame works.
+
+=============================================================
+LOG (date - what we did)
+=============================================================
+Dec 13, 2026 - made the mock case, set up the folder, Layer 1 step B works

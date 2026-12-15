@@ -1,0 +1,26 @@
+FICTIONAL PRACTICE DATA - NOT A REAL CASE
+
+Don't open this until your program can build the timeline.
+
+Contradictions hidden in case MOCK-017:
+
+1. WHERE WAS HE AT 8:30 PM?
+   Roommate says Jordan came home at 8:30 pm and left by 8:50.
+   Coworker and the time clock say he was at work until 9:38 pm.
+   Both can't be true.
+
+2. WHAT WAS HE WEARING?
+   Coworker and the 9:41 pm parking lot camera: blue jacket.
+   Roommate and the 10:12 pm gas station camera: red hoodie.
+   Did he change after work, or is the roommate's timeline wrong?
+
+3. WHAT TIME WAS HE AT THE GAS STATION?
+   Camera timestamp: 10:12 pm.  Clerk's memory: "maybe around 11 pm".
+   Camera clocks are usually more reliable than memory, but camera clocks
+   can also be set wrong. A good tool flags it instead of picking one.
+
+4. TIP T-05 lines up with the red hoodie and the northbound phone ping.
+   Tip T-03 (Portland, Monday) is rated low reliability.
+
+A strong program sorts every event by time, groups them by source, and prints
+the conflicts above without being told where they are.
