@@ -1,0 +1,34 @@
+{
+  "exported_by": "tip line",
+  "tips": [
+    {
+      "Tip ID": "H-01",
+      "Date received": "Oct 10",
+      "Tipster": "anonymous",
+      "Information": "saw a white van parked behind the bookstore friday night",
+      "Credibility": "unverified"
+    },
+    {
+      "Tip ID": "H-02",
+      "Date received": "10/11",
+      "Tipster": "regular customer",
+      "Information": "Elena argued with someone on the phone at the store last week",
+      "Credibility": "unverified"
+    },
+    {
+      "Tip ID": "H-03",
+      "Date received": null,
+      "Tipster": "anonymous",
+      "Information": "man in black jacket running down 5th street around 11:30",
+      "Credibility": "unverified"
+    },
+    {
+      "Tip ID": "H-04",
+      "Date received": "October 12",
+      "Tipster": "neighbor",
+      "Information": "heard a car door slam and an engine start around 11:25",
+      "Credibility": "low"
+    },
+    "this line is not a tip record"
+  ]
+}

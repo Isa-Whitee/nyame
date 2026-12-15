@@ -1,0 +1,36 @@
+[FICTIONAL PRACTICE DATA - NOT A REAL CASE]
+
+Don't open this until you've run case_MOCK-031_homicide through Nyame.
+Set the dashboard date to October 9, 2026 first.
+
+What a careful reviewer should notice:
+
+1. MARCUS BELL'S TIMELINE
+   He says he left about 7:45 pm and never went back (statement_A.txt; export_17.csv).
+   His keycard (card 0042) opens the back door at 9:05 pm and exits at 9:58 pm (door_log.tsv).
+   His first draft says he left "around 8" (old/statement_A_draft.txt).
+   Detective notes: he says he lent the card to Theo. The keycard shows a card, not a person.
+
+2. WHERE WAS ELENA AT 8:30?
+   The schedule has her on shift until she clocks out at 9:40 pm.
+   The bartender has her at the Lantern Bar at 8:30 pm.
+   Priya's statement explains it: she stepped out to meet someone and came back.
+   A good tool flags it AND shows the statement that may explain it.
+
+3. RED COAT, GREEN COAT, RED COAT
+   Red at 6:00 and 8:30, green on cam 01 at 9:30, red again at 9:50.
+   Detective notes: night camera, color may be off. Probably a camera problem, not a second person.
+
+4. THE ALLEY
+   Raised voices at 10:15 (neighbor), a figure in a black jacket at about 11:20 (cam 03, neighbor),
+   a man in a black jacket around 11:30 (tip H-03), an engine starting around 11:25 (tip H-04).
+   A white van behind the store (tip H-01, neighbor).
+
+Traps for the software:
+   - door_log.tsv uses tabs; TIPS.json is JSON with one bad record
+   - scan_0091 has no file extension; "Priya statement FINAL(2).txt" has a messy name
+   - "nite" is not a readable time
+   - old/door_log_backup.tsv repeats one keycard row exactly (a duplicate)
+   - phone_records.csv uses columns Nyame doesn't know yet
+   - ME_report.pdf is a PDF; empty_notes.txt is empty
+   - "twenty minutes" and "card 0042" must not be read as times
