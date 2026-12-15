@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 
 out = sys.argv[1]
 case = os.path.join(out, "case_MOCK-044_lighthouse_cafe")
-for sub in ("", "old", "media", "compare_these"):
+for sub in ("", "compare_these"):
     os.makedirs(os.path.join(case, sub), exist_ok=True)
 BANNER = "[FICTIONAL PRACTICE DATA - NOT A REAL CASE]"
 
@@ -116,11 +116,11 @@ Ten minutes later she was back on the line in her black jacket like nothing happ
 
 # ---------- Things Nyame should report, not crash on ----------
 write("empty_notes.txt", "")
-write("old/statement_tessa_vale_DRAFT.txt", f"""{BANNER}
+write("OLD_statement_tessa_vale_DRAFT.txt", f"""{BANNER}
 DRAFT - not signed
 I started at 4 pm. Didn't leave the kitchen. Black jacket all night.
 """)
-write("old/door_access_log_backup.tsv", "Time\tLocation\tSource\tEvent\n"
+write("OLD_door_access_log_backup.tsv", "Time\tLocation\tSource\tEvent\n"
       "8:58 PM\tlighthouse cafe back door\tkeycard reader\tcard 0117 (vale) exits\n")
 pdf("medical_examiner_scan.pdf", [[]], banner=False)  # a scan: a page with no text in it
 with open(os.path.join(case, "cam2_export.dat"), "wb") as f:
@@ -132,7 +132,7 @@ for name, label in (("cam2_harbor_fuel_2112.png", "CAM 2  HARBOR FUEL  21:12"),
     d.rectangle([150, 90, 230, 230], fill=(46, 125, 70))  # a figure in a green coat
     d.ellipse([170, 55, 210, 95], fill=(120, 110, 100))
     d.text((12, 10), label + "   (FICTIONAL)", fill=(220, 220, 220))
-    img.save(os.path.join(case, "media", name))
+    img.save(os.path.join(case, name))
 
 # ---------- For the Compare documents page ----------
 pdf("compare_these/tessa_vale_job_application.pdf", [[
@@ -206,7 +206,7 @@ DATA PROBLEMS NYAME SHOULD REPORT
 - duplicate camera row (2112 and 21:12 are the same sighting), "nine-ish?" can't be read as a time,
   empty_notes.txt is empty, medical_examiner_scan.pdf has no text (scan, needs OCR),
   cam2_export.dat can't be read, phone_records_owen.csv is a table Nyame doesn't know yet
-  (and its times are UTC, 8 hours ahead), old/ has a draft and a backup copy.
+  (and its times are UTC, 8 hours ahead), the OLD_ files are a draft and a backup copy.
 - Some "time disagreement" flags are noise: that rule assumes one subject, and this case has several people.
 """)
 print("built", case)
