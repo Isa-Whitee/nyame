@@ -8,8 +8,6 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 
 **Try it live:** https://nyame-data.streamlit.app (no install needed)
 
-**Demo video (80 seconds):** [docs/nyame_demo.mp4](docs/nyame_demo.mp4)
-
 ![Link graph of a fictional case](docs/images/case_graph.png)
 
 ## What it does

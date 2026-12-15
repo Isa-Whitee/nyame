@@ -12,7 +12,7 @@ venv/
 # Secrets (never commit these)
 .env
 
-# Tool folders created on this laptop (AI assistant skills, editor settings)
+# Local tool and editor folders
 .agents/
 .claude/
 
