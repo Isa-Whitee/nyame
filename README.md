@@ -50,6 +50,12 @@ All case data in this repository is **fictional**, made up for testing.
 
 ## Run it
 
+**Easiest:** download this repo (green **Code** button, then **Download ZIP**), unzip it, and double-click
+`start_nyame.command` (Mac) or `start_nyame.bat` (Windows). You need Python 3 installed.
+On a Mac, if it says the file can't be opened, right-click it and choose **Open**.
+
+Or from a terminal:
+
 ```
 python3 -m pip install -r requirements.txt
 streamlit run src/app.py        # the dashboard
