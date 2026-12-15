@@ -6,9 +6,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from explore import (DAY_NAMES, DAY_ORDER, build_data_graph, clock_text, default_exclusive, discover_links,
-                     find_overlaps, load_tables, schedule_rows)
+from explore import (DAY_NAMES, DAY_ORDER, build_data_graph, build_model_graph, clock_text, default_exclusive,
+                     discover_links, find_overlaps, load_tables, schedule_rows)
 from graph_view import graph_html
+
+MAX_NODES = 400
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXAMPLES_FOLDER = os.path.join(PROJECT_FOLDER, "data", "examples")
@@ -71,7 +73,7 @@ c3.metric("Kinds of things", len(set(kinds.values())))
 c4.metric("Links found between files", len(links))
 c5.metric("Clashes", len(clashes))
 
-tabs = st.tabs(["Data model", "Link graph", "Week view", "Clashes", "Tables"])
+tabs = st.tabs(["Data model", "Link graph", "Time view", "Clashes", "Tables"])
 
 # ---------- Data model ----------
 with tabs[0]:
@@ -97,53 +99,77 @@ with tabs[1]:
     controls, view = st.columns([1, 4])
     with controls:
         st.markdown("#### Focus on one thing")
-        options = ["(everything)"] + sorted(f"{n['type']}: {n['label']}" for n in graph.nodes.values() if n["type"] != "Row")
-        focus = st.selectbox("Show what connects to", options)
-        steps = st.slider("How many links away", 1, 4, 2)
-    shown = graph
+        options = ["(the shape of the data)"] + sorted(f"{n['type']}: {n['label']}" for n in graph.nodes.values() if n["type"] != "Row")
+        focus = st.selectbox("Show what connects to", options, key=f"focus-{name}")
+        steps = st.slider("How many links away", 1, 3, 1 if len(graph.nodes) > MAX_NODES else 2)
     focus_node = None
-    if focus != "(everything)":
+    note = ""
+    if focus == "(the shape of the data)":
+        if len(graph.nodes) > MAX_NODES:
+            shown, shown_styles = build_model_graph(tables, kinds)
+            note = (f"The full web has {len(graph.nodes):,} things, too many to read at once. This is its shape: "
+                    "each table and the kinds of things that connect them. Pick a thing on the left to zoom in.")
+        else:
+            shown, shown_styles = graph, styles
+    else:
         focus_kind, focus_label = focus.split(": ", 1)
         focus_node = next(n["id"] for n in graph.nodes.values() if n["type"] == focus_kind and n["label"] == focus_label)
-        shown = graph.around(focus_node, steps)
+        shown, shown_styles = graph.around(focus_node, steps), styles
+        if len(shown.nodes) > MAX_NODES:
+            keep = [focus_node] + [n for n in shown.nodes if n != focus_node][:MAX_NODES - 1]
+            note = f"Showing {MAX_NODES} of {len(shown.nodes):,} linked things. Use fewer links away to see all of them."
+            shown = shown.subgraph(set(keep))
     with view:
-        st.iframe(graph_html(shown, styles=styles), height=760)
+        if note:
+            st.caption(note)
+        st.iframe(graph_html(shown, styles=shown_styles), height=760)
     if focus_node:
         st.markdown(f"#### Directly linked to {focus}")
         table([{"linked": graph.nodes[o]["label"], "type": graph.nodes[o]["type"], "how": e["label"], "evidence": e["evidence"]}
                for o, e in graph.neighbors(focus_node)])
 
-# ---------- Week view ----------
+# ---------- Time view ----------
 with tabs[2]:
     if not items:
-        st.info("No table here has a start time and an end time, so there's no calendar to draw.")
+        st.info("No table here has a start time and an end time, so there's nothing to draw on a clock.")
     else:
         clashing = {(r["table"], r["line"]) for c in clashes for r in c["rows"]}
+        has_days = any(d != "*" for it in items for d in it["days"])
+        group_options = (["day"] if has_days else []) + kind_names
+        default_group = "day" if has_days else (exclusive[0] if exclusive else kind_names[0])
+        left, right = st.columns([1, 3])
+        group_by = left.selectbox("One row per", group_options, index=group_options.index(default_group),
+                                  key=f"group-{name}")
         bars = []
         for it in items:
-            for d in it["days"]:
-                bars.append({"day": DAY_NAMES[d], "start": it["start"] / 60, "end": it["end"] / 60,
-                             "what": it["label"], "table": it["table"],
-                             "time": f"{clock_text(it['start'])}–{clock_text(it['end'])}",
+            keys = [DAY_NAMES[d] for d in it["days"]] if group_by == "day" else [it["things"].get(group_by, "(none)")]
+            for key in keys:
+                bars.append({"row": key, "start": it["start"] / 60, "end": it["end"] / 60, "what": it["label"],
+                             "table": it["table"], "time": f"{clock_text(it['start'])}–{clock_text(it['end'])}",
                              "status": "Clash" if (it["table"], it["line"]) in clashing else "OK"})
         df = pd.DataFrame(bars)
-        day_order = [DAY_NAMES[d] for d in DAY_ORDER if DAY_NAMES[d] in set(df["day"])]
+        groups = df["row"].nunique()
+        if groups > 40:
+            only = right.toggle("Only rows with a clash", value=True, key=f"only-{name}")
+            if only:
+                df = df[df["row"].isin(set(df[df["status"] == "Clash"]["row"]))]
+            st.caption(f"{groups:,} rows in total; showing {df['row'].nunique():,}.")
+        order = [DAY_NAMES[d] for d in DAY_ORDER] if group_by == "day" else sorted(df["row"].unique())
         chart = (
-            alt.Chart(df).mark_bar(cornerRadius=4, height=14)
+            alt.Chart(df).mark_bar(cornerRadius=4, height=12)
             .encode(
-                x=alt.X("start:Q", title="Hour of day", scale=alt.Scale(domain=[df["start"].min() - 0.5, df["end"].max() + 0.5])),
+                x=alt.X("start:Q", title="Hour of day", scale=alt.Scale(domain=[max(0, df["start"].min() - 0.5), min(24, df["end"].max() + 0.5)])),
                 x2="end:Q",
-                y=alt.Y("day:N", sort=day_order, title=None),
+                y=alt.Y("row:N", sort=[o for o in order if o in set(df["row"])], title=None),
                 yOffset=alt.YOffset("table:N"),
-                color=alt.Color("table:N", legend=alt.Legend(title=None, orient="top")),
-                stroke=alt.condition(alt.datum.status == "Clash", alt.value("#ff5a5f"), alt.value(None)),
-                strokeWidth=alt.condition(alt.datum.status == "Clash", alt.value(2.5), alt.value(0)),
-                tooltip=["what", "day", "time", "table", "status"],
+                color=alt.Color("status:N", scale=alt.Scale(domain=["Clash", "OK"], range=["#ff5a5f", "#4f9cf9"]),
+                                legend=alt.Legend(title=None, orient="top")),
+                tooltip=["what", "row", "time", "table", "status"],
             )
-            .properties(height=70 * len(day_order))
+            .properties(height=max(200, 34 * df["row"].nunique()))
         )
         st.altair_chart(chart, width="stretch")
-        st.caption("Each bar is one row with a start and end time, on each day it happens. Red outlines are part of a clash.")
+        st.caption("Each bar is one row with a start and end time. Red bars are part of a clash. Hover for details.")
 
 # ---------- Clashes ----------
 with tabs[3]:
@@ -151,14 +177,16 @@ with tabs[3]:
                "in the sidebar), found by following links between files. Calendar overlap: two rows in a table you marked as one calendar overlap at all.")
     if not clashes:
         st.success("No clashes found.")
-    for c in clashes:
-        with st.expander(f"{c['kind']}: {c['message']}", expanded=True):
+    if len(clashes) > 50:
+        st.caption(f"Showing the first 50 of {len(clashes):,}.")
+    for c in clashes[:50]:
+        with st.expander(f"{c['kind']}: {c['message']}", expanded=len(clashes) <= 5):
             table([{**r["row"], "file": r["table"], "line": r["line"]} for r in c["rows"]])
 
 # ---------- Tables ----------
 with tabs[4]:
     for t in tables:
-        with st.expander(f"{t['name']} ({len(t['rows'])} rows)"):
-            table([row for _, row in t["rows"]])
+        with st.expander(f"{t['name']} ({len(t['rows']):,} rows)"):
+            table([row for _, row in t["rows"][:2000]])
             for p in t["problems"]:
                 st.warning(p)

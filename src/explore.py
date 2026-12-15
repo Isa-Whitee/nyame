@@ -17,22 +17,33 @@ PALETTE = ["#4f9cf9", "#f4b942", "#2ec4b6", "#b48ead", "#f78c40", "#e76f51", "#9
 THING_HINTS = ("id", "code", "name", "room", "instructor", "teacher", "professor", "course", "class",
                "building", "person", "owner", "team", "location", "place", "category", "type",
                "status", "dept", "department", "project", "vehicle", "plate", "customer", "vendor")
-START_HINTS = ("start", "begin", "from", "starts", "time in")
-END_HINTS = ("end", "finish", "until", "to", "ends", "time out")
+START_HINTS = ("start", "begin", "from", "starts", "time in", "dep", "depart", "leave", "pickup")
+END_HINTS = ("end", "finish", "until", "to", "ends", "time out", "arr", "arrive", "land", "dropoff")
 # Kinds of things that usually can't be in two places at once. The dashboard lets you change this.
 EXCLUSIVE_HINTS = ("room", "instructor", "teacher", "professor", "employee", "staff", "person", "driver",
-                   "vehicle", "plate", "machine", "device", "court", "field", "station id", "worker")
+                   "vehicle", "plate", "machine", "device", "court", "field", "station id", "worker",
+                   "tail", "aircraft", "gate", "truck", "bus")
 DAY_LETTERS = {"mon": "M", "tue": "T", "tues": "T", "wed": "W", "thu": "R", "thur": "R", "thurs": "R",
                "fri": "F", "sat": "S", "sun": "U", "th": "R", "tu": "T"}
-DAY_ORDER = ["M", "T", "W", "R", "F", "S", "U"]
-DAY_NAMES = {"M": "Mon", "T": "Tue", "W": "Wed", "R": "Thu", "F": "Fri", "S": "Sat", "U": "Sun"}
+DAY_ORDER = ["M", "T", "W", "R", "F", "S", "U", "*"]
+DAY_NAMES = {"M": "Mon", "T": "Tue", "W": "Wed", "R": "Thu", "F": "Fri", "S": "Sat", "U": "Sun",
+             "*": "Same day (no day given)"}
 
 
 # ---------- Reading values ----------
 
-def clock_minutes(text):
-    """'10:00', '2:30 PM', '14:00', '9am' -> minutes after midnight. None if it isn't a clock time."""
-    match = re.fullmatch(r"\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?\s*", (text or "").lower())
+def clock_minutes(text, digits=False):
+    """
+    '10:00', '2:30 PM', '14:00', '9am' -> minutes after midnight. None if it isn't a clock time.
+    With digits=True, also reads times stored as numbers: '517' -> 5:17, '2359' -> 23:59.
+    """
+    raw = (text or "").strip()
+    if digits and re.fullmatch(r"\d{1,4}", raw):
+        hour, minute = divmod(int(raw), 100)
+        if hour == 24 and minute == 0:
+            hour = 0
+        return hour * 60 + minute if hour <= 23 and minute <= 59 else None
+    match = re.fullmatch(r"\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?\s*", raw.lower())
     if not match or (match.group(2) is None and match.group(3) is None):
         return None
     hour, minute, am_pm = int(match.group(1)), int(match.group(2) or 0), match.group(3)
@@ -94,12 +105,16 @@ def profile_column(name, values):
         return "days"
     if share(lambda v: clock_minutes(v) is not None) >= 0.8:
         return "time"
+    if "time" in lower and share(lambda v: clock_minutes(v, digits=True) is not None) >= 0.95:
+        return "time (number)"
     if share(lambda v: parse_date(v, datetime(2000, 1, 1)) is not None and bool(re.search(r"\d{4}", v))) >= 0.8:
         return "date"
     if share(is_number) >= 0.9:
         return "number"
     average_length = sum(len(v) for v in filled) / len(filled)
     repeats = len(set(v.lower() for v in filled)) < len(filled)
+    if not repeats and average_length <= 12 and share(lambda v: " " not in v) >= 0.9 and len(filled) >= 3:
+        return "key"
     hinted = any(hint == lower or lower.endswith(" " + hint) or lower.startswith(hint) for hint in THING_HINTS)
     if average_length <= 40 and (repeats or hinted):
         return "thing"
@@ -137,11 +152,12 @@ def discover_links(tables):
     Finds columns in different tables that hold the same things, by comparing their values.
     Returns (kinds, links). kinds maps (table, column) -> a shared kind name, like 'course'.
     """
-    thing_columns = [(t["name"], c) for t in tables for c in t["columns"] if t["profile"][c] == "thing"]
+    linkable = ("thing", "key")
+    thing_columns = [(t["name"], c) for t in tables for c in t["columns"] if t["profile"][c] in linkable]
     values = {}
     for t in tables:
         for c in t["columns"]:
-            if t["profile"][c] == "thing":
+            if t["profile"][c] in linkable:
                 values[(t["name"], c)] = {norm(row.get(c)) for _, row in t["rows"] if norm(row.get(c))}
 
     # Union-find: columns that share values end up in the same group.
@@ -164,14 +180,24 @@ def discover_links(tables):
             links.append({"from": f"{a[0]} → {a[1]}", "to": f"{b[0]} → {b[1]}",
                           "shared values": len(shared), "overlap": f"{len(shared) / smaller:.0%}"})
 
+    profile_of = {(t["name"], c): t["profile"][c] for t in tables for c in t["columns"]}
     groups = {}
     for col in thing_columns:
         groups.setdefault(root(col), []).append(col)
     kinds = {}
+    used = set()
     for members in groups.values():
-        names = sorted({c.strip().lower() for _, c in members}, key=len)
+        # A key column on its own (linked to nothing) is just a row label, not a shared thing.
+        if len(members) == 1 and profile_of[members[0]] == "key":
+            continue
+        # Name the kind after its key column if it has one ('faa'), else the shortest column name.
+        keys = [c for m in members for c in [m[1]] if profile_of[m] == "key"]
+        name = (keys[0] if keys else sorted({c for _, c in members}, key=len)[0]).strip().lower()
+        if name in used:  # two different 'name' columns: call them 'airlines name' and 'airports name'
+            name = f"{members[0][0].rsplit('.', 1)[0]} {name}"
+        used.add(name)
         for member in members:
-            kinds[member] = names[0]
+            kinds[member] = name
     return kinds, links
 
 
@@ -203,7 +229,10 @@ def build_data_graph(tables, kinds):
 
 def time_columns(t):
     """Finds the start column, end column and days column of a table, if it has them."""
-    times = [c for c in t["columns"] if t["profile"][c] == "time"]
+    times = [c for c in t["columns"] if t["profile"][c].startswith("time")]
+    # When there are several (scheduled and actual), prefer the one with the fewest blanks.
+    filled = {c: sum(1 for _, row in t["rows"] if (row.get(c) or "").strip()) for c in times}
+    times.sort(key=lambda c: -filled[c])
     start = next((c for c in times if any(h in c.lower() for h in START_HINTS)), times[0] if times else None)
     end = next((c for c in times if c != start and any(h in c.lower() for h in END_HINTS)),
                next((c for c in times if c != start), None))
@@ -212,14 +241,29 @@ def time_columns(t):
 
 
 def linked_things(tables, kinds):
-    """Index: (kind, value) -> things found on rows in any table with that value. Used to follow links."""
+    """
+    Index used to follow links, like a database join: (kind, value) -> the other things on THE row
+    where that value is unique. 'UA' appears once in airlines.json, so UA brings that row's airline name.
+    A value that repeats in a table (like 'UA' in the flights file) is never used to look things up.
+    """
     index = {}
     for t in tables:
-        for line_number, row in t["rows"]:
-            things = {kinds[(t["name"], c)]: norm(row.get(c)) for c in t["columns"]
-                      if (t["name"], c) in kinds and norm(row.get(c))}
-            for kind, value in things.items():
-                index.setdefault((kind, value), {}).update({k: v for k, v in things.items() if k != kind})
+        for c in t["columns"]:
+            if (t["name"], c) not in kinds:
+                continue
+            counts = {}
+            for _, row in t["rows"]:
+                value = norm(row.get(c))
+                counts[value] = counts.get(value, 0) + 1
+            for _, row in t["rows"]:
+                value = norm(row.get(c))
+                if not value or counts[value] != 1:
+                    continue
+                kind = kinds[(t["name"], c)]
+                extra = index.setdefault((kind, value), {})
+                for other in t["columns"]:
+                    if other != c and (t["name"], other) in kinds and norm(row.get(other)):
+                        extra.setdefault(kinds[(t["name"], other)], norm(row.get(other)))
     return index
 
 
@@ -232,7 +276,8 @@ def schedule_rows(tables, kinds):
         if not (start and end):
             continue
         for line_number, row in t["rows"]:
-            s, e = clock_minutes(row.get(start)), clock_minutes(row.get(end))
+            s = clock_minutes(row.get(start), digits=t["profile"][start] == "time (number)")
+            e = clock_minutes(row.get(end), digits=t["profile"][end] == "time (number)")
             if s is None or e is None or e <= s:
                 continue
             things = {kinds[(t["name"], c)]: norm(row.get(c)) for c in t["columns"]
@@ -243,7 +288,7 @@ def schedule_rows(tables, kinds):
                     things.setdefault(extra_kind, extra_value)
             label = " · ".join(row.get(c, "") for c in t["columns"] if (t["name"], c) in kinds) or f"line {line_number}"
             items.append({"table": t["name"], "line": line_number, "start": s, "end": e,
-                          "days": parse_days(row.get(days)) if days else set(DAY_ORDER[:5]),
+                          "days": parse_days(row.get(days)) if days else {"*"},
                           "things": things, "label": label, "row": row})
     return items
 
@@ -270,7 +315,7 @@ def find_overlaps(items, calendars, exclusive):
         all_shared = [k for k in a["things"] if b["things"].get(k) == a["things"][k]]
         if not same_table and all_shared and a["start"] == b["start"] and a["end"] == b["end"]:
             continue
-        days = "/".join(DAY_NAMES[d] for d in DAY_ORDER if d in shared_days)
+        days = "/".join(DAY_NAMES[d] for d in DAY_ORDER if d in shared_days) or "same day"
         when = f"{days} {clock_text(max(a['start'], b['start']))}–{clock_text(min(a['end'], b['end']))}"
         if same_table and a["table"] in calendars:
             clashes.append({"kind": "Calendar overlap", "message": f"{a['label']} and {b['label']} overlap ({when}).",
@@ -285,3 +330,17 @@ def find_overlaps(items, calendars, exclusive):
 def clock_text(minutes):
     hour, minute = divmod(minutes, 60)
     return f"{(hour - 1) % 12 + 1}:{minute:02d}{'pm' if hour >= 12 else 'am'}"
+
+
+def build_model_graph(tables, kinds):
+    """The shape of the data: each table, each kind of thing, and which columns connect them."""
+    g = CaseGraph()
+    styles = {"Table": {"color": "#8d99ae", "shape": "box", "size": 18},
+              "Kind of thing": {"color": "#4f9cf9", "shape": "hexagon", "size": 22}}
+    for t in tables:
+        table = g.add_node(f"table:{t['name']}", f"{t['name']}\n{len(t['rows'])} rows", "Table", t["name"])
+        for c in t["columns"]:
+            if (t["name"], c) in kinds:
+                kind = kinds[(t["name"], c)]
+                g.add_edge(table, g.add_node(f"kind:{kind}", kind, "Kind of thing", kind), c.strip().lower(), f"{t['name']} → {c}")
+    return g, styles

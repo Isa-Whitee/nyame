@@ -23,7 +23,8 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 - [x] Connect sightings, tips and statements that share a detail (same clothing, same vehicle)
 - [x] Link graph: events, places, sources, clothing, vehicles, tips, statements and flags as one interactive web, with focus on any one thing
 - [x] Streamlit dashboard (dark theme, tabs): overview, link graph, timeline, flags, connections, tips, files and problems
-- [x] General engine: profiles any table, discovers links between files, follows links to find double-bookings, week view
+- [x] General engine: profiles any table, discovers links between files (ID columns too), follows links like a database join, finds double-bookings, time view
+- [x] Tested on real public data: 930 NYC departures on the Feb 8, 2013 blizzard day (BTS/FAA/NOAA via nycflights13)
 - [ ] Places and people in plain text, per-person rules, SQLite storage and search, PDF and images
 
 ## Run it
