@@ -45,12 +45,17 @@ if uploaded and st.sidebar.button("Explore these files", type="primary"):
             out.write(file.getbuffer())
     st.session_state["dataset"] = "Uploaded: " + os.path.basename(new_folder)
 
-choices = ["Example: " + n for n in list_folders(EXAMPLES_FOLDER)] + ["Uploaded: " + n for n in list_folders(UPLOADS_FOLDER)]
+# Only show what this visitor uploaded. The app starts empty.
+choices = ["Uploaded: " + n for n in list_folders(UPLOADS_FOLDER)]
+if not choices:
+    st.markdown("### Explore any data")
+    st.info("No data yet. Upload CSV, TSV or JSON files in the sidebar, then click **Explore these files**.")
+    st.stop()
 if st.session_state.get("dataset") not in choices:
-    st.session_state["dataset"] = choices[0]
+    st.session_state["dataset"] = choices[-1]
 choice = st.sidebar.selectbox("Dataset", choices, key="dataset")
 kind, name = choice.split(": ", 1)
-folder = os.path.join(EXAMPLES_FOLDER if kind == "Example" else UPLOADS_FOLDER, name)
+folder = os.path.join(UPLOADS_FOLDER, name)
 
 tables = load_tables(folder)
 if not tables:

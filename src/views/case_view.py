@@ -48,20 +48,25 @@ if uploaded and st.sidebar.button("Analyze these files", type="primary"):
             out.write(file.getbuffer())
     st.session_state["case"] = "Uploaded: " + os.path.basename(new_folder)
 
-st.sidebar.markdown("#### Or open a saved case")
-choices = ["Example: " + c for c in list_cases(EXAMPLES_FOLDER)] + ["Uploaded: " + c for c in list_cases(UPLOADS_FOLDER)]
+# Only show what this visitor uploaded. The app starts empty.
+choices = ["Uploaded: " + c for c in list_cases(UPLOADS_FOLDER)]
+if not choices:
+    st.markdown("### Case analysis")
+    st.info("No data yet. Upload case files in the sidebar, then click **Analyze these files**.")
+    st.stop()
 if st.session_state.get("case") not in choices:
-    st.session_state["case"] = choices[0]
+    st.session_state["case"] = choices[-1]
+st.sidebar.markdown("#### Your uploads")
 choice = st.sidebar.selectbox("Case", choices, key="case")
 kind, name = choice.split(": ", 1)
-case_folder = os.path.join(EXAMPLES_FOLDER if kind == "Example" else UPLOADS_FOLDER, name)
+case_folder = os.path.join(UPLOADS_FOLDER, name)
 
-default_day = date(2026, 10, 9) if "MOCK-031" in name else date(2026, 3, 14)
+default_day = date.today()
 case_day = st.sidebar.date_input("Date the case starts", default_day, key=f"day-{name}")
 case_date = datetime(case_day.year, case_day.month, case_day.day)
 st.sidebar.caption("Times written without a date are placed on this day.")
 st.sidebar.divider()
-st.sidebar.warning("Synthetic practice data only. Example cases are fictional.")
+st.sidebar.warning("Synthetic practice data only. Do not upload real people's information.")
 
 case = build_case(case_folder, case_date)
 timeline, flags = case["timeline"], case["flags"]
