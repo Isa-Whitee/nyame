@@ -14,14 +14,16 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 - [x] Layer 2: normalize. Messy column names, shorthand, clothing and 7 time formats become clean records with file and line kept
 - [x] Layer 3: analyze. One timeline, plus rule-based flags for place, clothing and time conflicts
 - [ ] Layer 4: relationship graph
-- [ ] Layer 5: Streamlit dashboard
+- [x] Layer 5 (first version): Streamlit dashboard with a visual timeline and flag cards
 
 ## Run it
 
 From the project folder:
 
 ```
-python3 src/analyze.py
+python3 -m pip install -r requirements.txt
+streamlit run src/app.py        # the dashboard
+python3 src/analyze.py          # the same results in the terminal
 ```
 
 ## Project structure

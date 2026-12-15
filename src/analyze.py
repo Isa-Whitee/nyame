@@ -4,7 +4,6 @@ Puts every event on one timeline and flags where sources disagree.
 Every flag is for human review, never a conclusion.
 """
 import os
-import sys
 from datetime import datetime
 
 from normalize import read_records
@@ -24,6 +23,11 @@ def find_sightings_file(case_folder):
     return None
 
 
+def make_flag(kind, message, records):
+    """A flag = what kind, a sentence a person can read, and the records involved."""
+    return {"kind": kind, "message": message, "records": records}
+
+
 def check_work_shift(timeline):
     """Flags anyone seen somewhere else while another source says they were at work."""
     flags = []
@@ -33,12 +37,12 @@ def check_work_shift(timeline):
         return flags
     for r in timeline:
         if start["time"] < r["time"] < end["time"] and not same_place(r["place"], start["place"]):
-            flags.append(
-                f"PLACE CONFLICT: {r['source']} puts him at '{r['place']}' at {r['time']:%I:%M %p}, "
+            message = (
+                f"{r['source']} puts him at '{r['place']}' at {r['time']:%I:%M %p}, "
                 f"but {start['source']} and {end['source']} put him at '{start['place']}' "
-                f"from {start['time']:%I:%M %p} to {end['time']:%I:%M %p}.  "
-                f"[line {r['line']} vs lines {start['line']}, {end['line']}]"
+                f"from {start['time']:%I:%M %p} to {end['time']:%I:%M %p}."
             )
+            flags.append(make_flag("Place conflict", message, [start, r, end]))
     return flags
 
 
@@ -55,12 +59,12 @@ def check_clothing(timeline):
     for i in range(len(runs) - 2):
         a, b, c = runs[i], runs[i + 1], runs[i + 2]
         if a["clothing"] == c["clothing"]:
-            flags.append(
-                f"CLOTHING CONFLICT: {a['clothing']} ({a['source']}, {a['time']:%I:%M %p}), then "
+            message = (
+                f"{a['clothing']} ({a['source']}, {a['time']:%I:%M %p}), then "
                 f"{b['clothing']} ({b['source']}, {b['time']:%I:%M %p}), then "
-                f"{c['clothing']} again ({c['source']}, {c['time']:%I:%M %p}).  "
-                f"[lines {a['line']}, {b['line']}, {c['line']}]"
+                f"{c['clothing']} again ({c['source']}, {c['time']:%I:%M %p})."
             )
+            flags.append(make_flag("Clothing conflict", message, [a, b, c]))
     return flags
 
 
@@ -72,41 +76,48 @@ def check_time_disagreements(timeline):
             a, b = timeline[i], timeline[j]
             minutes = (b["time"] - a["time"]).total_seconds() / 60
             if a["source"] != b["source"] and same_place(a["place"], b["place"]) and 30 < minutes <= 120:
-                flags.append(
-                    f"TIME DISAGREEMENT: {a['source']} says {a['time']:%I:%M %p} at '{a['place']}', "
+                message = (
+                    f"{a['source']} says {a['time']:%I:%M %p} at '{a['place']}', "
                     f"{b['source']} says {b['time']:%I:%M %p}"
-                    f"{' (approximate)' if b['approximate'] else ''}. Same event?  "
-                    f"[lines {a['line']}, {b['line']}]"
+                    f"{' (approximate)' if b['approximate'] else ''}. Same event?"
                 )
+                flags.append(make_flag("Time disagreement", message, [a, b]))
     return flags
 
 
-def analyze(case_folder, case_date):
-    print(f"\n=== NYAME: {case_folder} ===")
+def build_case(case_folder, case_date):
+    """Runs every layer and returns the results, for printing or for the dashboard."""
     sightings_file = find_sightings_file(case_folder)
     if not sightings_file:
+        return None
+    records, unreadable = read_records(sightings_file, case_date)
+    timeline = sorted(records, key=lambda r: r["time"])
+    flags = check_work_shift(timeline) + check_clothing(timeline) + check_time_disagreements(timeline)
+    return {"sightings_file": sightings_file, "timeline": timeline, "flags": flags, "unreadable": unreadable}
+
+
+def print_case(case_folder, case_date):
+    print(f"\n=== NYAME: {case_folder} ===")
+    case = build_case(case_folder, case_date)
+    if case is None:
         print("No sightings file found.")
         return
 
-    records, unreadable = read_records(sightings_file, case_date)
-    timeline = sorted(records, key=lambda r: r["time"])
-
-    print(f"\nTIMELINE  (from {sightings_file})")
-    for r in timeline:
+    print(f"\nTIMELINE  (from {case['sightings_file']})")
+    for r in case["timeline"]:
         mark = "~" if r["approximate"] else " "
         clothing = f"  [{r['clothing']}]" if r["clothing"] else ""
         print(f" {mark}{r['time']:%a %I:%M %p}  {r['place']:<30} {r['description']:<30} ({r['source']}){clothing}")
-
-    for row_number, value in unreadable:
+    for row_number, value in case["unreadable"]:
         print(f"  COULD NOT READ the time on line {row_number}: '{value}'")
 
-    flags = check_work_shift(timeline) + check_clothing(timeline) + check_time_disagreements(timeline)
-    print(f"\nFLAGS FOR HUMAN REVIEW ({len(flags)})")
-    for number, flag in enumerate(flags, start=1):
-        print(f" {number}. {flag}")
+    print(f"\nFLAGS FOR HUMAN REVIEW ({len(case['flags'])})")
+    for number, flag in enumerate(case["flags"], start=1):
+        lines = ", ".join(str(r["line"]) for r in flag["records"])
+        print(f" {number}. {flag['kind'].upper()}: {flag['message']}  [lines {lines}]")
 
 
 if __name__ == "__main__":
     case_date = datetime(2026, 3, 14)
-    analyze("data/raw/case_MOCK-017", case_date)
-    analyze("data/raw/case_MOCK-017_messy", case_date)
+    print_case("data/raw/case_MOCK-017", case_date)
+    print_case("data/raw/case_MOCK-017_messy", case_date)
