@@ -1,21 +1,24 @@
 import os
+def ingest(case_folder):
 
-case_folder = "data/raw/case_MOCK-017_messy"
 
-for folder, subfolders, files in os.walk(case_folder):
-    for file in files:
-        file_path = os.path.join(folder, file)
-        name = file.lower()
+    for folder, subfolders, files in os.walk(case_folder):
+        for file in files:
+            file_path = os.path.join(folder, file)
+            name = file.lower()
 
-        if name.endswith((".txt", ".csv")):
-            with open(file_path, "r") as f:
-                content = f.read()
-            if content.strip() == "":
-                print(f"WARNING: {file_path} is empty")
-                continue
-            print(f"Contents of {file_path}:")
-            print(content)
-            print("\n")
+            if name.endswith((".txt", ".csv")):
+                with open(file_path, "r") as f:
+                    content = f.read()
+                if content.strip() == "":
+                    print(f"WARNING: {file_path} is empty")
+                    continue
+                print(f"Contents of {file_path}:")
+                print(content)
+                print("\n")
 
-        elif name.endswith((".jpg", ".jpeg", ".png")):
-            print(f"Image file found: {file_path}")
+            elif name.endswith((".jpg", ".jpeg", ".png")):
+                print(f"Image file found: {file_path}")
+
+ingest("data/raw/case_MOCK-017_messy")
+ingest("data/raw/case_MOCK-017")
