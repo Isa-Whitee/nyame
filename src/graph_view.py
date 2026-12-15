@@ -9,10 +9,11 @@ def safe_json(value):
     return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
-def graph_html(g, height=680):
+def graph_html(g, height=680, styles=None):
+    styles = styles or STYLES
     nodes = []
     for n in g.nodes.values():
-        style = STYLES[n["type"]]
+        style = styles[n["type"]]
         nodes.append({
             "id": n["id"], "label": n["label"], "title": f"{n['type']}\n{n['details']}".strip(),
             "group": n["type"], "color": {"background": style["color"], "border": "#e6edf3",
@@ -28,7 +29,7 @@ def graph_html(g, height=680):
     } for e in g.edges]
 
     legend = "".join(
-        f"<span><i style='background:{s['color']}'></i>{t}</span>" for t, s in STYLES.items()
+        f"<span><i style='background:{s['color']}'></i>{t}</span>" for t, s in styles.items()
     )
     return f"""
 <!DOCTYPE html><html><head>

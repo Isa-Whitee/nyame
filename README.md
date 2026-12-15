@@ -1,7 +1,12 @@
 # Nyame
 
-Nyame turns a folder of messy case documents into a clean, source-linked picture of a case:
-a timeline, flagged contradictions and a map of connections.
+Nyame turns messy, scattered data into one connected picture. Two parts:
+
+- **Explore any data:** drop in any tables (CSV, TSV, JSON). Nyame works out what every column holds,
+  discovers which files describe the same things, links them into one model, draws the links as a graph,
+  and finds clashes (two things overlapping in time while sharing a room, a person, a vehicle).
+- **Case analysis:** for investigation files (sightings, tips, statements), it builds a timeline,
+  flags contradictions between sources and connects shared details.
 
 Named after Nyame, the all-seeing sky god of the Akan peoples.
 
@@ -18,6 +23,7 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 - [x] Connect sightings, tips and statements that share a detail (same clothing, same vehicle)
 - [x] Link graph: events, places, sources, clothing, vehicles, tips, statements and flags as one interactive web, with focus on any one thing
 - [x] Streamlit dashboard (dark theme, tabs): overview, link graph, timeline, flags, connections, tips, files and problems
+- [x] General engine: profiles any table, discovers links between files, follows links to find double-bookings, week view
 - [ ] Places and people in plain text, per-person rules, SQLite storage and search, PDF and images
 
 ## Run it
@@ -42,7 +48,9 @@ src/extract.py   Layer 2b: pull times, clothing and vehicles out of text
 src/analyze.py   Layer 3: timeline, conflict flags, connected details
 src/graph.py     Layer 4: the case as a web of linked things
 src/graph_view.py draws the graph for the dashboard
-src/app.py       Layer 5: the dashboard
+src/explore.py   the general engine for any tables
+src/app.py       the dashboard (pages in src/views/)
+data/examples/   sample datasets for Explore any data
 tests/           automated tests
 docs/            plan and project brief
 ```

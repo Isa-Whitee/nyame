@@ -1,0 +1,7 @@
+{"rooms": [
+  {"Room": "SCI 110", "Building": "Science Hall", "Capacity": 120},
+  {"Room": "ENG 204", "Building": "Engineering Center", "Capacity": 40},
+  {"Room": "ENG 020 LAB", "Building": "Engineering Center", "Capacity": 18},
+  {"Room": "COMP 100", "Building": "Computing Hall", "Capacity": 200},
+  {"Room": "MATH 210", "Building": "Math Building", "Capacity": 60}
+]}
