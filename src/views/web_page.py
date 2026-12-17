@@ -72,10 +72,25 @@ st.iframe(nebula_html(web, topic, height=760), height=770)
 # Ask Nyame: the selected provider answers questions about the files, citing the row or line behind every claim
 st.markdown("<div class='nx-section'>ASK NYAME</div>", unsafe_allow_html=True)
 providers = ["OpenAI", "Claude"] if ai.available() else ["OpenAI"]
+providers.append("Ollama")
 provider = st.radio("Answer with", providers, horizontal=True)
 ready = True
 chat_key = ("chat", provider, data_key(), topic)
-if provider == "OpenAI":
+if provider == "Ollama":
+    from ollama_panel import panel
+    st.caption("Your browser sends up to 12,000 characters of this view and recent chat to Ollama on your "
+               "computer. Uploads still reach the Streamlit server. Changing views can reset this chat.")
+    st.iframe(panel(ai.context_block(case, web, topic, limit=11000), ai.ANALYST), height=415)
+    with st.expander("Set up Ollama on your Mac or troubleshoot the connection"):
+        st.markdown("Install [Ollama](https://ollama.com/download/mac). Quit its menu bar app, then run "
+                    "this in Terminal to allow this site to contact your local Ollama while the command runs.")
+        st.code("OLLAMA_ORIGINS=https://nyame-data.streamlit.app ollama serve", language="bash")
+        st.write("In a second Terminal tab, download the model once.")
+        st.code("ollama pull gemma3:4b", language="bash")
+        st.write("Click Check connection. Allow local network access if prompted. If your browser blocks "
+                 "local requests, run Nyame locally instead. Stop the server with Ctrl+C when done.")
+    ready = False
+elif provider == "OpenAI":
     st.caption("GPT-5 mini · Your key goes through this app's server for this session. "
                "When you ask, OpenAI receives a sample of records, graph summary, question and recent chat. "
                "Your API account pays. Only use data you have permission to share.")
