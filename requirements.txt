@@ -10,3 +10,4 @@ rapidfuzz
 sqlalchemy
 psycopg[binary]
 anthropic
+openai>=2,<4
