@@ -12,6 +12,12 @@ from ui import pill
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE_FOLDER = os.path.join(PROJECT_FOLDER, "data", "raw", "case_MOCK-031_homicide")
+SAMPLES = {
+    "case": (SAMPLE_FOLDER, "A case file",
+             "A made-up death at a bookstore: a door log, phone records, witness statements and tips."),
+    "plant": (os.path.join(PROJECT_FOLDER, "data", "raw", "maintenance_MOCK-M01"), "A water plant",
+              "Made-up maintenance records: 355 work orders, alarms and inspection notes, equipment written many ways."),
+}
 KIND_COLORS = {"table": "#4c90f0", "document": "#b48ead", "entities": "#f4b942", "file": "#8d99ae", "derived": "#3ddc97"}
 KIND_WORDS = {"table": "table", "document": "text", "entities": "found in text", "file": "file", "derived": "made here"}
 
@@ -52,14 +58,15 @@ def add_results(results):
         added.append(name)
     if added:
         state["ws_active"] = next((n for n in added if datasets[n]["kind"] == "table"), added[0])
-    state.pop("web_cache", None)
+    state.pop("insight_cache", None)
     return added
 
 
-def load_sample():
+def load_sample(which="case"):
     datasets = _datasets()
-    for file_name in sorted(os.listdir(SAMPLE_FOLDER)):
-        path = os.path.join(SAMPLE_FOLDER, file_name)
+    folder = SAMPLES[which][0]
+    for file_name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, file_name)
         if os.path.isfile(path):
             with open(path, "rb") as f:
                 add_results(read_any(file_name, f.read()))
@@ -89,11 +96,14 @@ def need_data():
     if datasets:
         return False
     st.info("There's no data yet. Go to **Bring in data** first, or load the practice files right here.")
-    a, b = st.columns([1, 3])
-    if a.button("Load practice files", type="primary"):
-        load_sample()
+    a, b, c = st.columns([1, 1, 2])
+    if a.button("Practice: a case file", type="primary"):
+        load_sample("case")
         st.rerun()
-    b.page_link("views/data_in.py", label="Bring in data →", icon=":material/upload:")
+    if b.button("Practice: a water plant"):
+        load_sample("plant")
+        st.rerun()
+    c.page_link("views/data_in.py", label="Bring in data →", icon=":material/upload:")
     return True
 
 
@@ -127,5 +137,57 @@ def sidebar_datasets():
         if right.button("", icon=":material/close:", key=f"rm-{name}", type="tertiary", help=f"Remove {name}"):
             datasets.pop(name)
             state["ws_steps"].pop(name, None)
-            state.pop("web_cache", None)
+            state.pop("insight_cache", None)
             st.rerun()
+
+
+def data_key():
+    datasets = _datasets()
+    return tuple(sorted((n, len(d["frame"]), len(d["frame"].columns)) for n, d in datasets.items()))
+
+
+AI_KINDS = [("homicide", ("homicide", "murder", "manslaughter", "killing", "death")),
+            ("missing person", ("missing", "disappear")),
+            ("bombing / attack", ("bomb", "attack", "terror", "explos")),
+            ("fraud", ("fraud", "embezzl", "launder")),
+            ("robbery / theft", ("robbery", "theft", "burglary", "stolen")),
+            ("assault", ("assault",)),
+            ("equipment failure", ("equipment", "maintenance", "failure", "asset", "breakdown"))]
+
+
+def case_from_ai(reading):
+    """Claude's CaseReading in the shape case.read_case returns, so the web can use either."""
+    text = reading.kind.lower()
+    kind = next((k for k, words in AI_KINDS if any(w in text for w in words)), None)
+    if kind is None and "not a case" not in text:
+        kind = reading.kind.strip().lower() or None
+    return {"kind": kind, "title": reading.title, "subject": reading.subject, "confidence": reading.confidence,
+            "evidence": [(e.quote[:60], e.quote, e.source) for e in reading.evidence], "by": "Claude",
+            "summary": reading.summary, "open_questions": reading.open_questions, "key_people": reading.key_people}
+
+
+def understanding():
+    """
+    What Nyame makes of the visitor's files, worked out once per set of files and shared by every page:
+    the case reading (Claude's, if the visitor asked for it, else the built-in one), the maintenance
+    analysis when the files are maintenance records, and the web with its main topics.
+    """
+    from case import read_case
+    from maintenance import analyze
+    from web import build_web, topic_candidates
+    key = data_key()
+    ai = state.get("ai_case", {}).get(key)
+    cache = state.get("insight_cache")
+    if cache and cache["key"] == key and cache["ai"] is ai:
+        return cache
+    datasets = _datasets()
+    try:
+        maint = analyze(datasets)
+    except Exception:            # unusual columns shouldn't take the whole page down
+        maint = None
+    case = case_from_ai(ai) if ai is not None else read_case(datasets, maint)
+    case.setdefault("by", "Nyame's built-in reading")
+    web = build_web(datasets, case)
+    cache = {"key": key, "ai": ai, "case": case, "maintenance": maint, "web": web, "topics": topic_candidates(web)}
+    state["insight_cache"] = cache
+    return cache

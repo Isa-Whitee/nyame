@@ -1,0 +1,15 @@
+[FICTIONAL PRACTICE DATA - NOT A REAL SITE]
+Harlow Water Treatment Works (fictional) - inspection notes
+
+12 Aug 2025 - Pump 101 A: vibration 2.9 mm/s at DE bearing. Within limits.
+09 Oct 2025 - Pump 101 A: vibration 4.2 mm/s at DE bearing. Within limits.
+06 Jan 2026 - Pump 101 A: vibration 5.6 mm/s at DE bearing. Above alert level (4.5 mm/s). Recommend root cause analysis, check seal and alignment.
+04 Mar 2026 - Pump 101 A: vibration 7.1 mm/s at DE bearing. Above alert level (4.5 mm/s). Recommend root cause analysis, check seal and alignment.
+14 Mar 2026 - compressor #2 running hot, discharge 109 degC. Cooler partly blocked with dust.
+02 Jun 2026 - COMP-02 tripped twice during filter backwash. Ambient temperature high in compressor house.
+15 Jun 2026 - Pump 101 A: vibration 7.8 mm/s at DE bearing. Above alert level (4.5 mm/s). Recommend root cause analysis, check seal and alignment.
+21 Jul 2026 - Blower 12B belt worn again, replaced. Pulley alignment looks off.
+05 Aug 2026 - P-101B running normally, vibration 2.4 mm/s. Duty switched to B while A is repaired.
+09 Sep 2026 - Pump 101 A: vibration 8.6 mm/s at DE bearing. Above alert level (4.5 mm/s). Recommend root cause analysis, check seal and alignment.
+30 Sep 2026 - Raw water pump 101A: bearing replaced for the 9th time since the seal change. Engineering asks: was the non-OEM seal fitted with the wrong shaft sleeve? Recommend full RCA.
+11 Oct 2026 - Generator 1 load test passed. Battery voltage OK.

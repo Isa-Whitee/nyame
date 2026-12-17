@@ -18,3 +18,6 @@ venv/
 
 # Files people upload into the dashboard (never commit real case data)
 data/uploads/
+
+# Benchmark scratch files
+bench/tmp/

@@ -7,7 +7,10 @@ The web: everything a visitor has imported, as ONE connected picture.
   so it links the files together.
 - Every record gets a time if it has one (a timestamp column, or a date or time written in the text),
   so any connection can be told in the order it happened.
-- The main topic is the thing the files are most about: the one that reaches the most files.
+- The main topic is what the files are about. When case.py can tell (a homicide, a disappearance, an
+  equipment failure) it is the case itself, linked to its subject and to the lines that decided it;
+  otherwise it is the thing that reaches the most files.
+- Equipment written different ways ('Pump 101 A', 'P101A_VIB_HI') becomes one thing through fuzzy.py.
 
 The page draws this as a nebula and tells the story of any connection; this module only builds the data.
 """
@@ -18,6 +21,7 @@ from datetime import datetime
 import pandas as pd
 
 from explore import discover_links, tables_from_frames
+from fuzzy import canonical_tag, find_tags
 from intake import ENTITY_PATTERNS, find_entities
 from normalize import parse_time
 
@@ -108,12 +112,16 @@ def when_label(moment, exact):
 # ---------- building ----------
 
 class Web:
-    def __init__(self):
+    def __init__(self, tags=False):
         self.nodes = {}
         self.edges = []
         self._seen_edges = set()
+        self.tags = tags            # equipment data: read references as canonical tags
 
     def thing(self, value, kind):
+        tag = canonical_tag(value) if self.tags else None
+        if tag:
+            value, kind = tag, "equipment"
         key = "thing:" + norm(value)
         if key not in self.nodes:
             self.nodes[key] = {"id": key, "label": str(value).strip(), "kind": "thing", "group": kind,
@@ -134,9 +142,12 @@ class Web:
         self.edges.append({"from": a, "to": b, "label": label, "evidence": evidence})
 
 
-def build_web(datasets):
-    """datasets: {name: {"frame": DataFrame, "kind": "table" | "document" | "entities" | "file", ...}}"""
-    web = Web()
+def build_web(datasets, case=None):
+    """
+    datasets: {name: {"frame": DataFrame, "kind": "table" | "document" | "entities" | "file", ...}}
+    case: what case.read_case() made of them, to put at the centre (optional)
+    """
+    web = Web(tags=bool(case and case.get("kind") == "equipment failure"))
     tables = {n: d["frame"] for n, d in datasets.items() if d["kind"] == "table" and not d["frame"].empty}
     documents = {n: d["frame"] for n, d in datasets.items() if d["kind"] == "document" and not d["frame"].empty}
 
@@ -166,6 +177,10 @@ def build_web(datasets):
                              f"{t['name']} · row {line}", moment, exact)
             for column, value in things:
                 web.link(rid, web.thing(value, kinds[(t["name"], column)]), column, f"{t['name']} · row {line}")
+            if web.tags:
+                for column in t["columns"]:
+                    for tag in find_tags(row.get(column, "")):
+                        web.link(rid, web.thing(tag, "equipment"), column, f"{t['name']} · row {line}")
             for column in text_cols:
                 for kind, value in find_entities(row.get(column, "")):
                     if kind not in SKIP_ENTITY_KINDS and useful_thing(value):
@@ -185,24 +200,43 @@ def build_web(datasets):
                              where, moment, exact)
             for kind, value in found:
                 web.link(rid, web.thing(value, kind), "mentions", where)
+            if web.tags:
+                for tag in find_tags(text):
+                    web.link(rid, web.thing(tag, "equipment"), "mentions", where)
 
     # The same thing written another way: 'marcus bell (own statement)' and 'harlow books back door'
     # contain 'marcus bell' and 'harlow books'. Records that mention a known name in lowercase count too.
+    # Both checks look names up by their words (an index), so they stay fast with thousands of names.
     names = {norm(n["label"]): k for k, n in web.nodes.items()
              if n["kind"] == "thing" and (" " in n["label"].strip() or len(n["label"]) >= 6) and len(n["label"]) <= 40}
-    if names:
-        pattern = re.compile(r"\b(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")\b")
-        for key, node in list(web.nodes.items()):
-            if node["kind"] == "thing":
-                # every shorter known name inside this one: 'harlow books back door' is part of 'harlow books'
-                haystack = norm(node["label"])
-                for name, target in names.items():
-                    if target != key and len(name) < len(haystack) and re.search(r"\b" + re.escape(name) + r"\b", haystack):
-                        web.link(key, target, "part of / same as", node["label"])
-            else:
-                for match in set(pattern.findall(norm(node["text"]))):
-                    if names[match] != key:
-                        web.link(key, names[match], "mentions", node["source"])
+    by_word = defaultdict(list)
+    longest = 1
+    for name in names:
+        words = re.findall(r"[a-z0-9]+", name)
+        if words:
+            by_word[words[0]].append((name, words))
+            longest = max(longest, len(words))
+    def names_in(text):
+        """Every known name that appears in text as whole words (one dictionary lookup per word)."""
+        words = re.findall(r"[a-z0-9]+", text)
+        found = set()
+        for i, word in enumerate(words):
+            for name, name_words in by_word.get(word, ()):
+                if words[i:i + len(name_words)] == name_words:
+                    found.add(name)
+        return found
+    for key, node in list(web.nodes.items()):
+        if node["kind"] == "thing":
+            # every shorter known name inside this one: 'harlow books back door' is part of 'harlow books'
+            haystack = norm(node["label"])
+            for name in names_in(haystack):
+                target = names[name]
+                if target != key and len(name) < len(haystack):
+                    web.link(key, target, "part of / same as", node["label"])
+        else:
+            for name in names_in(norm(node["text"])):
+                if names[name] != key:
+                    web.link(key, names[name], "mentions", node["source"])
 
     # Things that only one record mentions, in a big web, are noise: keep them only if the web is small.
     degree = Counter()
@@ -213,7 +247,36 @@ def build_web(datasets):
         drop = {k for k, n in web.nodes.items() if n["kind"] == "thing" and degree[k] < 2}
         web.nodes = {k: v for k, v in web.nodes.items() if k not in drop}
         web.edges = [e for e in web.edges if e["from"] in web.nodes and e["to"] in web.nodes]
+    if case and case.get("kind"):
+        add_case(web, case)
     return web
+
+
+CASE_ID = "case:main"
+SUBJECT_ROLE = {"homicide": "victim", "missing person": "missing person", "assault": "victim",
+                "fraud": "involves", "robbery / theft": "target", "bombing / attack": "target",
+                "equipment failure": "asset"}
+
+
+def add_case(web, case):
+    """The case itself, as the centre: linked to its subject and to the lines that show what happened."""
+    why = "\n".join(f"{source}: \"{phrase}\"" for phrase, _, source in case["evidence"])
+    web.nodes[CASE_ID] = {"id": CASE_ID, "label": case["title"], "kind": "case", "group": "the case",
+                          "details": f"kind: {case['kind']}\nconfidence: {case['confidence']:.0%}\n" + why,
+                          "text": case["title"], "source": "read from your files", "when": "", "when_label": "",
+                          "case_kind": case["kind"]}
+    subject = case.get("subject")
+    if subject:
+        key = "thing:" + norm(canonical_tag(subject) or subject) if web.tags else "thing:" + norm(subject)
+        if key not in web.nodes:
+            # the subject may be written inside a longer thing ('elena voss (fictional)'): take the shortest match
+            matches = [k for k, n in web.nodes.items() if n["kind"] == "thing" and norm(subject) in norm(n["label"])]
+            key = min(matches, key=lambda k: len(web.nodes[k]["label"])) if matches else web.thing(subject, "name")
+        web.link(CASE_ID, key, SUBJECT_ROLE.get(case["kind"], "about"), "case reading")
+    by_source = {n["source"]: k for k, n in web.nodes.items() if n["kind"] == "record"}
+    for phrase, _, source in case["evidence"]:
+        if source in by_source:
+            web.link(CASE_ID, by_source[source], f"evidence: \"{phrase}\"", source)
 
 
 def topic_candidates(web, limit=25):
@@ -233,6 +296,8 @@ def topic_candidates(web, limit=25):
         boost = 2.0 if any(p in group for p in people) else (0.4 if any(a in group for a in attributes) else 1.0)
         return (len(files[key]) * 10 + min(degree[key], 30)) * boost
     ranked = sorted(files, key=score, reverse=True)
+    if CASE_ID in web.nodes:
+        ranked = [CASE_ID] + [k for k in ranked if k != CASE_ID]
     return ranked[:limit]
 
 

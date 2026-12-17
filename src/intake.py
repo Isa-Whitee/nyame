@@ -17,10 +17,12 @@ import os
 import re
 import sqlite3
 import tempfile
+import warnings
 
 import pandas as pd
 
-MAX_ROWS = 200_000   # a safety cap per table on the public app
+# a safety cap per table on the public app; self-hosted installs (and the benchmarks) can raise it
+MAX_ROWS = int(os.environ.get("NYAME_MAX_ROWS", 200_000))
 
 TABLE_EXTENSIONS = {".csv", ".tsv", ".tab", ".psv", ".json", ".jsonl", ".ndjson", ".xlsx", ".xlsm", ".xls",
                     ".parquet", ".pq", ".feather", ".xml", ".html", ".htm", ".sqlite", ".sqlite3", ".db"}
@@ -116,6 +118,19 @@ def tidy(frame):
     return infer_types(frame)
 
 
+def day_comes_first(text):
+    """
+    Whether a column's slash dates are written day first (08/01/2025 = 8 January, as in the UK) or month
+    first (the US). Decided by the whole column: if any first part is over 12 it must be a day; if any second
+    part is over 12 it must be a month. Ambiguous columns stay month first.
+    """
+    parts = text.str.extract(r"^\s*(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}")
+    parts = parts.dropna().astype(int)
+    if parts.empty:
+        return False
+    return bool((parts[0] > 12).any() and not (parts[1] > 12).any())
+
+
 def infer_types(frame):
     """Text columns that are really numbers, dates or yes/no become those types."""
     frame = frame.copy()
@@ -144,9 +159,23 @@ def infer_types(frame):
             continue
         looks_like_date = text.str.contains(r"\d{4}|\d{1,2}/\d{1,2}|[A-Za-z]{3} \d{1,2}", regex=True).mean() >= 0.9
         if looks_like_date and text.str.len().max() <= 40:
-            dates = pd.to_datetime(text, errors="coerce", format="mixed")
-            if dates.notna().mean() >= 0.9:
-                frame[c] = pd.to_datetime(column, errors="coerce", format="mixed")
+            dayfirst = day_comes_first(text)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)     # pandas notes when it falls back to dateutil
+                # a sample first: columns like 'WO-0001234' look date-ish but aren't, and parsing a whole
+                # column value by value just to reject it is the slowest thing intake can do
+                sample = text.iloc[:: max(1, len(text) // 500)]
+                if pd.to_datetime(sample, errors="coerce", format="mixed", dayfirst=dayfirst).notna().mean() < 0.9:
+                    continue
+                # fast path: one format for the whole column, worked out once (vectorised);
+                # slow path: each value on its own, for columns that mix formats
+                fmt = None
+                dates = pd.to_datetime(text, errors="coerce", dayfirst=dayfirst)
+                if dates.notna().mean() < 0.9:
+                    fmt = "mixed"
+                    dates = pd.to_datetime(text, errors="coerce", format=fmt, dayfirst=dayfirst)
+                if dates.notna().mean() >= 0.9:
+                    frame[c] = pd.to_datetime(column, errors="coerce", format=fmt, dayfirst=dayfirst)
     return frame
 
 

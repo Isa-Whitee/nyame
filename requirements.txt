@@ -6,3 +6,7 @@ pypdf
 openpyxl
 lxml
 pyarrow
+rapidfuzz
+sqlalchemy
+psycopg[binary]
+anthropic

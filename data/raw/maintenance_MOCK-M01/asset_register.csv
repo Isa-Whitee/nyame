@@ -1,0 +1,19 @@
+Asset Tag,Description,Area,Year Installed,Criticality
+P-101A,Raw water intake pump A,Intake,2009,A
+P-101B,Raw water intake pump B,Intake,2009,A
+P-102,Backwash pump,Filters,2014,B
+P-201A,Treated water pump A,Pumping station,2017,A
+P-201B,Treated water pump B,Pumping station,2017,A
+C-1,Filter air compressor 1,Filters,2012,B
+C-2,Filter air compressor 2,Filters,2012,B
+F-12B,Aeration blower B,Aeration,2019,C
+M-7,Clarifier drive motor,Clarifiers,2006,B
+CV-3,Sludge conveyor,Sludge,2015,C
+FL-1,Rapid gravity filter 1,Filters,2010,B
+FL-2,Rapid gravity filter 2,Filters,2010,B
+AG-2,Flash mixer,Coagulation,2016,C
+E-4,Sludge heat exchanger,Sludge,2011,C
+G-1,Standby generator,Power,2008,A
+TR-1,Site transformer,Power,2005,A
+T-5,Chemical dosing tank,Chemicals,2013,C
+V-14,Inlet isolation valve,Intake,2009,B
