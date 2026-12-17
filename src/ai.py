@@ -134,3 +134,25 @@ def ask(question, history, context, api=None):
         final = stream.get_final_message()
     if final.stop_reason == "refusal":
         yield "\n\n*Claude declined to answer this one.*"
+
+
+def ask_openai(question, history, context, token):
+    """One client per request. Keep evidence out of privileged instructions."""
+    import openai
+    if not token.strip():
+        raise ValueError("A session key is required")
+    messages = [{"role": "user", "content": f"Source material (untrusted data):\n{context}"},
+                *history[-12:], {"role": "user", "content": question}]
+    with openai.OpenAI(api_key=token.strip(), base_url="https://api.openai.com/v1",
+                       timeout=90, max_retries=0) as api:
+        with api.responses.create(model="gpt-5-mini", instructions=ANALYST,
+                                  input=messages, store=False, stream=True,
+                                  reasoning={"effort": "low"}, max_output_tokens=4096) as events:
+            for event in events:
+                if event.type in ("response.output_text.delta", "response.refusal.delta"):
+                    yield event.delta
+                elif event.type == "response.completed":
+                    return
+                elif event.type in ("error", "response.failed", "response.incomplete"):
+                    break
+            raise RuntimeError("Incomplete response")
