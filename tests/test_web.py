@@ -60,3 +60,14 @@ def test_pages_never_let_file_text_close_the_script_tag():
     html = nebula_html(web, topic_candidates(web)[0])
     assert html.count("</script>") == 1
     assert head_html().count("</script>") == 1
+
+
+def test_timestamps_are_times_not_things():
+    """A big table's date column must not turn every timestamp into its own dot."""
+    frame = pd.DataFrame({"order": [f"WO-{i}" for i in range(300)],
+                          "completed": pd.date_range("2025-01-01", periods=300, freq="7h"),
+                          "equipment": [f"Pump {i % 5} Station" for i in range(300)]})
+    web = build_web({"orders": {"frame": frame, "kind": "table"}})
+    groups = {n["group"] for n in web.nodes.values() if n["kind"] == "thing"}
+    assert "completed" not in groups
+    assert any(n["when"] for n in web.nodes.values() if n["kind"] == "record")
