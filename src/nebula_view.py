@@ -81,12 +81,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .acts{padding:10px 16px 16px;display:flex;gap:6px}
 .hint{padding:10px 16px;color:#8f99a8;line-height:1.5;border-top:1px solid #252a31}
 /* phones: the read-out takes the bottom half, so Nyame's eyes and hands stay in view above it */
-@media (max-width:600px){.an{top:auto;height:52%;width:100%;border-left:0;border-top:1px solid #2f343c;border-radius:12px 12px 0 0}}
+@media (max-width:600px){.br{display:none}.bl{right:12px;line-height:1.4}.an{top:auto;height:52%;width:100%;border-left:0;border-top:1px solid #2f343c;border-radius:12px 12px 0 0}}
 </style></head><body>
 <div id="wrap">
 <canvas id="c"></canvas>
 <div class="hud tl"><input id="q" placeholder="Search the web…  (Enter)" autocomplete="off"></div>
 <div class="hud tr"><button class="btn" id="reset">Reset view</button></div>
+<div class="hud bl" id="note"></div>
 <div class="hud br">Click a point to see how it connects · drag to spin · scroll to zoom</div>
 <div class="tip" id="tip"></div>
 <div class="an" id="an"></div>
@@ -111,6 +112,26 @@ const T = idx[TOPIC_ID] ?? 0;
 const dist = new Array(n).fill(Infinity), parent = new Array(n).fill(-1), pedge = new Array(n).fill(-1);
 if (n) { dist[T] = 0; const q = [T]; for (let h = 0; h < q.length; h++) { const u = q[h]; for (const [v, k] of adj[u]) if (dist[v] === Infinity) { dist[v] = dist[u] + 1; parent[v] = u; pedge[v] = k; q.push(v); } } }
 const degree = adj.map(a => a.length);
+
+// ---------- big files: an overview first, every detail one click or search away ----------
+// With thousands of points the picture turns to noise. So a big web opens showing only the core, the most
+// connected things and each group's ring (with its count). Click or search anything and its own web
+// (its links and its closest neighbours) lights up on top; the panel still lists every record behind it.
+const BIG = n > 400, SHOW_MAX = W <= 600 ? 24 : 60, NEAR_MAX = W <= 600 ? 20 : 40;   // fewer on a phone
+const shown = new Set([T]);
+if (BIG) {
+  NODES.map((d, i) => i).filter(i => i !== T && NODES[i].kind !== "record")
+    .sort((a, b) => degree[b] - degree[a]).slice(0, SHOW_MAX).forEach(i => shown.add(i));
+  for (const [v] of adj[T].slice(0, 20)) shown.add(v);       // what the case itself points at
+}
+const visible = i => !BIG || shown.has(i) || lit.has(i);
+function nearest(i){   // a point's closest neighbours: things first (most connected), then dated records
+  if (!BIG || adj[i].length <= NEAR_MAX) return adj[i];
+  const rank = ([v]) => (NODES[v].kind === "record" ? 1e6 : 0) - degree[v] + (NODES[v].when ? 0 : 1e5);
+  let records = 0;   // at most 12 records on the picture; the panel's timeline still lists every one
+  return adj[i].slice().sort((a, b) => rank(a) - rank(b))
+    .filter(([v]) => NODES[v].kind !== "record" || ++records <= 12).slice(0, NEAR_MAX);
+}
 
 // ---------- groups = rings, closest groups innermost ----------
 // Small groups share a ring, and there are never more than MAX_RINGS, so the picture stays readable.
@@ -139,8 +160,11 @@ groups.forEach((g, k) => {
                        let x2 = x*Math.cos(az) - y1*Math.sin(az), y2 = x*Math.sin(az) + y1*Math.cos(az); return [x2, y2, z1]; };
   const ms = g.members.slice().sort((a, b) => dist[a] - dist[b] || degree[b] - degree[a]);
   const off = rnd() * 6.283;
-  ms.forEach((i, j) => {
-    const a = off + j / ms.length * 6.283 + gauss() * 0.03, r = R * (1 + gauss() * 0.035);
+  // in a big web the points on show are spaced evenly round the ring, so they never bunch up
+  const front = BIG ? ms.filter(i => shown.has(i)) : [], back = BIG ? ms.filter(i => !shown.has(i)) : ms;
+  const slot = new Map(); front.forEach((i, j) => slot.set(i, j / front.length)); back.forEach((i, j) => slot.set(i, (j + 0.5) / back.length));
+  ms.forEach(i => {
+    const a = off + slot.get(i) * 6.283 + gauss() * 0.03, r = R * (1 + gauss() * 0.035);
     pos[i] = rot([Math.cos(a) * r, gauss() * 0.04 * R, Math.sin(a) * r]);
   });
   rings.push({ name: g.name, count: g.members.length, R, rot, color: GROUP_COLORS[k % GROUP_COLORS.length], angle: 0 });
@@ -200,7 +224,7 @@ function evidence(i){
 function relight(){
   lit = new Set(); litEdges = new Set();
   for (const i of sel) { chainTo(i).forEach(u => lit.add(u)); chainEdges(i).forEach(k => litEdges.add(k)); lit.add(i);
-                         for (const [v, k] of adj[i]) { lit.add(v); litEdges.add(k); } }
+                         for (const [v, k] of nearest(i)) { lit.add(v); litEdges.add(k); } }
 }
 function choose(i, add){
   if (i < 0) { sel = []; pull = null; panX = 0; panY = 0; relight(); panel(); return; }
@@ -478,11 +502,11 @@ function frame(now){
   ctx.lineWidth = 0.5; ctx.strokeStyle = col(1);
   ctx.globalAlpha = Math.min(0.13, 5 / Math.sqrt(LINKS.length + 1)) * S.lnk * (busy ? 0.3 : 1);
   ctx.beginPath();
-  for (const e of LINKS) { if (litEdges.has(e.k)) continue; ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); }
+  for (const e of LINKS) { if (litEdges.has(e.k) || !visible(e.i) || !visible(e.j)) continue; ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); }
   ctx.stroke();
   // what the mouse is over shows its own links
   if (hover >= 0 && !dragging) { ctx.globalAlpha = 0.5; ctx.strokeStyle = "#cfe0ff"; ctx.lineWidth = 0.9; ctx.beginPath();
-    for (const [v] of adj[hover]) { ctx.moveTo(P[hover*3], P[hover*3+1]); ctx.lineTo(P[v*3], P[v*3+1]); } ctx.stroke(); }
+    for (const [v] of nearest(hover)) { if (!visible(v)) continue; ctx.moveTo(P[hover*3], P[hover*3+1]); ctx.lineTo(P[v*3], P[v*3+1]); } ctx.stroke(); }
   // lit links: the chain back to the core, with light running along it
   for (const k of litEdges) { const e = EDGES[k]; if (e.i === undefined) continue;
     const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
@@ -498,7 +522,7 @@ function frame(now){
         else { ctx.globalAlpha = 0.85 * Math.min(1, S.trl) * (busy ? 0.35 : 1); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 1.6, 0, 6.283); ctx.fill(); }
         px0 = tmp[0]; py0 = tmp[1]; } } }
   // points: dimmed ones first, then the lit ones on top
-  for (const litPass of (busy ? [false, true] : [true])) for (let i = 0; i < n; i++) { if (i === T) continue;
+  for (const litPass of (busy ? [false, true] : [true])) for (let i = 0; i < n; i++) { if (i === T || !visible(i)) continue;
     const on = !busy || lit.has(i); if (busy && on !== litPass) continue;
     const d = NODES[i], x = P[i*3], y = P[i*3+1], z = P[i*3+2];
     const depth = Math.max(0.4, Math.min(1, 0.78 + z * 0.07));
@@ -532,7 +556,7 @@ function frame(now){
       ctx.font = `600 ${12 * ls}px Inter`;
       if (!claim(tmp[0], tmp[1] + 2, Math.max(ctx.measureText(r.name).width, 40 * ls), 30 * ls)) return;
       ctx.globalAlpha = 0.95 * dim; ctx.fillStyle = S.bygroup ? r.color : "#eef1f5"; ctx.fillText(r.name, tmp[0], tmp[1] - 8);
-      ctx.globalAlpha = 0.5 * dim; ctx.fillStyle = "#c5cbd3"; ctx.font = `${10 * ls}px Inter`; ctx.fillText(`${r.count} ${r.count === 1 ? "item" : "items"}`, tmp[0], tmp[1] + 13); });
+      ctx.globalAlpha = 0.5 * dim; ctx.fillStyle = "#c5cbd3"; ctx.font = `${10 * ls}px Inter`; ctx.fillText(`${r.count.toLocaleString()} ${r.count === 1 ? "item" : "items"}`, tmp[0], tmp[1] + 13); });
     if (!busy) for (const i of TOP) { if (i === hover) continue;
       const lab = NODES[i].label.length > 26 ? NODES[i].label.slice(0, 25) + "…" : NODES[i].label;
       ctx.font = `500 ${10.5 * ls}px Inter`;
@@ -558,7 +582,7 @@ const PICK = 18;
 function pickNode(x, y){
   if (hover >= 0) { const dx = P[hover*3] - x, dy = P[hover*3+1] - y; if (dx*dx + dy*dy < (PICK + 8) ** 2) return hover; }
   let best = -1, bs = Infinity;
-  for (let i = 0; i < n; i++) { if (i === T) continue;
+  for (let i = 0; i < n; i++) { if (i === T || !visible(i)) continue;
     const dx = P[i*3] - x, dy = P[i*3+1] - y, d2 = dx*dx + dy*dy; if (d2 > PICK * PICK) continue;
     // nearer the mouse wins; among close ones, prefer things over records and the front over the back
     const score = Math.sqrt(d2) - (NODES[i].kind === "record" ? 0 : 3) - P[i*3+2] * 1.5;
@@ -566,7 +590,7 @@ function pickNode(x, y){
   if (best < 0) { const dx = P[T*3] - x, dy = P[T*3+1] - y; const R = Math.max(22, Math.min(W, H) / (2 * RMAX + 2.2) * zoom * 0.2); if (dx*dx + dy*dy < R*R) best = T; }
   return best; }
 function pickEdge(x, y){ let best = -1, bd = 6;
-  for (const e of LINKS) { const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
+  for (const e of LINKS) { if (!visible(e.i) || !visible(e.j)) continue; const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
     const vx2 = x2 - x1, vy2 = y2 - y1, L = vx2*vx2 + vy2*vy2 || 1, t = Math.max(0, Math.min(1, ((x - x1)*vx2 + (y - y1)*vy2) / L));
     const d = Math.hypot(x1 + t*vx2 - x, y1 + t*vy2 - y); if (d < bd) { bd = d; best = dist[e.i] > dist[e.j] ? e.i : e.j; } }
   return best; }
@@ -615,5 +639,7 @@ document.getElementById("q").addEventListener("keydown", e => { if (e.key !== "E
 document.getElementById("q").addEventListener("input", e => e.target.style.borderColor = "");
 
 
+if (BIG) document.getElementById("note").textContent =
+  `Showing the ${shown.size - 1} most connected of ${n.toLocaleString()} · search or click anything to open its web`;
 requestAnimationFrame(frame);
 </script></body></html>"""

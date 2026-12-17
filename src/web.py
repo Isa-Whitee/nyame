@@ -101,6 +101,17 @@ def when_of(values, ref, evening=0.0):
     return None, False
 
 
+def holds_times(column):
+    """True when most values in a column are dates or times ('Completed: 29/05/2025 11:07'), whatever its name."""
+    if pd.api.types.is_datetime64_any_dtype(column):
+        return True
+    sample = [str(v) for v in column.dropna().head(50) if str(v).strip()]
+    if not sample:
+        return False
+    timely = sum(1 for v in sample if DATE_RE.search(v) or TIME_RE.fullmatch(v.strip()))
+    return timely >= 0.8 * len(sample)
+
+
 def when_label(moment, exact):
     if moment is None:
         return ""
@@ -164,12 +175,16 @@ def build_web(datasets, case=None):
     for t in profiled:
         frame = tables[t["name"]]
         time_cols = [c for c in t["columns"] if t["profile"][c] in ("date", "time", "time (number)")
-                     or any(w == c.lower().strip() or c.lower().startswith(w) for w in TIME_WORDS)]
+                     or any(w == c.lower().strip() or c.lower().startswith(w) for w in TIME_WORDS)
+                     or holds_times(frame[c])]
         text_cols = [c for c in t["columns"] if t["profile"][c] == "text"]
         for (line, row), raw in zip(t["rows"][:budget], frame.head(budget).itertuples(index=False)):
             raw_values = dict(zip(t["columns"], raw))
             moment, exact = when_of([raw_values.get(c) for c in time_cols], ref, evening)
-            things = [(c, row[c]) for c in t["columns"] if (t["name"], c) in kinds and useful_thing(row.get(c))]
+            # time columns are kept as the record's time, never as things: every timestamp is different,
+            # so as things they only add thousands of one-off dots
+            things = [(c, row[c]) for c in t["columns"]
+                      if (t["name"], c) in kinds and c not in time_cols and useful_thing(row.get(c))]
             label = " · ".join(v for _, v in things[:2]) or f"row {line}"
             details = "\n".join(f"{c}: {row.get(c, '')}" for c in t["columns"] if row.get(c, "") != "")
             text = "; ".join(f"{c}: {row[c]}" for c in t["columns"] if row.get(c) and c not in time_cols)
