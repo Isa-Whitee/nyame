@@ -18,8 +18,8 @@ from graph_view import safe_json
 
 def nebula_html(web, topic, height=780):
     nodes = list(web.nodes.values())
-    payload = [{k: n[k] for k in ("id", "label", "kind", "group", "details", "when", "when_label", "source", "text")}
-               for n in nodes]
+    payload = [{**{k: n[k] for k in ("id", "label", "kind", "group", "details", "when", "when_label", "source", "text")},
+                "case_kind": n.get("case_kind", "")} for n in nodes]
     edges = [{"a": e["from"], "b": e["to"], "l": e["label"], "ev": e["evidence"]} for e in web.edges]
     return TEMPLATE.replace("__HEIGHT__", str(height)).replace("__NODES__", safe_json(payload)) \
         .replace("__EDGES__", safe_json(edges)).replace("__TOPIC__", safe_json(topic))
@@ -31,7 +31,7 @@ TEMPLATE = r"""<!DOCTYPE html><html><head><meta charset="utf-8">
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#e6edf3;font-family:Inter,-apple-system,Helvetica,sans-serif;font-size:12px;overflow:hidden}
 #wrap{position:relative;height:__HEIGHT__px;border-radius:10px;overflow:hidden;background:#000;border:1px solid #1c232d}
-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .mono{font-family:'JetBrains Mono',monospace}
 .hud{position:absolute;z-index:3}
 .tl{left:12px;top:12px;display:flex;gap:8px;align-items:center}
@@ -45,6 +45,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 .bl{left:12px;bottom:10px;color:#7d8796;font:11px 'JetBrains Mono',monospace}
 .br{right:12px;bottom:10px;color:#5d6673;font-size:11px}
 .tip{position:absolute;pointer-events:none;z-index:6;background:rgba(14,18,24,.94);border:1px solid #333d4a;border-radius:6px;padding:6px 9px;max-width:300px;display:none}
+.tip .hint2{color:#7d8796;font-size:10.5px;margin-top:3px}
 .tip .k{color:#8fb6f5;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
 /* customize */
 .cz{right:12px;top:48px;width:250px;background:rgba(14,18,24,.94);border:1px solid #2a3340;border-radius:10px;padding:12px;display:none;z-index:7}
@@ -138,50 +139,59 @@ if (n) { dist[T] = 0; const q = [T]; for (let h = 0; h < q.length; h++) { const 
 const degree = adj.map(a => a.length);
 
 // ---------- groups = rings, closest groups innermost ----------
+// Small groups share a ring, and there are never more than MAX_RINGS, so the picture stays readable.
+const MAX_RINGS = 8;
 const groupsMap = {};
 NODES.forEach((d, i) => { if (i === T) return; (groupsMap[d.group] = groupsMap[d.group] || []).push(i); });
-const groups = Object.entries(groupsMap).map(([name, members]) => {
-  const reach = members.filter(i => dist[i] < Infinity);
-  const mean = reach.length ? reach.reduce((s, i) => s + dist[i], 0) / reach.length : 99;
-  return { name, members, mean: mean + (reach.length < members.length ? 3 : 0) };
-}).sort((a, b) => a.mean - b.mean || b.members.length - a.members.length);
+const meanDist = members => { const reach = members.filter(i => dist[i] < Infinity);
+  return (reach.length ? reach.reduce((s, i) => s + dist[i], 0) / reach.length : 99) + (reach.length < members.length ? 3 : 0); };
+const fold = (list, name) => ({ name, members: list.flatMap(g => g.members), mean: Math.max(...list.map(g => g.mean)) + 0.5 });
+let groups = Object.entries(groupsMap).map(([name, members]) => ({ name, members, mean: meanDist(members) }));
+const small = groups.filter(g => g.members.length < 3);
+groups = groups.filter(g => g.members.length >= 3).sort((a, b) => a.mean - b.mean || b.members.length - a.members.length);
+const smallThings = small.filter(g => NODES[g.members[0]].kind !== "record"), smallRecords = small.filter(g => NODES[g.members[0]].kind === "record");
+if (smallThings.length) groups.push(fold(smallThings, "other things"));
+if (smallRecords.length) groups.push(fold(smallRecords, "other records"));
+if (groups.length > MAX_RINGS) groups = groups.slice(0, MAX_RINGS - 1).concat([fold(groups.slice(MAX_RINGS - 1), "everything else")]);
 const GROUP_COLORS = ["#8fb6f5","#f4b942","#3ddc97","#c9a7ff","#ff8fa3","#36e0d0","#ffd166","#7f8cff","#f78c40","#90be6d","#f15bb5","#a7b2c0"];
 const pos = new Array(n);
 pos[T] = [0, 0, 0];
 const rings = [];
 groups.forEach((g, k) => {
-  const R = groups.length === 1 ? 1.6 : 1.05 + k * 3.6 / (groups.length - 1);
-  const ax = (rnd() - 0.5) * 1.5, az = (rnd() - 0.5) * 1.5;
-  // ring basis: start from the flat ring (x, z) and tilt it
+  const R = groups.length === 1 ? 1.6 : 1.1 + k * 3.3 / (groups.length - 1);
+  // gentle, alternating tilts: orderly orbits rather than a tangle
+  const ax = (k % 2 ? 1 : -1) * (0.12 + rnd() * 0.3), az = (rnd() - 0.5) * 0.7;
   const rot = (p) => { let [x, y, z] = p; let y1 = y*Math.cos(ax) - z*Math.sin(ax), z1 = y*Math.sin(ax) + z*Math.cos(ax);
                        let x2 = x*Math.cos(az) - y1*Math.sin(az), y2 = x*Math.sin(az) + y1*Math.cos(az); return [x2, y2, z1]; };
   const ms = g.members.slice().sort((a, b) => dist[a] - dist[b] || degree[b] - degree[a]);
   const off = rnd() * 6.283;
   ms.forEach((i, j) => {
-    const a = off + j / ms.length * 6.283 + gauss() * 0.08, r = R * (1 + gauss() * 0.07);
-    pos[i] = rot([Math.cos(a) * r, gauss() * 0.07 * R, Math.sin(a) * r]);
+    const a = off + j / ms.length * 6.283 + gauss() * 0.03, r = R * (1 + gauss() * 0.035);
+    pos[i] = rot([Math.cos(a) * r, gauss() * 0.04 * R, Math.sin(a) * r]);
   });
-  rings.push({ name: g.name, count: g.members.length, R, rot, color: GROUP_COLORS[k % GROUP_COLORS.length], anchor: rot([0, 0, -R]) });
-  g.ring = rings[rings.length - 1];
+  rings.push({ name: g.name, count: g.members.length, R, rot, color: GROUP_COLORS[k % GROUP_COLORS.length], angle: 0 });
   g.members.forEach(i => NODES[i].ring = k);
 });
 const RMAX = rings.length ? rings[rings.length - 1].R : 1;
+// the few things that matter most get a name on the picture even before anything is clicked
+const TOP = NODES.map((d, i) => i).filter(i => i !== T && NODES[i].kind !== "record" && dist[i] < Infinity)
+  .sort((a, b) => degree[b] - degree[a]).slice(0, 6);
 
-// dust: a faint spiral haze around the core
+// dust: a faint haze around the core
 const DUST = [];
-for (let i = 0; i < 4200; i++) {
-  const r = Math.pow(rnd(), 1.7) * (RMAX + 0.8) + 0.15, arm = Math.floor(rnd() * 3), a = r * 1.4 + arm * 2.094 + gauss() * 0.45;
-  DUST.push([Math.cos(a) * r, gauss() * 0.18 * Math.sqrt(r), Math.sin(a) * r, rnd()]);
+for (let i = 0; i < 1800; i++) {
+  const r = Math.pow(rnd(), 1.6) * (RMAX + 0.6) + 0.12, arm = Math.floor(rnd() * 2), a = r * 1.2 + arm * 3.1416 + gauss() * 0.6;
+  DUST.push([Math.cos(a) * r, gauss() * 0.12 * Math.sqrt(r), Math.sin(a) * r]);
 }
-// comets: lights circling the rings
+// comets: a few lights circling the rings
 const COMETS = [];
-for (let i = 0; i < 18; i++) {
+for (let i = 0; i < 7; i++) {
   const ring = rings.length ? rings[Math.floor(rnd() * rings.length)] : null;
-  const R = (ring ? ring.R : 1.5) * (1.05 + rnd() * 0.5) + 0.2;
-  const ax = (rnd() - 0.5) * 2, az = (rnd() - 0.5) * 2;
-  COMETS.push({ R, ax, az, ph: rnd() * 6.283, sp: (0.18 + rnd() * 0.35) * (rnd() < 0.5 ? -1 : 1), len: 0.5 + rnd() * 0.9 });
+  const R = (ring ? ring.R : 1.5) * (1.04 + rnd() * 0.25) + 0.15;
+  const ax = (rnd() - 0.5) * 0.9, az = (rnd() - 0.5) * 0.9;
+  COMETS.push({ R, ax, az, ph: rnd() * 6.283, sp: (0.12 + rnd() * 0.2) * (rnd() < 0.5 ? -1 : 1), len: 0.6 + rnd() * 0.6 });
 }
-const STARS = Array.from({ length: 380 }, () => [rnd(), rnd(), rnd() * 0.9 + 0.2, rnd()]);
+const STARS = Array.from({ length: 240 }, () => [rnd(), rnd(), rnd() * 0.9 + 0.3, rnd()]);
 
 // ---------- view state ----------
 const DEF = { color: "#ffffff", glow: 1, psz: 1, lsz: 1, lnk: 1, rng: 1, trl: 1, trs: 1, spn: 1, stars: true, names: true, bygroup: false, high: true };
@@ -228,7 +238,7 @@ const LETTERS = "ABCDEFGHIJKLMNOP";
 const TAGC = ["#8fb6f5","#f4b942","#3ddc97","#c9a7ff","#ff8fa3","#36e0d0"];
 function kindIcon(i){
   const d = NODES[i]; const c = i === T ? "#ffffff" : S.bygroup && rings[d.ring] ? rings[d.ring].color : (d.kind === "record" ? "#8f99a8" : "#8fb6f5");
-  const ic = el("span", "ic", i === T ? "★" : (d.kind === "record" ? "R" : (d.group[0] || "?").toUpperCase())); ic.style.background = c; return ic;
+  const ic = el("span", "ic", i === T || d.kind === "case" ? "★" : (d.kind === "record" ? "R" : (d.group[0] || "?").toUpperCase())); ic.style.background = c; return ic;
 }
 function chip(i){
   const c = el("span", "chip"); c.append(kindIcon(i), el("span", "", NODES[i].label)); c.title = NODES[i].group;
@@ -429,124 +439,173 @@ function drawGaze(now){
 
 // ---------- drawing ----------
 const hex = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)];
-let last = performance.now(), dragging = 0, moved = 0, lx = 0, ly = 0;
+let last = performance.now(), dragging = 0, moved = 0, lx = 0, ly = 0, vx = 0, vy = 0, idleSince = 0, spinNow = 0, frameNo = 0, pointerIn = false;
+const ringPoint = (r, a) => r.rot([Math.cos(a) * r.R, 0, Math.sin(a) * r.R]);
+function placeRingLabels(cx, cy){
+  // each ring's name goes on the far side of its own ring, clear of the core and the other names
+  const placed = [[cx, cy + 24]];
+  for (let q = rings.length - 1; q >= 0; q--) { const r = rings[q]; let best = null, bs = -1;
+    for (let a = 0; a < 40; a++) { const ang = a / 40 * 6.283; proj(ringPoint(r, ang), tmp, 0);
+      const x = tmp[0], y = tmp[1]; if (x < 80 || x > W - 80 || y < 70 || y > H - 50) continue;
+      let clear = Infinity; for (const [px, py] of placed) clear = Math.min(clear, Math.hypot((x - px) * 0.5, y - py));
+      const score = Math.min(clear, 80) + Math.hypot(x - cx, y - cy) * 0.12 + tmp[2] * 4 + (ang === r.angle ? 12 : 0);
+      if (score > bs) { bs = score; best = [ang, clear]; } }
+    r.show = !!best && best[1] >= 24;
+    if (r.show) { r.angle = best[0]; proj(ringPoint(r, r.angle), tmp, 0); placed.push([tmp[0], tmp[1]]); } }
+}
 function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!dragging && !sel.length) M = mul(rotY(dt * 0.06 * S.spn), M);
-  for (let a = 0; a < 3; a++) F[a] += (Ft[a] - F[a]) * 0.08;
-  zoom += (zoomT - zoom) * 0.1;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; frameNo++;
+  if (!dragging) {
+    // momentum from the last drag, then the slow drift returns
+    if (Math.abs(vx) + Math.abs(vy) > 1e-5) { M = mul(rotX(vy), mul(rotY(vx), M)); vx *= 0.92; vy *= 0.92; }
+    // the web holds still while the pointer is over it, so a dot stays where you're aiming
+    const want = (!sel.length && !pointerIn && now - idleSince > 2500) ? 0.05 * S.spn : 0;
+    if (pointerIn && !dragging) spinNow *= 0.85;
+    spinNow += (want - spinNow) * 0.03;
+    M = mul(rotY(dt * spinNow), M);
+  }
+  for (let a = 0; a < 3; a++) F[a] += (Ft[a] - F[a]) * 0.09;
+  zoom += (zoomT - zoom) * 0.12;
   const [cr, cg, cb] = hex(S.color), col = a => `rgba(${cr},${cg},${cb},${a})`;
-  ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-  if (S.stars) for (const [x, y, s, ph] of STARS) { ctx.globalAlpha = 0.25 + 0.2 * Math.sin(now / 900 + ph * 30); ctx.fillStyle = "#cfd6df"; ctx.fillRect(x * W, y * H, s, s); }
-  ctx.globalAlpha = 1;
+  const busy = sel.length > 0;
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  if (S.stars) { ctx.fillStyle = "#cfd6df"; for (const [x, y, s, ph] of STARS) { ctx.globalAlpha = 0.18 + 0.12 * Math.sin(now / 1400 + ph * 30); ctx.fillRect(x * W, y * H, s, s); } }
   for (let i = 0; i < n; i++) proj(pos[i], P, i * 3);
   const cx = P[T*3], cy = P[T*3+1];
   const unit = Math.min(W, H) / (2 * RMAX + 2.2) * zoom;
-  // the core's glow
   ctx.globalCompositeOperation = "lighter";
-  for (const [r, a] of [[unit * 3.2, 0.10], [unit * 1.3, 0.16], [unit * 0.55, 0.35]]) {
+  // the core's glow
+  for (const [r, a] of [[unit * 2.6, 0.08], [unit * 1.1, 0.14], [unit * 0.45, 0.32]]) {
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col(a * S.glow)); g.addColorStop(1, col(0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
   }
-  // dust
-  const dustStep = S.high ? 1 : 3;
-  for (let i = 0; i < DUST.length; i += dustStep) { const d = DUST[i]; proj(d, tmp, 0);
-    ctx.globalAlpha = (0.16 + 0.14 * Math.sin(now / 1200 + d[3] * 40)) * (sel.length ? 0.45 : 1); ctx.fillStyle = col(1); ctx.fillRect(tmp[0], tmp[1], 1.1, 1.1); }
+  // dust, drawn in one colour pass
+  ctx.globalAlpha = busy ? 0.08 : 0.16; ctx.fillStyle = col(1);
+  for (let i = 0; i < DUST.length; i += S.high ? 1 : 3) { proj(DUST[i], tmp, 0); ctx.fillRect(tmp[0], tmp[1], 1, 1); }
   // orbit rings
-  if (S.rng > 0) rings.forEach(r => { ctx.beginPath();
-    for (let a = 0; a <= 64; a++) { proj(r.rot([Math.cos(a / 64 * 6.283) * r.R, 0, Math.sin(a / 64 * 6.283) * r.R]), tmp, 0); a ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); }
-    ctx.globalAlpha = 0.05 * S.rng * (sel.length ? 0.5 : 1); ctx.strokeStyle = S.bygroup ? r.color : col(1); ctx.lineWidth = 1; ctx.stroke(); });
-  // links
-  ctx.lineWidth = 0.6;
-  const base = Math.min(0.16, 6 / Math.sqrt(LINKS.length + 1)) * S.lnk;
-  for (const e of LINKS) { if (litEdges.has(e.k)) continue;
-    ctx.globalAlpha = sel.length ? base * 0.25 : base; ctx.strokeStyle = col(1);
-    ctx.beginPath(); ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); ctx.stroke(); }
+  if (S.rng > 0) { ctx.lineWidth = 1;
+    rings.forEach(r => { ctx.beginPath();
+      for (let a = 0; a <= 72; a++) { proj(ringPoint(r, a / 72 * 6.283), tmp, 0); a ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); }
+      ctx.globalAlpha = 0.07 * S.rng * (busy ? 0.5 : 1); ctx.strokeStyle = S.bygroup ? r.color : col(1); ctx.stroke(); }); }
+  // links: all quiet ones in a single path
+  ctx.lineWidth = 0.5; ctx.strokeStyle = col(1);
+  ctx.globalAlpha = Math.min(0.13, 5 / Math.sqrt(LINKS.length + 1)) * S.lnk * (busy ? 0.3 : 1);
+  ctx.beginPath();
+  for (const e of LINKS) { if (litEdges.has(e.k)) continue; ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); }
+  ctx.stroke();
+  // what the mouse is over shows its own links
+  if (hover >= 0 && !dragging) { ctx.globalAlpha = 0.5; ctx.strokeStyle = "#cfe0ff"; ctx.lineWidth = 0.9; ctx.beginPath();
+    for (const [v] of adj[hover]) { ctx.moveTo(P[hover*3], P[hover*3+1]); ctx.lineTo(P[v*3], P[v*3+1]); } ctx.stroke(); }
   // lit links: the chain back to the core, with light running along it
   for (const k of litEdges) { const e = EDGES[k]; if (e.i === undefined) continue;
     const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
     ctx.globalAlpha = 0.85; ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    const f = (now / 900 + k * 0.37) % 1; ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 2, 0, 6.283); ctx.fill(); }
-  ctx.lineWidth = 1;
+    const f = (now / 1100 + k * 0.37) % 1; ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 2, 0, 6.283); ctx.fill(); }
   // comets
-  const trl = S.trl;
-  if (trl > 0) for (const c of COMETS) {
-    const head = c.ph + now / 1000 * c.sp * S.trs; let px0 = null, py0 = null;
-    const rotc = p => { let [x, y, z] = p; const y1 = y*Math.cos(c.ax) - z*Math.sin(c.ax), z1 = y*Math.sin(c.ax) + z*Math.cos(c.ax); return [x*Math.cos(c.az) - y1*Math.sin(c.az), x*Math.sin(c.az) + y1*Math.cos(c.az), z1]; };
-    for (let s = 0; s <= 24; s++) { const a = head - Math.sign(c.sp) * c.len * s / 24; proj(rotc([Math.cos(a) * c.R, 0, Math.sin(a) * c.R]), tmp, 0);
-      if (px0 !== null) { ctx.globalAlpha = 0.55 * trl * (1 - s / 24) * (sel.length ? 0.4 : 1); ctx.strokeStyle = col(1); ctx.lineWidth = 1.4 * (1 - s / 24) + 0.2; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(tmp[0], tmp[1]); ctx.stroke(); }
-      else { ctx.globalAlpha = 0.9 * Math.min(1, trl) * (sel.length ? 0.4 : 1); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 1.8, 0, 6.283); ctx.fill(); }
-      px0 = tmp[0]; py0 = tmp[1]; }
-  }
-  // points
-  for (let i = 0; i < n; i++) { if (i === T) continue;
+  if (S.trl > 0) { ctx.strokeStyle = col(1);
+    for (const c of COMETS) {
+      const head = c.ph + now / 1000 * c.sp * S.trs; let px0 = null, py0 = null;
+      const rotc = p => { let [x, y, z] = p; const y1 = y*Math.cos(c.ax) - z*Math.sin(c.ax), z1 = y*Math.sin(c.ax) + z*Math.cos(c.ax); return [x*Math.cos(c.az) - y1*Math.sin(c.az), x*Math.sin(c.az) + y1*Math.cos(c.az), z1]; };
+      for (let s = 0; s <= 20; s++) { const a = head - Math.sign(c.sp) * c.len * s / 20; proj(rotc([Math.cos(a) * c.R, 0, Math.sin(a) * c.R]), tmp, 0);
+        if (px0 !== null) { ctx.globalAlpha = 0.45 * S.trl * (1 - s / 20) * (busy ? 0.35 : 1); ctx.lineWidth = 1.3 * (1 - s / 20) + 0.2; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(tmp[0], tmp[1]); ctx.stroke(); }
+        else { ctx.globalAlpha = 0.85 * Math.min(1, S.trl) * (busy ? 0.35 : 1); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 1.6, 0, 6.283); ctx.fill(); }
+        px0 = tmp[0]; py0 = tmp[1]; } } }
+  // points: dimmed ones first, then the lit ones on top
+  for (const litPass of (busy ? [false, true] : [true])) for (let i = 0; i < n; i++) { if (i === T) continue;
+    const on = !busy || lit.has(i); if (busy && on !== litPass) continue;
     const d = NODES[i], x = P[i*3], y = P[i*3+1], z = P[i*3+2];
-    const on = !sel.length || lit.has(i), depth = Math.max(0.35, Math.min(1, 0.75 + z * 0.08));
-    let r = (d.kind === "record" ? 1.3 : 1.9 + Math.min(2.4, Math.log1p(degree[i]) * 0.8)) * S.psz;
-    if (sel.includes(i) || i === hover) r *= 2;
-    const c = S.bygroup && rings[d.ring] ? rings[d.ring].color : (lit.has(i) && sel.length ? "#ffe3a3" : S.color);
-    ctx.globalAlpha = (on ? 0.95 : 0.13) * depth; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-    if (on) { ctx.globalAlpha = 0.16 * depth * S.glow; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 6.283); ctx.fill(); }
+    const depth = Math.max(0.4, Math.min(1, 0.78 + z * 0.07));
+    let r = (d.kind === "record" ? 2 : 2.8 + Math.min(3, Math.log1p(degree[i]) * 0.9)) * S.psz;
+    if (sel.includes(i)) r *= 1.9;
+    const c = S.bygroup && rings[d.ring] ? rings[d.ring].color : (busy && on ? "#ffe3a3" : S.color);
+    ctx.fillStyle = c; ctx.globalAlpha = (on ? 0.95 : 0.12) * depth; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    if (on && d.kind !== "record") { ctx.globalAlpha = 0.14 * depth * S.glow; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.283); ctx.fill(); }
   }
   // the core itself
-  ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, Math.max(6, unit * 0.16), 0, 6.283); ctx.fill();
+  const coreR = Math.max(7, unit * 0.16);
+  ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, 6.283); ctx.fill();
   ctx.globalCompositeOperation = "source-over";
+  // a ring around whatever the mouse is over: easy to see what a click will pick
+  if (hover >= 0 && !dragging) { const hx = P[hover*3], hy = P[hover*3+1];
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(hx, hy, hover === T ? coreR + 6 : 9, 0, 6.283); ctx.stroke(); }
   // labels
   const ls = S.lsz;
+  ctx.textAlign = "center";
+  // every label claims a box; a label that would overlap one already drawn is skipped, so text never piles up
+  const taken = [];
+  const claim = (x, y, w, h) => { const b = [x - w / 2 - 4, y - h / 2 - 2, x + w / 2 + 4, y + h / 2 + 2];
+    for (const t of taken) if (b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]) return false;
+    taken.push(b); return true; };
+  if (NODES[T]) { ctx.font = `600 ${14 * ls}px Inter`; claim(cx, cy + coreR + 25, ctx.measureText(NODES[T].label).width, 34 * ls); claim(cx, cy, coreR * 2, coreR * 2); }
+  for (const i of new Set([...sel, hover])) if (i >= 0 && i !== T) claim(P[i*3], P[i*3+1] - 22, 180 * ls, 20);
   if (S.names) {
-    // each ring's name sits on the far edge of its own ring, kept clear of the core label and of each other
-    const placed = [[cx, cy + 24]]; const dim = sel.length ? 0.35 : 1;
-    for (let q = rings.length - 1; q >= 0; q--) { const r = rings[q]; let best = null, bs = -1;
-      for (let a = 0; a < 48; a++) { proj(r.rot([Math.cos(a / 48 * 6.283) * r.R, 0, Math.sin(a / 48 * 6.283) * r.R]), tmp, 0);
-        const x = tmp[0], y = tmp[1]; if (x < 70 || x > W - 70 || y < 60 || y > H - 40) continue;
-        let clear = Infinity; for (const [px, py] of placed) clear = Math.min(clear, Math.hypot((x - px) * 0.55, y - py));
-        const score = Math.min(clear, 90) + Math.hypot(x - cx, y - cy) * 0.15 + tmp[2] * 4;
-        if (score > bs) { bs = score; best = [x, y, clear]; } }
-      if (!best || best[2] < 26) continue;
-      placed.push([best[0], best[1]]); r.lx = best[0]; r.ly = best[1];
-      ctx.globalAlpha = dim; ctx.fillStyle = S.bygroup ? r.color : "#cfd6df"; ctx.beginPath(); ctx.arc(best[0], best[1], 2, 0, 6.283); ctx.fill();
-      ctx.globalAlpha = 0.95 * dim; ctx.fillStyle = S.bygroup ? r.color : "#eef1f5"; ctx.font = `600 ${12 * ls}px Inter`; ctx.textAlign = "center"; ctx.fillText(r.name, best[0], best[1] - 9);
-      ctx.globalAlpha = 0.55 * dim; ctx.fillStyle = "#c5cbd3"; ctx.font = `${10 * ls}px Inter`; ctx.fillText(`${r.count} ${r.count === 1 ? "item" : "items"}`, best[0], best[1] + 14); }
+    if (frameNo % 24 === 1) placeRingLabels(cx, cy);
+    const dim = busy ? 0.3 : 1;
+    rings.forEach(r => { if (!r.show) return; proj(ringPoint(r, r.angle), tmp, 0);
+      ctx.font = `600 ${12 * ls}px Inter`;
+      if (!claim(tmp[0], tmp[1] + 2, Math.max(ctx.measureText(r.name).width, 40 * ls), 30 * ls)) return;
+      ctx.globalAlpha = 0.95 * dim; ctx.fillStyle = S.bygroup ? r.color : "#eef1f5"; ctx.fillText(r.name, tmp[0], tmp[1] - 8);
+      ctx.globalAlpha = 0.5 * dim; ctx.fillStyle = "#c5cbd3"; ctx.font = `${10 * ls}px Inter`; ctx.fillText(`${r.count} ${r.count === 1 ? "item" : "items"}`, tmp[0], tmp[1] + 13); });
+    if (!busy) for (const i of TOP) { if (i === hover) continue;
+      const lab = NODES[i].label.length > 26 ? NODES[i].label.slice(0, 25) + "…" : NODES[i].label;
+      ctx.font = `500 ${10.5 * ls}px Inter`;
+      if (!claim(P[i*3], P[i*3+1] + 13, ctx.measureText(lab).width, 14 * ls)) continue;
+      ctx.globalAlpha = 0.75; ctx.fillStyle = "#dfe6ee"; ctx.fillText(lab, P[i*3], P[i*3+1] + 17); }
   }
-  ctx.globalAlpha = 1; ctx.textAlign = "center";
-  ctx.fillStyle = "#9aa4b2"; ctx.font = `600 ${9.5 * ls}px 'JetBrains Mono'`; ctx.fillText("MAIN TOPIC", cx, cy + Math.max(6, unit * 0.16) + 16);
-  ctx.fillStyle = "#fff"; ctx.font = `600 ${13 * ls}px Inter`; ctx.fillText(NODES[T] ? NODES[T].label : "", cx, cy + Math.max(6, unit * 0.16) + 31);
+  ctx.globalAlpha = 1;
+  const eyebrow = NODES[T] && NODES[T].case_kind ? NODES[T].case_kind.toUpperCase() : "MAIN TOPIC";
+  ctx.fillStyle = "#9aa4b2"; ctx.font = `600 ${9.5 * ls}px 'JetBrains Mono'`; ctx.fillText(eyebrow, cx, cy + coreR + 16);
+  ctx.fillStyle = "#fff"; ctx.font = `600 ${14 * ls}px Inter`; ctx.fillText(NODES[T] ? NODES[T].label : "", cx, cy + coreR + 32);
   for (const i of new Set([...sel, hover])) { if (i < 0 || i === T) continue;
     const x = P[i*3], y = P[i*3+1], label = NODES[i].label.length > 42 ? NODES[i].label.slice(0, 40) + "…" : NODES[i].label;
     ctx.font = `500 ${11.5 * ls}px Inter`; const w = ctx.measureText(label).width + 12;
-    ctx.globalAlpha = 0.92; ctx.fillStyle = "rgba(14,18,24,.92)"; ctx.strokeStyle = sel.includes(i) ? "#ffd98a" : "#4a5462"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 30, w, 18, 4); ctx.fill(); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillText(label, x, y - 17); }
+    ctx.globalAlpha = 0.94; ctx.fillStyle = "rgba(14,18,24,.94)"; ctx.strokeStyle = sel.includes(i) ? "#ffd98a" : "#5a6472"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 32, w, 19, 4); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillText(label, x, y - 18); }
   drawTouches(now);
   drawGaze(now);
   requestAnimationFrame(frame);
 }
 
-// ---------- picking ----------
-function pickNode(x, y){ let best = -1, bd = 11 * 11;
-  for (let i = 0; i < n; i++) { const dx = P[i*3] - x, dy = P[i*3+1] - y, d = dx*dx + dy*dy; if (d < bd) { bd = d; best = i; } }
-  if (best < 0) { const dx = P[T*3] - x, dy = P[T*3+1] - y; if (dx*dx + dy*dy < 22*22) best = T; }
+// ---------- picking: generous and sticky, so dots are easy to hit ----------
+const PICK = 18;
+function pickNode(x, y){
+  if (hover >= 0) { const dx = P[hover*3] - x, dy = P[hover*3+1] - y; if (dx*dx + dy*dy < (PICK + 8) ** 2) return hover; }
+  let best = -1, bs = Infinity;
+  for (let i = 0; i < n; i++) { if (i === T) continue;
+    const dx = P[i*3] - x, dy = P[i*3+1] - y, d2 = dx*dx + dy*dy; if (d2 > PICK * PICK) continue;
+    // nearer the mouse wins; among close ones, prefer things over records and the front over the back
+    const score = Math.sqrt(d2) - (NODES[i].kind === "record" ? 0 : 3) - P[i*3+2] * 1.5;
+    if (score < bs) { bs = score; best = i; } }
+  if (best < 0) { const dx = P[T*3] - x, dy = P[T*3+1] - y; const R = Math.max(22, Math.min(W, H) / (2 * RMAX + 2.2) * zoom * 0.2); if (dx*dx + dy*dy < R*R) best = T; }
   return best; }
-function pickEdge(x, y){ let best = -1, bd = 5;
+function pickEdge(x, y){ let best = -1, bd = 6;
   for (const e of LINKS) { const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
-    const vx = x2 - x1, vy = y2 - y1, L = vx*vx + vy*vy || 1, t = Math.max(0, Math.min(1, ((x - x1)*vx + (y - y1)*vy) / L));
-    const d = Math.hypot(x1 + t*vx - x, y1 + t*vy - y); if (d < bd) { bd = d; best = dist[e.i] > dist[e.j] ? e.i : e.j; } }
+    const vx2 = x2 - x1, vy2 = y2 - y1, L = vx2*vx2 + vy2*vy2 || 1, t = Math.max(0, Math.min(1, ((x - x1)*vx2 + (y - y1)*vy2) / L));
+    const d = Math.hypot(x1 + t*vx2 - x, y1 + t*vy2 - y); if (d < bd) { bd = d; best = dist[e.i] > dist[e.j] ? e.i : e.j; } }
   return best; }
 function focusOn(i){ if (i < 0) return; Ft = pos[i].slice(); zoomT = Math.max(zoomT, 1.7); panX = 0; panY = 0; }
-function resetView(){ M = M0.slice(); Ft = [0,0,0]; zoomT = 1; panX = 0; panY = 0; }
+function resetView(){ M = M0.slice(); Ft = [0,0,0]; zoomT = 1; panX = 0; panY = 0; vx = vy = 0; }
 
 cv.addEventListener("contextmenu", e => e.preventDefault());
-cv.addEventListener("mousedown", e => { dragging = (e.button === 2 || e.shiftKey) ? 2 : 1; moved = 0; lx = e.clientX; ly = e.clientY; });
-window.addEventListener("mouseup", () => { dragging = 0; });
+cv.addEventListener("mousedown", e => { dragging = (e.button === 2 || e.shiftKey) ? 2 : 1; moved = 0; lx = e.clientX; ly = e.clientY; vx = vy = 0; });
+window.addEventListener("mouseup", () => { if (dragging) idleSince = performance.now(); dragging = 0; });
+cv.addEventListener("mouseenter", () => { pointerIn = true; });
+cv.addEventListener("mouseleave", () => { pointerIn = false; idleSince = performance.now(); hover = -1; document.getElementById("tip").style.display = "none"; });
 window.addEventListener("mousemove", e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (dragging) { const dx = e.clientX - lx, dy = e.clientY - ly; moved += Math.abs(dx) + Math.abs(dy); lx = e.clientX; ly = e.clientY;
-    if (dragging === 1) M = mul(rotX(dy * 0.006), mul(rotY(dx * 0.006), M)); else { panX += dx; panY += dy; } }
-  hover = pickNode(x, y);
+    if (dragging === 1) { vx = dx * 0.005; vy = dy * 0.005; M = mul(rotX(vy), mul(rotY(vx), M)); } else { panX += dx; panY += dy; }
+    idleSince = performance.now(); }
+  if (x < 0 || y < 0 || x > W || y > H) return;
+  pointerIn = true;
+  hover = dragging ? -1 : pickNode(x, y);
   const tip = document.getElementById("tip");
-  if (hover >= 0 && !dragging) { const d = NODES[hover]; tip.replaceChildren(el("div", "k", hover === T ? "main topic" : `${d.kind} · ${d.group}`), el("div", "", d.label));
-    if (d.when_label) tip.append(el("div", "mono", d.when_label)); tip.style.display = "block"; tip.style.left = Math.min(x + 14, W - 300) + "px"; tip.style.top = (y + 12) + "px"; cv.style.cursor = "pointer"; }
-  else { tip.style.display = "none"; cv.style.cursor = dragging ? "grabbing" : "crosshair"; }
+  if (hover >= 0) { const d = NODES[hover]; tip.replaceChildren(el("div", "k", hover === T ? "main topic" : `${d.kind === "case" ? "the case" : d.kind} · ${d.group}`), el("div", "", d.label));
+    if (d.when_label) tip.append(el("div", "mono", d.when_label));
+    tip.append(el("div", "hint2", sel.length ? "click to read it · ⌘/Ctrl-click to add it" : "click to see how it connects"));
+    tip.style.display = "block"; tip.style.left = Math.min(x + 16, W - 300) + "px"; tip.style.top = (y + 14) + "px"; cv.style.cursor = "pointer"; }
+  else { tip.style.display = "none"; cv.style.cursor = dragging ? "grabbing" : "grab"; }
 });
 cv.addEventListener("click", e => { if (moved > 5) return;
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;

@@ -21,6 +21,8 @@ page = st.navigation([
     st.Page("views/clean.py", title="3 · Clean up", icon=":material/tune:"),
     st.Page("views/charts.py", title="4 · Charts & search", icon=":material/bar_chart:"),
     st.Page("views/save.py", title="5 · Save & history", icon=":material/download:"),
+    st.Page("views/maintenance_page.py", title="6 · Maintenance", icon=":material/build:"),
+    st.Page("views/about.py", title="How it works", icon=":material/info:"),
 ])
 sidebar_datasets()
 page.run()

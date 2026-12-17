@@ -7,7 +7,7 @@ import streamlit as st
 from intake import read_any, read_text
 from pipeline import profile
 from ui import pill
-from workspace import (KIND_COLORS, KIND_WORDS, SAMPLE_FOLDER, add_results, datasets, explain, load_sample,
+from workspace import (KIND_COLORS, KIND_WORDS, SAMPLES, add_results, datasets, explain, load_sample,
                        pick_dataset, show, state)
 
 explain("1", "Bring in data",
@@ -15,7 +15,7 @@ explain("1", "Bring in data",
         "and writes down every name, phone number, place and amount he finds in the writing.",
         ["Drop in any files: spreadsheets, PDFs, notes, logs, JSON, databases… as many as you like at once.",
          "Or paste text you copied from anywhere.",
-         "Or press **Load practice files** to try a made-up case.",
+         "Or load a practice set: a made-up **case file**, or a made-up **water plant**'s maintenance records.",
          "Then look at the tables below, and go to **The web** to see how it all connects."])
 
 up, paste, practice = st.columns([5, 4, 3])
@@ -39,11 +39,11 @@ with paste:
         st.rerun()
 with practice:
     st.markdown("<div class='nx-card-h'>Practice files</div>", unsafe_allow_html=True)
-    st.caption("A made-up case: a bookstore owner, a door log, phone records, witness statements and tips. "
-               "Every name in it is invented.")
-    if os.path.isdir(SAMPLE_FOLDER) and st.button("Load practice files", width="stretch"):
-        load_sample()
-        st.rerun()
+    for which, (folder, label, words) in SAMPLES.items():
+        if os.path.isdir(folder) and st.button(label, key=f"sample-{which}", width="stretch", help=words):
+            load_sample(which)
+            st.rerun()
+    st.caption("Everything in them is invented.")
 
 if not datasets:
     st.stop()

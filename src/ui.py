@@ -84,6 +84,17 @@ iframe { border-radius: 10px; }
 .nx-word { font: 700 34px Inter, sans-serif; letter-spacing: .32em; color:#f6f7f9; }
 .nx-lede { color:#d3d8de; font-size:17px; line-height:1.5; margin-top:10px; max-width:520px; }
 .nx-sub2 { color:#7d8796; font-size:12px; margin-top:8px; }
+.nx-case { background: linear-gradient(90deg, rgba(76,144,240,.10), rgba(76,144,240,0) 70%); border:1px solid var(--nx-line);
+    border-left:3px solid #f4b942; border-radius:8px; padding:12px 16px; margin: 4px 0 12px; }
+.nx-case-k { color:#f4b942; font:600 10.5px 'JetBrains Mono', monospace; letter-spacing:.12em; }
+.nx-case-t { font-size:20px; font-weight:700; color: var(--nx-text); margin:2px 0 4px; }
+.nx-case-sum { color:#c5cbd3; font-size:14px; line-height:1.5; margin-bottom:6px; max-width:950px; }
+.nx-case-why { color: var(--nx-muted); font-size:12px; margin-top:4px; }
+.nx-case-ev { margin:2px 0 0; padding-left:18px; color:#c5cbd3; font-size:13px; }
+.nx-case-ev li { margin:2px 0; }
+.nx-src { font: 500 10.5px 'JetBrains Mono', monospace; color:#8fb6f5; background:rgba(45,114,210,.12);
+    border:1px solid rgba(76,144,240,.3); border-radius:3px; padding:0 5px; margin-right:6px; }
+.nx-status { display:inline-block; padding:2px 9px; border-radius:999px; font:600 11px 'JetBrains Mono', monospace; }
 .nx-empty { border: 1px dashed #35506f; border-radius: 12px; padding: 28px; text-align:center; color: var(--nx-muted); }
 .nx-empty b { color: var(--nx-text); font-size: 16px; }
 </style>

@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "machine": "arm64 \u00b7 Darwin 24.6.0",
+    "python": "3.15.3",
+    "cpu_count": 8
+  },
+  "results": [
+    {
+      "records": 10000,
+      "seconds": {
+        "generate": 0.051,
+        "read": 0.157,
+        "pipeline": 0.004,
+        "fuzzy": 0.012,
+        "analyze": 0.846,
+        "web": 2.749,
+        "store": 0.098,
+        "load": 0.028
+      },
+      "total_seconds": 3.89,
+      "records_per_second": 2567,
+      "peak_memory_mb": 181,
+      "checks": {
+        "rows read": 10000,
+        "columns typed as dates": 2,
+        "distinct spellings": 5837,
+        "canonical assets": 1200,
+        "assets analysed": 1200,
+        "repeat failures found": 52,
+        "web points": 6520,
+        "rows back from database": 10000
+      },
+      "database": "SQLite"
+    },
+    {
+      "records": 100000,
+      "seconds": {
+        "generate": 0.465,
+        "read": 1.406,
+        "pipeline": 0.011,
+        "fuzzy": 0.06,
+        "analyze": 1.065,
+        "web": 4.276,
+        "store": 0.814,
+        "load": 0.289
+      },
+      "total_seconds": 7.92,
+      "records_per_second": 12623,
+      "peak_memory_mb": 328,
+      "checks": {
+        "rows read": 100000,
+        "columns typed as dates": 2,
+        "distinct spellings": 8400,
+        "canonical assets": 1200,
+        "assets analysed": 1200,
+        "repeat failures found": 4525,
+        "web points": 6502,
+        "rows back from database": 100000
+      },
+      "database": "SQLite"
+    },
+    {
+      "records": 1000000,
+      "seconds": {
+        "generate": 4.554,
+        "read": 14.967,
+        "pipeline": 0.079,
+        "fuzzy": 0.522,
+        "analyze": 4.929,
+        "web": 4.198,
+        "store": 7.241,
+        "load": 3.258
+      },
+      "total_seconds": 35.19,
+      "records_per_second": 28414,
+      "peak_memory_mb": 1113,
+      "checks": {
+        "rows read": 1000000,
+        "columns typed as dates": 2,
+        "distinct spellings": 8400,
+        "canonical assets": 1200,
+        "assets analysed": 1200,
+        "repeat failures found": 258679,
+        "web points": 6543,
+        "rows back from database": 1000000
+      },
+      "database": "SQLite"
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+WO Number,Date Raised,Completed,Equipment,Work Type,Priority,Failure Mode,Description,Technician,Downtime (h),Cost (GBP)
+WO-24001,08/01/2025 11:15,08/01/2025 14:59,Pump 101B,Preventive,Low,,"Routine PM on Pump 101B: inspect, lubricate, test run. OK.",M. Novak,0,95.98
+WO-24005,11/01/2025 10:50,11/01/2025 14:20,Compressor 1,Preventive,Low,,"Routine PM on Compressor 1: inspect, lubricate, test run. OK.",M. Novak,0,175.59
+WO-24006,12/01/2025 06:10,12/01/2025 11:22,TK-05,Preventive,Low,,"Routine PM on TK-05: inspect, lubricate, test run. OK.",M. Novak,0,191.49
+WO-24010,13/01/2025 06:50,13/01/2025 09:06,MTR-07,Preventive,Low,,"Routine PM on MTR-07: inspect, lubricate, test run. OK.",S. Lindqvist,0,245.96
+WO-24014,14/01/2025 17:15,14/01/2025 20:24,C-1,Inspection,Low,,Condition inspection of C-1. Readings logged.,T. Okafor,0,117.62
+WO-24016,15/01/2025 12:40,15/01/2025 18:06,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",J. Reyes,0,91.48
+WO-24020,19/01/2025 07:15,19/01/2025 08:31,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",S. Lindqvist,0,183.61
+WO-24021,21/01/2025 16:45,21/01/2025 18:58,PMP-0101-A,Preventive,Low,,"Routine PM on PMP-0101-A: inspect, lubricate, test run. OK.",S. Lindqvist,0,122.43
+WO-24026,22/01/2025 15:15,22/01/2025 16:52,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",M. Novak,0,175.65
+WO-24027,23/01/2025 06:40,23/01/2025 11:55,P-102,Preventive,Low,,"Routine PM on P-102: inspect, lubricate, test run. OK.",S. Lindqvist,0,154.54
+WO-24030,23/01/2025 18:50,23/01/2025 22:42,FLT-02,Preventive,Low,,"Routine PM on FLT-02: inspect, lubricate, test run. OK.",T. Okafor,0,214.04
+WO-24035,24/01/2025 07:20,24/01/2025 13:04,compressor #2,Preventive,Low,,"Routine PM on compressor #2: inspect, lubricate, test run. OK.",S. Lindqvist,0,182.95
+WO-24037,25/01/2025 06:40,25/01/2025 09:46,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",J. Reyes,0,218.12
+WO-24039,26/01/2025 14:40,26/01/2025 16:52,FLT-02,Inspection,Low,,Condition inspection of FLT-02. Readings logged.,S. Lindqvist,0,88.3
+WO-24042,29/01/2025 08:45,29/01/2025 19:35,P-201B,Corrective,High,coupling misalignment,P-201B coupling misalignment. Repaired and returned to service.,M. Novak,5.8,1472.86
+WO-24046,31/01/2025 06:15,31/01/2025 08:25,AGIT-02,Preventive,Low,,"Routine PM on AGIT-02: inspect, lubricate, test run. OK.",R. Haddad,0,200.41
+WO-24048,09/02/2025 11:00,09/02/2025 15:43,PMP-0101-B,Corrective,High,bearing failure,PMP-0101-B bearing failure. Repaired and returned to service.,T. Okafor,2.7,1900.08
+WO-24052,11/02/2025 08:20,11/02/2025 13:04,P-101B,Preventive,Low,,"Routine PM on P-101B: inspect, lubricate, test run. OK.",M. Novak,0,131.26
+WO-24055,13/02/2025 10:20,13/02/2025 11:19,V-14,Preventive,Low,,"Routine PM on V-14: inspect, lubricate, test run. OK.",R. Haddad,0,223.13
+WO-24059,16/02/2025 10:45,16/02/2025 11:59,Transformer 1,Preventive,Low,,"Routine PM on Transformer 1: inspect, lubricate, test run. OK.",J. Reyes,0,143.74
+WO-24062,16/02/2025 16:30,16/02/2025 19:22,raw water pump 101A,Preventive,Low,,"Routine PM on raw water pump 101A: inspect, lubricate, test run. OK.",R. Haddad,0,234.01
+WO-24064,17/02/2025 11:00,17/02/2025 14:56,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",M. Novak,0,233.02
+WO-24067,18/02/2025 16:10,18/02/2025 23:25,G-1,Corrective,Medium,fuel leak,G-1 fuel leak. Repaired and returned to service.,T. Okafor,6.0,2265.75
+WO-24070,20/02/2025 09:00,20/02/2025 18:47,P201B,Corrective,High,coupling misalignment,P201B coupling misalignment. Repaired and returned to service.,R. Haddad,8.2,1423.52
+WO-24072,21/02/2025 08:10,21/02/2025 13:12,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",S. Lindqvist,0,159.64
+WO-24076,21/02/2025 17:45,21/02/2025 19:41,blower 12B,Corrective,Medium,belt failure,blower 12B drive belt snapped. Belt replaced.,S. Lindqvist,1.0,80.98
+WO-24080,25/02/2025 06:15,25/02/2025 10:41,GEN-01,Preventive,Low,,"Routine PM on GEN-01: inspect, lubricate, test run. OK.",K. Byrne,0,106.47
+WO-24083,27/02/2025 17:40,27/02/2025 21:57,CV-3,Preventive,Low,,"Routine PM on CV-3: inspect, lubricate, test run. OK.",J. Reyes,0,138.66
+WO-24086,15/03/2025 12:20,15/03/2025 14:45,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",J. Reyes,0,106.23
+WO-24089,16/03/2025 09:15,16/03/2025 11:37,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",T. Okafor,0,107.01
+WO-24090,18/03/2025 14:50,18/03/2025 18:50,P-101A,Preventive,Low,,"Routine PM on P-101A: inspect, lubricate, test run. OK.",S. Lindqvist,0,245.14
+WO-24094,19/03/2025 07:00,19/03/2025 08:49,Transformer 1,Inspection,Low,,Condition inspection of Transformer 1. Readings logged.,M. Novak,0,102.39
+WO-24097,19/03/2025 10:50,19/03/2025 15:57,FAN-012-B,Preventive,Low,,"Routine PM on FAN-012-B: inspect, lubricate, test run. OK.",R. Haddad,0,112.16
+WO-24099,21/03/2025 09:15,21/03/2025 13:37,Filter 1,Preventive,Low,,"Routine PM on Filter 1: inspect, lubricate, test run. OK.",S. Lindqvist,0,249.35
+WO-24102,24/03/2025 11:30,24/03/2025 14:49,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",T. Okafor,0,122.09
+WO-24105,25/03/2025 07:40,25/03/2025 08:39,E-4,Preventive,Low,,"Routine PM on E-4: inspect, lubricate, test run. OK.",R. Haddad,0,134.85
+WO-24110,25/03/2025 12:30,25/03/2025 13:34,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",M. Novak,0,204.48
+WO-24113,25/03/2025 16:00,25/03/2025 20:29,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",T. Okafor,0,136.12
+WO-24115,28/03/2025 17:40,28/03/2025 20:17,GEN-01,Inspection,Low,,Condition inspection of GEN-01. Readings logged.,M. Novak,0,68.09
+WO-24117,29/03/2025 07:50,29/03/2025 14:13,pump no. 101 a,Corrective,High,coupling misalignment,pump no. 101 a coupling misalignment. Repaired and returned to service.,S. Lindqvist,5.6,1516.02
+WO-24120,08/04/2025 06:45,08/04/2025 13:12,Fan 12B,Corrective,Medium,belt failure,Fan 12B drive belt snapped. Belt replaced.,M. Novak,0.6,119.04
+WO-24125,09/04/2025 13:15,09/04/2025 17:19,Tank 5,Preventive,Low,,"Routine PM on Tank 5: inspect, lubricate, test run. OK.",T. Okafor,0,178.11
+WO-24127,12/04/2025 12:45,12/04/2025 17:52,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",R. Haddad,0,169.8
+WO-24130,14/04/2025 17:00,14/04/2025 22:12,compressor #2,Corrective,Medium,air leak,compressor #2 air leak. Repaired and returned to service.,T. Okafor,2.7,1098.76
+WO-24134,16/04/2025 18:10,16/04/2025 23:20,Compressor 1,Preventive,Low,,"Routine PM on Compressor 1: inspect, lubricate, test run. OK.",M. Novak,0,148.18
+WO-24136,17/04/2025 06:10,17/04/2025 11:20,MTR-07,Preventive,Low,,"Routine PM on MTR-07: inspect, lubricate, test run. OK.",K. Byrne,0,195.16
+WO-24139,18/04/2025 12:40,18/04/2025 16:07,TR-1,Preventive,Low,,"Routine PM on TR-1: inspect, lubricate, test run. OK.",S. Lindqvist,0,110.25
+WO-24143,19/04/2025 13:30,19/04/2025 17:48,COMP-01,Inspection,Low,,Condition inspection of COMP-01. Readings logged.,S. Lindqvist,0,118.33
+WO-24146,21/04/2025 07:15,21/04/2025 10:53,Pump 101A,Preventive,Low,,"Routine PM on Pump 101A: inspect, lubricate, test run. OK.",J. Reyes,0,164.86
+WO-24148,22/04/2025 18:30,22/04/2025 20:29,P-102,Preventive,Low,,"Routine PM on P-102: inspect, lubricate, test run. OK.",M. Novak,0,104.99
+WO-24152,23/04/2025 09:00,23/04/2025 10:41,P-201B,Preventive,Low,,"Routine PM on P-201B: inspect, lubricate, test run. OK.",T. Okafor,0,148.85
+WO-24153,24/04/2025 15:30,24/04/2025 18:19,compressor #2,Preventive,Low,,"Routine PM on compressor #2: inspect, lubricate, test run. OK.",T. Okafor,0,93.04
+WO-24157,24/04/2025 18:15,25/04/2025 00:08,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",R. Haddad,0,119.76
+WO-24159,28/04/2025 16:10,28/04/2025 20:44,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",J. Reyes,0,154.29
+WO-24163,30/04/2025 09:40,30/04/2025 15:00,FLT-02,Preventive,Low,,"Routine PM on FLT-02: inspect, lubricate, test run. OK.",K. Byrne,0,185.81
+WO-24165,02/05/2025 11:30,02/05/2025 17:03,AGIT-02,Preventive,Low,,"Routine PM on AGIT-02: inspect, lubricate, test run. OK.",M. Novak,0,169.49
+WO-24168,06/05/2025 08:20,06/05/2025 16:20,P-101A,Corrective,Medium,motor overload trip,P-101A motor overload trip. Repaired and returned to service.,R. Haddad,3.0,1169.68
+WO-24171,07/05/2025 11:00,07/05/2025 17:30,Pump 201 B,Corrective,Medium,impeller wear,Pump 201 B impeller wear. Repaired and returned to service.,M. Novak,5.1,1801.81
+WO-24176,09/05/2025 15:40,09/05/2025 22:14,FAN-012-B,Corrective,Medium,belt failure,FAN-012-B drive belt snapped. Belt replaced.,R. Haddad,0.6,102.55
+WO-24179,11/05/2025 12:20,11/05/2025 22:13,F-12B,Corrective,High,belt failure,F-12B belt failure. Repaired and returned to service.,M. Novak,4.5,2159.19
+WO-24181,16/05/2025 14:30,16/05/2025 19:43,E-4,Corrective,High,fouling,E-4 fouling. Repaired and returned to service.,T. Okafor,1.7,2199.91
+WO-24185,18/05/2025 18:00,18/05/2025 19:13,P-101B,Preventive,Low,,"Routine PM on P-101B: inspect, lubricate, test run. OK.",T. Okafor,0,93.14
+WO-24186,20/05/2025 09:30,20/05/2025 17:20,compressor #2,Corrective,Medium,oil carry-over,compressor #2 oil carry-over. Repaired and returned to service.,S. Lindqvist,5.6,1558.81
+WO-24189,20/05/2025 16:00,20/05/2025 19:58,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",J. Reyes,0,255.62
+WO-24193,20/05/2025 16:20,20/05/2025 18:49,TR-1,Preventive,Low,,"Routine PM on TR-1: inspect, lubricate, test run. OK.",J. Reyes,0,250.23
+WO-24196,20/05/2025 18:10,20/05/2025 19:15,VLV-014,Preventive,Low,,"Routine PM on VLV-014: inspect, lubricate, test run. OK.",K. Byrne,0,111.01
+WO-24198,22/05/2025 06:10,22/05/2025 12:03,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",J. Reyes,0,173.57
+WO-24203,23/05/2025 10:10,23/05/2025 14:57,PMP-0101-A,Preventive,Low,,"Routine PM on PMP-0101-A: inspect, lubricate, test run. OK.",K. Byrne,0,101.07
+WO-24204,25/05/2025 06:40,25/05/2025 10:11,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",K. Byrne,0,259.35
+WO-24209,28/05/2025 17:30,28/05/2025 22:56,P201A,Inspection,Low,,Condition inspection of P201A. Readings logged.,T. Okafor,0,112.51
+WO-24212,31/05/2025 08:40,31/05/2025 16:56,M-7,Corrective,High,insulation fault,M-7 insulation fault. Repaired and returned to service.,K. Byrne,2.9,1410.73
+WO-24215,03/06/2025 13:45,03/06/2025 19:23,Conveyor 3,Preventive,Low,,"Routine PM on Conveyor 3: inspect, lubricate, test run. OK.",M. Novak,0,244.95
+WO-24218,04/06/2025 10:40,05/06/2025 00:15,Motor 7,Corrective,High,overheating,Motor 7 overheating. Repaired and returned to service.,K. Byrne,8.6,917.62
+WO-24219,04/06/2025 18:20,05/06/2025 00:05,P-201A,Corrective,High,coupling misalignment,P-201A coupling misalignment. Repaired and returned to service.,R. Haddad,3.7,1188.59
+WO-24222,13/06/2025 08:15,13/06/2025 13:41,Pump 101B,Preventive,Low,,"Routine PM on Pump 101B: inspect, lubricate, test run. OK.",M. Novak,0,257.12
+WO-24225,17/06/2025 10:40,17/06/2025 11:42,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",K. Byrne,0,112.39
+WO-24228,18/06/2025 09:20,18/06/2025 16:41,HX-04,Corrective,High,fouling,HX-04 fouling. Repaired and returned to service.,J. Reyes,5.1,1086.5
+WO-24231,18/06/2025 15:20,18/06/2025 17:36,pump no. 101 a,Preventive,Low,,"Routine PM on pump no. 101 a: inspect, lubricate, test run. OK.",S. Lindqvist,0,258.34
+WO-24235,20/06/2025 14:00,20/06/2025 15:27,P-201B,Inspection,Low,,Condition inspection of P-201B. Readings logged.,M. Novak,0,81.36
+WO-24238,21/06/2025 16:10,21/06/2025 18:46,Filter 1,Preventive,Low,,"Routine PM on Filter 1: inspect, lubricate, test run. OK.",S. Lindqvist,0,134.44
+WO-24241,22/06/2025 07:10,22/06/2025 08:21,Heat exchanger 4,Preventive,Low,,"Routine PM on Heat exchanger 4: inspect, lubricate, test run. OK.",R. Haddad,0,105.53
+WO-24245,22/06/2025 12:40,22/06/2025 15:16,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",M. Novak,0,129.54
+WO-24248,24/06/2025 11:20,24/06/2025 15:36,TR-1,Preventive,Low,,"Routine PM on TR-1: inspect, lubricate, test run. OK.",S. Lindqvist,0,193.11
+WO-24250,24/06/2025 15:40,24/06/2025 20:16,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,K. Byrne,1.2,67.51
+WO-24253,24/06/2025 17:10,24/06/2025 18:24,Fan 12B,Preventive,Low,,"Routine PM on Fan 12B: inspect, lubricate, test run. OK.",T. Okafor,0,149.37
+WO-24257,27/06/2025 06:15,27/06/2025 09:07,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",M. Novak,0,159.32
+WO-24260,27/06/2025 17:40,27/06/2025 22:55,F-12B,Inspection,Low,,Condition inspection of F-12B. Readings logged.,R. Haddad,0,83.72
+WO-24261,30/06/2025 13:20,30/06/2025 17:28,Pump 201A,Inspection,Low,,Condition inspection of Pump 201A. Readings logged.,M. Novak,0,91.11
+WO-24266,09/07/2025 14:30,09/07/2025 18:01,TK-05,Preventive,Low,,"Routine PM on TK-05: inspect, lubricate, test run. OK.",J. Reyes,0,100.5
+WO-24267,10/07/2025 12:00,10/07/2025 14:37,Pump 101B,Preventive,Low,,"Routine PM on Pump 101B: inspect, lubricate, test run. OK.",M. Novak,0,138.1
+WO-24270,10/07/2025 12:20,10/07/2025 20:22,XFMR-01,Corrective,High,high temperature,XFMR-01 high temperature. Repaired and returned to service.,J. Reyes,5.7,1827.72
+WO-24273,13/07/2025 14:40,13/07/2025 15:14,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",S. Lindqvist,0,122.39
+WO-24277,13/07/2025 18:15,13/07/2025 23:59,Compressor 1,Preventive,Low,,"Routine PM on Compressor 1: inspect, lubricate, test run. OK.",K. Byrne,0,216.54
+WO-24280,14/07/2025 07:10,14/07/2025 11:26,P101A,Preventive,Low,,"Routine PM on P101A: inspect, lubricate, test run. OK.",J. Reyes,0,111.33
+WO-24282,16/07/2025 09:45,16/07/2025 14:25,P-101B,Corrective,High,bearing failure,P-101B bearing failure. Repaired and returned to service.,S. Lindqvist,3.4,1380.54
+WO-24285,16/07/2025 11:30,16/07/2025 13:09,P-201B,Inspection,Low,,Condition inspection of P-201B. Readings logged.,T. Okafor,0,116.62
+WO-24288,16/07/2025 14:10,16/07/2025 16:04,M-7,Preventive,Low,,"Routine PM on M-7: inspect, lubricate, test run. OK.",J. Reyes,0,101.65
+WO-24293,16/07/2025 14:15,16/07/2025 16:05,COMP-01,Inspection,Low,,Condition inspection of COMP-01. Readings logged.,T. Okafor,0,86.73
+WO-24294,18/07/2025 13:20,19/07/2025 00:24,compressor #2,Corrective,High,high temperature trip,compressor #2 high temperature trip. Repaired and returned to service.,S. Lindqvist,6.2,305.53
+WO-24299,21/07/2025 08:50,21/07/2025 12:50,Pump 102,Preventive,Low,,"Routine PM on Pump 102: inspect, lubricate, test run. OK.",R. Haddad,0,176.04
+WO-24301,25/07/2025 10:30,25/07/2025 11:25,GEN-01,Preventive,Low,,"Routine PM on GEN-01: inspect, lubricate, test run. OK.",T. Okafor,0,185.15
+WO-24304,27/07/2025 14:10,27/07/2025 19:46,Transformer 1,Preventive,Low,,"Routine PM on Transformer 1: inspect, lubricate, test run. OK.",R. Haddad,0,132.81
+WO-24308,30/07/2025 14:10,30/07/2025 17:31,COMP-02,Preventive,Low,,"Routine PM on COMP-02: inspect, lubricate, test run. OK.",R. Haddad,0,247.6
+WO-24309,01/08/2025 11:15,01/08/2025 16:58,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",T. Okafor,0,150.6
+WO-24312,02/08/2025 14:15,02/08/2025 18:36,C-2,Inspection,Low,,Condition inspection of C-2. Readings logged.,K. Byrne,0,61.13
+WO-24316,03/08/2025 10:00,03/08/2025 11:27,AGIT-02,Preventive,Low,,"Routine PM on AGIT-02: inspect, lubricate, test run. OK.",S. Lindqvist,0,257.63
+WO-24320,04/08/2025 10:40,04/08/2025 15:13,Filter 2,Preventive,Low,,"Routine PM on Filter 2: inspect, lubricate, test run. OK.",T. Okafor,0,181.11
+WO-24323,07/08/2025 13:10,07/08/2025 17:12,FLT-02,Inspection,Low,,Condition inspection of FLT-02. Readings logged.,S. Lindqvist,0,66.3
+WO-24326,09/08/2025 14:10,09/08/2025 14:58,P-201B,Preventive,Low,,"Routine PM on P-201B: inspect, lubricate, test run. OK.",M. Novak,0,197.53
+WO-24328,13/08/2025 15:20,13/08/2025 22:26,FAN-012-B,Corrective,Medium,belt failure,FAN-012-B drive belt snapped. Belt replaced.,T. Okafor,1.4,111.45
+WO-24332,15/08/2025 06:10,15/08/2025 07:53,V-14,Preventive,Low,,"Routine PM on V-14: inspect, lubricate, test run. OK.",T. Okafor,0,227.88
+WO-24334,15/08/2025 16:10,15/08/2025 18:57,Pump 101B,Preventive,Low,,"Routine PM on Pump 101B: inspect, lubricate, test run. OK.",S. Lindqvist,0,224.83
+WO-24336,18/08/2025 06:00,18/08/2025 08:14,PMP-0101-A,Preventive,Low,,"Routine PM on PMP-0101-A: inspect, lubricate, test run. OK.",S. Lindqvist,0,210.65
+WO-24341,23/08/2025 13:40,23/08/2025 18:48,Transformer 1,Preventive,Low,,"Routine PM on Transformer 1: inspect, lubricate, test run. OK.",S. Lindqvist,0,239.98
+WO-24344,25/08/2025 14:40,25/08/2025 16:25,GEN-01,Preventive,Low,,"Routine PM on GEN-01: inspect, lubricate, test run. OK.",J. Reyes,0,216.54
+WO-24346,28/08/2025 11:10,28/08/2025 16:27,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",K. Byrne,0,203.66
+WO-24349,02/09/2025 13:50,03/09/2025 00:41,P-101A,Corrective,High,seal leak,P-101A mechanical seal leaking at gland. Seal replaced with non-OEM part (OEM on back order).,J. Reyes,9.5,3150
+WO-24352,06/09/2025 11:20,06/09/2025 22:04,Motor 7,Corrective,Medium,overheating,Motor 7 overheating. Repaired and returned to service.,J. Reyes,7.5,2241.49
+WO-24354,07/09/2025 09:45,07/09/2025 13:51,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",S. Lindqvist,0,209.22
+WO-24357,08/09/2025 16:20,08/09/2025 17:10,CONV-03,Preventive,Low,,"Routine PM on CONV-03: inspect, lubricate, test run. OK.",S. Lindqvist,0,216.33
+WO-24361,16/09/2025 09:00,16/09/2025 13:57,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",M. Novak,0,191.43
+WO-24364,19/09/2025 09:20,19/09/2025 16:30,Conveyor 3,Corrective,Medium,roller seized,Conveyor 3 roller seized. Repaired and returned to service.,R. Haddad,6.6,593.4
+WO-24368,19/09/2025 12:30,19/09/2025 16:32,Filter 1,Preventive,Low,,"Routine PM on Filter 1: inspect, lubricate, test run. OK.",J. Reyes,0,207.32
+WO-24370,20/09/2025 15:20,20/09/2025 21:33,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,K. Byrne,1.1,130.24
+WO-24372,21/09/2025 11:15,21/09/2025 16:04,Heat exchanger 4,Preventive,Low,,"Routine PM on Heat exchanger 4: inspect, lubricate, test run. OK.",M. Novak,0,217.69
+WO-24375,22/09/2025 09:40,22/09/2025 13:42,P101A,Preventive,Low,,"Routine PM on P101A: inspect, lubricate, test run. OK.",S. Lindqvist,0,91.8
+WO-24379,22/09/2025 12:40,22/09/2025 16:29,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",T. Okafor,0,131.42
+WO-24383,24/09/2025 17:20,24/09/2025 18:06,F-12B,Preventive,Low,,"Routine PM on F-12B: inspect, lubricate, test run. OK.",K. Byrne,0,256.86
+WO-24386,25/09/2025 08:20,25/09/2025 11:13,Pump 101A,Inspection,Low,,Condition inspection of Pump 101A. Readings logged.,K. Byrne,0,95.5
+WO-24387,26/09/2025 12:40,26/09/2025 19:09,Conveyor 3,Corrective,Medium,belt tracking,Conveyor 3 belt tracking. Repaired and returned to service.,R. Haddad,1.6,1270.83
+WO-24392,27/09/2025 08:20,27/09/2025 11:08,blower 12B,Inspection,Low,,Condition inspection of blower 12B. Readings logged.,S. Lindqvist,0,109.79
+WO-24393,27/09/2025 08:45,27/09/2025 10:18,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",T. Okafor,0,122.59
+WO-24396,29/09/2025 10:30,29/09/2025 16:23,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",J. Reyes,0,113.24
+WO-24400,02/10/2025 07:50,02/10/2025 09:07,P201A,Inspection,Low,,Condition inspection of P201A. Readings logged.,T. Okafor,0,74.47
+WO-24404,07/10/2025 15:15,07/10/2025 19:59,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",R. Haddad,0,104.49
+WO-24406,11/10/2025 08:15,11/10/2025 12:42,C-1,Preventive,Low,,"Routine PM on C-1: inspect, lubricate, test run. OK.",M. Novak,0,138.95
+WO-24410,12/10/2025 13:45,12/10/2025 16:05,TK-05,Preventive,Low,,"Routine PM on TK-05: inspect, lubricate, test run. OK.",S. Lindqvist,0,130.42
+WO-24412,14/10/2025 18:40,14/10/2025 20:19,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",S. Lindqvist,0,214.66
+WO-24416,17/10/2025 10:30,17/10/2025 14:16,FLT-01,Corrective,Medium,air scour fault,FLT-01 air scour fault. Repaired and returned to service.,J. Reyes,1.6,1032.6
+WO-24417,17/10/2025 15:50,17/10/2025 16:32,Motor 7,Preventive,Low,,"Routine PM on Motor 7: inspect, lubricate, test run. OK.",K. Byrne,0,97.34
+WO-24421,17/10/2025 18:40,17/10/2025 23:54,P101B,Inspection,Low,,Condition inspection of P101B. Readings logged.,K. Byrne,0,72.95
+WO-24425,18/10/2025 12:30,18/10/2025 14:21,PMP-0102,Preventive,Low,,"Routine PM on PMP-0102: inspect, lubricate, test run. OK.",T. Okafor,0,216.83
+WO-24428,20/10/2025 14:50,20/10/2025 15:53,MTR-07,Inspection,Low,,Condition inspection of MTR-07. Readings logged.,S. Lindqvist,0,74.93
+WO-24429,21/10/2025 06:30,21/10/2025 21:21,PMP-0101-A,Corrective,Emergency,bearing failure,"PMP-0101-A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",J. Reyes,11.2,4504.79
+WO-24434,21/10/2025 13:50,21/10/2025 16:08,TR-1,Preventive,Low,,"Routine PM on TR-1: inspect, lubricate, test run. OK.",S. Lindqvist,0,114.88
+WO-24437,27/10/2025 14:50,28/10/2025 05:02,Generator 1,Corrective,High,fuel leak,Generator 1 fuel leak. Repaired and returned to service.,J. Reyes,9.6,931.16
+WO-24439,28/10/2025 14:10,28/10/2025 19:34,Fan 12B,Corrective,Medium,belt failure,Fan 12B drive belt snapped. Belt replaced.,S. Lindqvist,1.2,116.73
+WO-24442,28/10/2025 16:40,28/10/2025 21:35,P101A,Preventive,Low,,"Routine PM on P101A: inspect, lubricate, test run. OK.",M. Novak,0,144.71
+WO-24444,29/10/2025 10:10,29/10/2025 10:54,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",R. Haddad,0,248.42
+WO-24447,30/10/2025 17:40,30/10/2025 20:26,Filter 2,Preventive,Low,,"Routine PM on Filter 2: inspect, lubricate, test run. OK.",T. Okafor,0,201.14
+WO-24452,31/10/2025 18:20,31/10/2025 19:10,P101A,Inspection,Low,,Condition inspection of P101A. Readings logged.,T. Okafor,0,88.41
+WO-24455,01/11/2025 14:00,01/11/2025 16:11,compressor #2,Preventive,Low,,"Routine PM on compressor #2: inspect, lubricate, test run. OK.",R. Haddad,0,195.96
+WO-24456,02/11/2025 15:45,02/11/2025 17:26,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",K. Byrne,0,232.78
+WO-24459,05/11/2025 08:15,05/11/2025 10:11,Mixer 2,Preventive,Low,,"Routine PM on Mixer 2: inspect, lubricate, test run. OK.",S. Lindqvist,0,151.96
+WO-24463,05/11/2025 15:20,05/11/2025 19:52,Pump 102,Corrective,High,coupling misalignment,Pump 102 coupling misalignment. Repaired and returned to service.,T. Okafor,1.7,759.99
+WO-24467,05/11/2025 16:45,05/11/2025 19:23,P-201B,Preventive,Low,,"Routine PM on P-201B: inspect, lubricate, test run. OK.",K. Byrne,0,198.1
+WO-24470,06/11/2025 13:30,06/11/2025 23:00,P-201A,Corrective,Medium,impeller wear,P-201A impeller wear. Repaired and returned to service.,R. Haddad,6.5,1030.1
+WO-24471,08/11/2025 15:10,08/11/2025 20:08,Mixer 2,Inspection,Low,,Condition inspection of Mixer 2. Readings logged.,S. Lindqvist,0,102.06
+WO-24475,15/11/2025 12:00,15/11/2025 17:13,VLV-014,Preventive,Low,,"Routine PM on VLV-014: inspect, lubricate, test run. OK.",K. Byrne,0,251.7
+WO-24478,16/11/2025 07:40,16/11/2025 13:22,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",J. Reyes,0,143.75
+WO-24481,17/11/2025 08:15,17/11/2025 10:13,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",R. Haddad,0,182.84
+WO-24484,18/11/2025 14:10,19/11/2025 00:44,FLT-01,Corrective,High,media loss,FLT-01 media loss. Repaired and returned to service.,S. Lindqvist,6.3,439.8
+WO-24488,23/11/2025 09:10,23/11/2025 15:51,Filter 2,Corrective,Medium,air scour fault,Filter 2 air scour fault. Repaired and returned to service.,T. Okafor,1.8,2355.41
+WO-24489,29/11/2025 08:30,29/11/2025 11:46,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",S. Lindqvist,0,191.46
+WO-24492,30/11/2025 16:00,30/11/2025 16:54,raw water pump 101A,Preventive,Low,,"Routine PM on raw water pump 101A: inspect, lubricate, test run. OK.",K. Byrne,0,101.12
+WO-24495,30/11/2025 17:20,01/12/2025 14:18,P-101A,Corrective,Emergency,bearing failure,"P-101A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",R. Haddad,17.5,4782.78
+WO-24500,05/12/2025 10:00,05/12/2025 14:48,P-201B,Preventive,Low,,"Routine PM on P-201B: inspect, lubricate, test run. OK.",K. Byrne,0,196.73
+WO-24503,07/12/2025 12:15,07/12/2025 16:25,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",S. Lindqvist,0,167.57
+WO-24506,12/12/2025 13:10,12/12/2025 19:07,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",S. Lindqvist,0,214.39
+WO-24509,13/12/2025 06:50,13/12/2025 09:58,CV-3,Preventive,Low,,"Routine PM on CV-3: inspect, lubricate, test run. OK.",S. Lindqvist,0,206.45
+WO-24512,15/12/2025 13:30,15/12/2025 16:31,FAN-012-B,Corrective,Medium,belt failure,FAN-012-B drive belt snapped. Belt replaced.,K. Byrne,1.0,66.41
+WO-24514,17/12/2025 12:15,17/12/2025 18:03,Valve 14,Corrective,Medium,seat leak,Valve 14 seat leak. Repaired and returned to service.,J. Reyes,4.3,1571.23
+WO-24516,19/12/2025 13:20,19/12/2025 18:30,HX-04,Preventive,Low,,"Routine PM on HX-04: inspect, lubricate, test run. OK.",J. Reyes,0,152.99
+WO-24519,21/12/2025 06:45,21/12/2025 11:54,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",K. Byrne,0,254.11
+WO-24522,24/12/2025 18:50,24/12/2025 19:41,FLT-01,Preventive,Low,,"Routine PM on FLT-01: inspect, lubricate, test run. OK.",M. Novak,0,117.58
+WO-24526,29/12/2025 11:30,29/12/2025 16:10,Fan 12B,Preventive,Low,,"Routine PM on Fan 12B: inspect, lubricate, test run. OK.",T. Okafor,0,180.0
+WO-24529,30/12/2025 07:20,30/12/2025 12:16,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",M. Novak,0,253.15
+WO-24532,31/12/2025 08:50,31/12/2025 10:08,P-101A,Preventive,Low,,"Routine PM on P-101A: inspect, lubricate, test run. OK.",J. Reyes,0,214.76
+WO-24535,05/01/2026 06:40,05/01/2026 08:59,P-201B,Preventive,Low,,"Routine PM on P-201B: inspect, lubricate, test run. OK.",R. Haddad,0,157.22
+WO-24538,06/01/2026 15:00,06/01/2026 19:58,Compressor 1,Preventive,Low,,"Routine PM on Compressor 1: inspect, lubricate, test run. OK.",K. Byrne,0,137.26
+WO-24541,07/01/2026 12:15,07/01/2026 17:00,T-5,Preventive,Low,,"Routine PM on T-5: inspect, lubricate, test run. OK.",K. Byrne,0,131.39
+WO-24544,08/01/2026 10:10,08/01/2026 12:19,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",M. Novak,0,211.79
+WO-24546,08/01/2026 11:30,08/01/2026 16:26,P201B,Inspection,Low,,Condition inspection of P201B. Readings logged.,S. Lindqvist,0,64.28
+WO-24550,14/01/2026 06:20,14/01/2026 23:18,Pump 101A,Corrective,Emergency,bearing failure,"Pump 101A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",T. Okafor,11.0,4240.32
+WO-24552,17/01/2026 08:50,17/01/2026 12:12,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",J. Reyes,0,126.07
+WO-24555,19/01/2026 12:40,19/01/2026 14:23,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",J. Reyes,0,99.08
+WO-24558,20/01/2026 11:20,20/01/2026 15:05,P101B,Inspection,Low,,Condition inspection of P101B. Readings logged.,R. Haddad,0,105.73
+WO-24562,22/01/2026 10:50,22/01/2026 14:43,M-7,Preventive,Low,,"Routine PM on M-7: inspect, lubricate, test run. OK.",R. Haddad,0,169.38
+WO-24564,22/01/2026 13:50,22/01/2026 18:10,blower 12B,Corrective,Medium,belt failure,blower 12B drive belt snapped. Belt replaced.,R. Haddad,0.5,75.79
+WO-24569,22/01/2026 15:00,22/01/2026 17:44,Transformer 1,Inspection,Low,,Condition inspection of Transformer 1. Readings logged.,M. Novak,0,119.71
+WO-24572,22/01/2026 17:20,22/01/2026 19:31,P-102,Preventive,Low,,"Routine PM on P-102: inspect, lubricate, test run. OK.",T. Okafor,0,184.63
+WO-24575,24/01/2026 15:10,24/01/2026 22:03,Mixer 2,Corrective,High,gearbox oil leak,Mixer 2 gearbox oil leak. Repaired and returned to service.,J. Reyes,4.3,1754.0
+WO-24578,28/01/2026 06:00,28/01/2026 06:49,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",R. Haddad,0,138.3
+WO-24581,29/01/2026 17:00,29/01/2026 22:33,raw water pump 101A,Preventive,Low,,"Routine PM on raw water pump 101A: inspect, lubricate, test run. OK.",T. Okafor,0,167.1
+WO-24583,30/01/2026 13:20,30/01/2026 14:26,FLT-02,Preventive,Low,,"Routine PM on FLT-02: inspect, lubricate, test run. OK.",K. Byrne,0,256.69
+WO-24587,31/01/2026 18:15,31/01/2026 22:18,AG-2,Preventive,Low,,"Routine PM on AG-2: inspect, lubricate, test run. OK.",S. Lindqvist,0,176.05
+WO-24590,01/02/2026 15:30,01/02/2026 17:08,Compressor 2,Preventive,Low,,"Routine PM on Compressor 2: inspect, lubricate, test run. OK.",K. Byrne,0,188.96
+WO-24593,02/02/2026 13:50,02/02/2026 15:13,FL-2,Inspection,Low,,Condition inspection of FL-2. Readings logged.,S. Lindqvist,0,112.36
+WO-24595,07/02/2026 09:00,07/02/2026 13:32,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",J. Reyes,0,227.61
+WO-24597,09/02/2026 08:10,09/02/2026 21:54,pump no. 101 a,Corrective,Emergency,bearing failure,"pump no. 101 a drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",M. Novak,12.1,2885.22
+WO-24600,09/02/2026 17:15,09/02/2026 21:39,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",J. Reyes,0,210.1
+WO-24604,16/02/2026 06:40,16/02/2026 12:28,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",K. Byrne,0,107.68
+WO-24606,17/02/2026 10:15,17/02/2026 13:53,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",K. Byrne,0,224.09
+WO-24609,19/02/2026 09:50,19/02/2026 14:07,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,T. Okafor,1.5,109.79
+WO-24613,19/02/2026 13:30,19/02/2026 14:58,Valve 14,Preventive,Low,,"Routine PM on Valve 14: inspect, lubricate, test run. OK.",M. Novak,0,150.64
+WO-24617,23/02/2026 08:50,23/02/2026 16:43,Generator 1,Corrective,Medium,fuel leak,Generator 1 fuel leak. Repaired and returned to service.,T. Okafor,6.7,1943.27
+WO-24620,24/02/2026 09:45,24/02/2026 11:56,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",T. Okafor,0,127.29
+WO-24622,25/02/2026 15:40,25/02/2026 20:15,P-101A,Preventive,Low,,"Routine PM on P-101A: inspect, lubricate, test run. OK.",M. Novak,0,155.39
+WO-24624,07/03/2026 14:50,07/03/2026 19:01,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",R. Haddad,0,233.79
+WO-24629,10/03/2026 10:00,10/03/2026 16:05,F-12B,Corrective,Medium,vibration,F-12B vibration. Repaired and returned to service.,S. Lindqvist,2.4,1996.87
+WO-24632,14/03/2026 11:50,14/03/2026 14:02,Conveyor 3,Preventive,Low,,"Routine PM on Conveyor 3: inspect, lubricate, test run. OK.",R. Haddad,0,125.25
+WO-24634,15/03/2026 13:30,15/03/2026 14:53,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",J. Reyes,0,212.62
+WO-24638,17/03/2026 14:45,17/03/2026 16:27,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",T. Okafor,0,132.44
+WO-24641,18/03/2026 17:45,18/03/2026 22:57,Heat exchanger 4,Preventive,Low,,"Routine PM on Heat exchanger 4: inspect, lubricate, test run. OK.",S. Lindqvist,0,179.32
+WO-24642,19/03/2026 13:40,19/03/2026 16:32,Compressor 2,Corrective,High,high temperature trip,"Compressor 2 tripped on high discharge temperature. Reset, cooler fins cleaned.",R. Haddad,1.9,208.38
+WO-24647,21/03/2026 18:00,21/03/2026 21:37,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",K. Byrne,0,176.27
+WO-24650,28/03/2026 16:45,28/03/2026 18:53,Filter 1,Preventive,Low,,"Routine PM on Filter 1: inspect, lubricate, test run. OK.",J. Reyes,0,195.06
+WO-24653,31/03/2026 09:15,31/03/2026 15:00,P201A,Preventive,Low,,"Routine PM on P201A: inspect, lubricate, test run. OK.",K. Byrne,0,119.14
+WO-24656,31/03/2026 17:20,31/03/2026 21:15,P101A,Preventive,Low,,"Routine PM on P101A: inspect, lubricate, test run. OK.",J. Reyes,0,230.14
+WO-24658,02/04/2026 17:15,03/04/2026 13:57,raw water pump 101A,Corrective,Emergency,bearing failure,"raw water pump 101A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",M. Novak,17.3,4249.43
+WO-24660,02/04/2026 17:45,02/04/2026 23:34,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,R. Haddad,0.6,63.57
+WO-24663,05/04/2026 09:40,05/04/2026 13:39,Fan 12B,Preventive,Low,,"Routine PM on Fan 12B: inspect, lubricate, test run. OK.",J. Reyes,0,109.21
+WO-24667,07/04/2026 16:50,07/04/2026 17:24,TK-05,Preventive,Low,,"Routine PM on TK-05: inspect, lubricate, test run. OK.",K. Byrne,0,195.51
+WO-24669,08/04/2026 08:15,08/04/2026 15:45,PMP-0101-A,Corrective,High,impeller wear,PMP-0101-A impeller wear. Repaired and returned to service.,S. Lindqvist,2.1,1086.34
+WO-24674,10/04/2026 08:30,10/04/2026 14:08,TK-05,Inspection,Low,,Condition inspection of TK-05. Readings logged.,T. Okafor,0,93.08
+WO-24675,11/04/2026 13:20,11/04/2026 15:19,COMP-01,Preventive,Low,,"Routine PM on COMP-01: inspect, lubricate, test run. OK.",M. Novak,0,228.02
+WO-24679,11/04/2026 16:50,11/04/2026 17:41,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",T. Okafor,0,146.83
+WO-24683,14/04/2026 12:30,14/04/2026 18:15,Transformer 1,Preventive,Low,,"Routine PM on Transformer 1: inspect, lubricate, test run. OK.",R. Haddad,0,93.36
+WO-24684,16/04/2026 07:15,16/04/2026 09:43,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",J. Reyes,0,140.11
+WO-24688,19/04/2026 08:30,19/04/2026 13:57,G-1,Inspection,Low,,Condition inspection of G-1. Readings logged.,R. Haddad,0,81.13
+WO-24691,20/04/2026 17:45,20/04/2026 23:17,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",M. Novak,0,114.22
+WO-24694,22/04/2026 08:50,22/04/2026 16:56,C-2,Corrective,High,high temperature trip,"C-2 tripped on high discharge temperature. Reset, cooler fins cleaned.",S. Lindqvist,2.4,323.82
+WO-24697,23/04/2026 18:00,23/04/2026 23:18,P101B,Inspection,Low,,Condition inspection of P101B. Readings logged.,S. Lindqvist,0,72.85
+WO-24699,26/04/2026 10:15,26/04/2026 13:12,P-102,Preventive,Low,,"Routine PM on P-102: inspect, lubricate, test run. OK.",T. Okafor,0,96.32
+WO-24703,29/04/2026 08:30,29/04/2026 13:53,M-7,Preventive,Low,,"Routine PM on M-7: inspect, lubricate, test run. OK.",K. Byrne,0,123.43
+WO-24705,29/04/2026 10:30,30/04/2026 06:22,Pump 101A,Corrective,Emergency,bearing failure,"Pump 101A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",K. Byrne,16.7,3690.48
+WO-24708,02/05/2026 17:15,02/05/2026 22:45,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,K. Byrne,1.1,62.49
+WO-24713,04/05/2026 10:00,04/05/2026 13:30,compressor #2,Corrective,High,high temperature trip,"compressor #2 tripped on high discharge temperature. Reset, cooler fins cleaned.",T. Okafor,1.2,375.92
+WO-24714,04/05/2026 14:50,04/05/2026 17:30,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",M. Novak,0,140.15
+WO-24717,05/05/2026 06:00,05/05/2026 11:23,AGIT-02,Preventive,Low,,"Routine PM on AGIT-02: inspect, lubricate, test run. OK.",J. Reyes,0,102.76
+WO-24720,05/05/2026 17:45,05/05/2026 18:26,pump no. 101 a,Preventive,Low,,"Routine PM on pump no. 101 a: inspect, lubricate, test run. OK.",R. Haddad,0,165.04
+WO-24725,06/05/2026 09:50,06/05/2026 10:44,C-2,Preventive,Low,,"Routine PM on C-2: inspect, lubricate, test run. OK.",K. Byrne,0,164.94
+WO-24727,06/05/2026 17:00,06/05/2026 21:38,FLT-02,Preventive,Low,,"Routine PM on FLT-02: inspect, lubricate, test run. OK.",M. Novak,0,188.15
+WO-24729,07/05/2026 17:00,07/05/2026 22:36,P201A,Inspection,Low,,Condition inspection of P201A. Readings logged.,K. Byrne,0,79.64
+WO-24733,09/05/2026 12:45,09/05/2026 14:54,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",M. Novak,0,118.76
+WO-24737,18/05/2026 08:15,18/05/2026 10:33,GEN-01,Preventive,Low,,"Routine PM on GEN-01: inspect, lubricate, test run. OK.",T. Okafor,0,204.23
+WO-24739,18/05/2026 17:40,18/05/2026 22:45,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",S. Lindqvist,0,230.38
+WO-24741,19/05/2026 11:20,19/05/2026 16:22,VLV-014,Preventive,Low,,"Routine PM on VLV-014: inspect, lubricate, test run. OK.",M. Novak,0,193.14
+WO-24745,21/05/2026 13:15,21/05/2026 15:36,XFMR-01,Inspection,Low,,Condition inspection of XFMR-01. Readings logged.,J. Reyes,0,93.63
+WO-24747,22/05/2026 12:15,22/05/2026 15:11,VLV-014,Inspection,Low,,Condition inspection of VLV-014. Readings logged.,S. Lindqvist,0,74.66
+WO-24751,25/05/2026 15:30,25/05/2026 17:44,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",K. Byrne,0,201.54
+WO-24753,05/06/2026 16:10,05/06/2026 21:23,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",T. Okafor,0,178.84
+WO-24758,06/06/2026 08:15,06/06/2026 15:34,COMP-01,Corrective,High,air leak,COMP-01 air leak. Repaired and returned to service.,M. Novak,4.9,1020.84
+WO-24759,09/06/2026 17:10,09/06/2026 23:03,pump no. 101 a,Preventive,Low,,"Routine PM on pump no. 101 a: inspect, lubricate, test run. OK.",T. Okafor,0,125.99
+WO-24763,10/06/2026 11:45,10/06/2026 17:41,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",T. Okafor,0,136.35
+WO-24766,13/06/2026 08:20,13/06/2026 18:07,PMP-0101-A,Corrective,Medium,motor overload trip,PMP-0101-A motor overload trip. Repaired and returned to service.,J. Reyes,5.9,1993.99
+WO-24770,15/06/2026 16:40,15/06/2026 21:43,Compressor 2,Corrective,High,high temperature trip,"Compressor 2 tripped on high discharge temperature. Reset, cooler fins cleaned.",S. Lindqvist,2.2,217.17
+WO-24773,15/06/2026 16:50,15/06/2026 19:59,Conveyor 3,Preventive,Low,,"Routine PM on Conveyor 3: inspect, lubricate, test run. OK.",S. Lindqvist,0,154.94
+WO-24775,16/06/2026 07:45,16/06/2026 12:53,Transformer 1,Preventive,Low,,"Routine PM on Transformer 1: inspect, lubricate, test run. OK.",R. Haddad,0,154.15
+WO-24777,17/06/2026 09:00,17/06/2026 11:16,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,S. Lindqvist,0.6,84.92
+WO-24781,18/06/2026 11:45,18/06/2026 13:11,E-4,Preventive,Low,,"Routine PM on E-4: inspect, lubricate, test run. OK.",S. Lindqvist,0,152.46
+WO-24783,19/06/2026 17:40,19/06/2026 21:33,Compressor 2,Corrective,High,high temperature trip,"Compressor 2 tripped on high discharge temperature. Reset, cooler fins cleaned.",M. Novak,1.3,323.37
+WO-24788,20/06/2026 16:30,21/06/2026 03:44,COMP-01,Corrective,High,air leak,COMP-01 air leak. Repaired and returned to service.,T. Okafor,8.7,517.22
+WO-24790,21/06/2026 16:40,21/06/2026 17:26,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",K. Byrne,0,169.54
+WO-24793,23/06/2026 06:10,23/06/2026 11:36,GEN-01,Preventive,Low,,"Routine PM on GEN-01: inspect, lubricate, test run. OK.",S. Lindqvist,0,137.89
+WO-24797,23/06/2026 14:00,23/06/2026 16:20,Filter 1,Preventive,Low,,"Routine PM on Filter 1: inspect, lubricate, test run. OK.",M. Novak,0,233.31
+WO-24799,26/06/2026 08:30,26/06/2026 09:03,FLT-01,Inspection,Low,,Condition inspection of FLT-01. Readings logged.,J. Reyes,0,79.94
+WO-24802,01/07/2026 16:20,01/07/2026 20:40,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",S. Lindqvist,0,259.66
+WO-24805,01/07/2026 17:00,01/07/2026 22:30,FAN-012-B,Preventive,Low,,"Routine PM on FAN-012-B: inspect, lubricate, test run. OK.",R. Haddad,0,174.11
+WO-24808,06/07/2026 06:40,06/07/2026 21:23,pump no. 101 a,Corrective,Emergency,bearing failure,"pump no. 101 a drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",J. Reyes,13.0,4609.46
+WO-24811,07/07/2026 08:40,07/07/2026 10:24,T-5,Preventive,Low,,"Routine PM on T-5: inspect, lubricate, test run. OK.",K. Byrne,0,254.98
+WO-24814,09/07/2026 08:10,09/07/2026 13:54,raw water pump 101A,Preventive,Low,,"Routine PM on raw water pump 101A: inspect, lubricate, test run. OK.",S. Lindqvist,0,103.54
+WO-24818,16/07/2026 10:45,16/07/2026 15:26,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",K. Byrne,0,246.93
+WO-24819,16/07/2026 15:50,16/07/2026 19:09,C-1,Preventive,Low,,"Routine PM on C-1: inspect, lubricate, test run. OK.",K. Byrne,0,155.6
+WO-24823,17/07/2026 12:50,17/07/2026 18:06,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",T. Okafor,0,93.78
+WO-24827,19/07/2026 06:00,19/07/2026 09:51,Transformer 1,Preventive,Low,,"Routine PM on Transformer 1: inspect, lubricate, test run. OK.",K. Byrne,0,211.46
+WO-24828,19/07/2026 13:40,19/07/2026 17:35,Compressor 1,Inspection,Low,,Condition inspection of Compressor 1. Readings logged.,K. Byrne,0,64.03
+WO-24832,21/07/2026 15:20,21/07/2026 23:09,C-2,Corrective,High,high temperature trip,"C-2 tripped on high discharge temperature. Reset, cooler fins cleaned.",J. Reyes,2.9,364.62
+WO-24834,24/07/2026 10:20,24/07/2026 13:22,compressor #2,Corrective,High,high temperature trip,"compressor #2 tripped on high discharge temperature. Reset, cooler fins cleaned.",K. Byrne,2.1,368.32
+WO-24839,26/07/2026 17:00,26/07/2026 17:52,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",M. Novak,0,159.65
+WO-24841,27/07/2026 14:45,27/07/2026 18:40,PMP-0102,Preventive,Low,,"Routine PM on PMP-0102: inspect, lubricate, test run. OK.",S. Lindqvist,0,221.32
+WO-24843,29/07/2026 13:20,29/07/2026 15:17,G-1,Inspection,Low,,Condition inspection of G-1. Readings logged.,M. Novak,0,65.47
+WO-24846,30/07/2026 07:45,30/07/2026 10:46,FAN-012-B,Corrective,Medium,belt failure,FAN-012-B drive belt snapped. Belt replaced.,R. Haddad,1.0,69.43
+WO-24851,01/08/2026 10:00,01/08/2026 21:21,PMP-0101-A,Corrective,Emergency,bearing failure,"PMP-0101-A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",R. Haddad,10.2,3492.93
+WO-24853,01/08/2026 11:50,01/08/2026 14:29,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",T. Okafor,0,138.25
+WO-24857,01/08/2026 13:15,01/08/2026 18:52,Compressor 2,Preventive,Low,,"Routine PM on Compressor 2: inspect, lubricate, test run. OK.",T. Okafor,0,175.55
+WO-24860,02/08/2026 09:30,02/08/2026 11:53,M-7,Preventive,Low,,"Routine PM on M-7: inspect, lubricate, test run. OK.",S. Lindqvist,0,174.98
+WO-24862,03/08/2026 15:20,03/08/2026 20:53,AG-2,Preventive,Low,,"Routine PM on AG-2: inspect, lubricate, test run. OK.",J. Reyes,0,195.64
+WO-24865,05/08/2026 14:50,05/08/2026 19:19,Filter 1,Corrective,Medium,media loss,Filter 1 media loss. Repaired and returned to service.,M. Novak,3.9,1140.38
+WO-24868,06/08/2026 15:20,07/08/2026 04:24,FL-1,Corrective,High,media loss,FL-1 media loss. Repaired and returned to service.,R. Haddad,7.3,1607.46
+WO-24871,08/08/2026 07:45,08/08/2026 10:04,Filter 2,Preventive,Low,,"Routine PM on Filter 2: inspect, lubricate, test run. OK.",R. Haddad,0,251.83
+WO-24873,10/08/2026 09:00,10/08/2026 12:46,pump no. 101 a,Preventive,Low,,"Routine PM on pump no. 101 a: inspect, lubricate, test run. OK.",K. Byrne,0,186.84
+WO-24876,10/08/2026 17:45,11/08/2026 06:08,Pump 201A,Corrective,Medium,impeller wear,Pump 201A impeller wear. Repaired and returned to service.,T. Okafor,9.5,1293.51
+WO-24880,11/08/2026 11:40,12/08/2026 00:16,TK-05,Corrective,Medium,level sensor fault,TK-05 level sensor fault. Repaired and returned to service.,M. Novak,9.6,1600.67
+WO-24882,11/08/2026 13:20,11/08/2026 17:51,FL-2,Inspection,Low,,Condition inspection of FL-2. Readings logged.,S. Lindqvist,0,97.56
+WO-24885,14/08/2026 11:40,14/08/2026 13:15,Valve 14,Preventive,Low,,"Routine PM on Valve 14: inspect, lubricate, test run. OK.",M. Novak,0,195.49
+WO-24890,14/08/2026 14:40,14/08/2026 18:09,Pump 101B,Preventive,Low,,"Routine PM on Pump 101B: inspect, lubricate, test run. OK.",M. Novak,0,141.09
+WO-24893,17/08/2026 06:50,17/08/2026 12:00,PMP-0101-B,Inspection,Low,,Condition inspection of PMP-0101-B. Readings logged.,T. Okafor,0,74.24
+WO-24895,18/08/2026 13:00,18/08/2026 18:39,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",T. Okafor,0,134.57
+WO-24899,22/08/2026 17:20,22/08/2026 18:05,TR-1,Preventive,Low,,"Routine PM on TR-1: inspect, lubricate, test run. OK.",T. Okafor,0,171.62
+WO-24900,24/08/2026 07:50,24/08/2026 18:07,Generator 1,Corrective,Medium,battery fault,Generator 1 battery fault. Repaired and returned to service.,M. Novak,6.2,982.15
+WO-24903,24/08/2026 09:30,24/08/2026 13:19,C-2,Corrective,High,high temperature trip,"C-2 tripped on high discharge temperature. Reset, cooler fins cleaned.",S. Lindqvist,1.5,271.7
+WO-24908,25/08/2026 06:10,25/08/2026 09:10,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",K. Byrne,0,235.31
+WO-24911,27/08/2026 09:45,27/08/2026 16:21,compressor #2,Corrective,High,high temperature trip,"compressor #2 tripped on high discharge temperature. Reset, cooler fins cleaned.",S. Lindqvist,2.5,354.83
+WO-24912,28/08/2026 12:50,28/08/2026 14:27,G-1,Inspection,Low,,Condition inspection of G-1. Readings logged.,J. Reyes,0,77.47
+WO-24916,03/09/2026 18:45,03/09/2026 23:39,Compressor 2,Corrective,High,high temperature trip,"Compressor 2 tripped on high discharge temperature. Reset, cooler fins cleaned.",J. Reyes,2.3,302.42
+WO-24920,04/09/2026 13:45,04/09/2026 15:14,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",K. Byrne,0,98.92
+WO-24921,06/09/2026 13:20,06/09/2026 16:54,COMP-02,Corrective,High,high temperature trip,"COMP-02 tripped on high discharge temperature. Reset, cooler fins cleaned.",M. Novak,1.6,209.27
+WO-24924,08/09/2026 13:30,08/09/2026 17:48,raw water pump 101A,Preventive,Low,,"Routine PM on raw water pump 101A: inspect, lubricate, test run. OK.",K. Byrne,0,147.98
+WO-24929,15/09/2026 10:00,15/09/2026 11:21,Heat exchanger 4,Preventive,Low,,"Routine PM on Heat exchanger 4: inspect, lubricate, test run. OK.",J. Reyes,0,210.27
+WO-24930,15/09/2026 14:40,15/09/2026 19:39,Fan 12B,Corrective,Medium,belt failure,Fan 12B drive belt snapped. Belt replaced.,R. Haddad,1.1,76.39
+WO-24935,16/09/2026 06:40,16/09/2026 07:29,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",J. Reyes,0,233.35
+WO-24938,18/09/2026 18:15,18/09/2026 22:44,P101B,Preventive,Low,,"Routine PM on P101B: inspect, lubricate, test run. OK.",S. Lindqvist,0,245.55
+WO-24939,19/09/2026 17:30,19/09/2026 20:37,CONV-03,Preventive,Low,,"Routine PM on CONV-03: inspect, lubricate, test run. OK.",R. Haddad,0,130.17
+WO-24944,21/09/2026 16:10,21/09/2026 22:06,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",M. Novak,0,174.21
+WO-24947,22/09/2026 10:00,22/09/2026 10:34,FLT-01,Preventive,Low,,"Routine PM on FLT-01: inspect, lubricate, test run. OK.",T. Okafor,0,229.99
+WO-24948,23/09/2026 17:30,24/09/2026 01:24,Compressor 2,Corrective,High,high temperature trip,"Compressor 2 tripped on high discharge temperature. Reset, cooler fins cleaned.",K. Byrne,2.0,319.82
+WO-24952,24/09/2026 09:10,25/09/2026 06:54,PMP-0101-A,Corrective,Emergency,bearing failure,"PMP-0101-A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",T. Okafor,16.7,4124.77
+WO-24955,26/09/2026 07:45,26/09/2026 11:58,TR-1,Preventive,Low,,"Routine PM on TR-1: inspect, lubricate, test run. OK.",M. Novak,0,205.63
+WO-24959,01/10/2026 11:10,01/10/2026 14:12,Pump 201A,Preventive,Low,,"Routine PM on Pump 201A: inspect, lubricate, test run. OK.",J. Reyes,0,109.04
+WO-24962,05/10/2026 10:45,05/10/2026 17:36,compressor #2,Corrective,High,high temperature trip,"compressor #2 tripped on high discharge temperature. Reset, cooler fins cleaned.",M. Novak,1.8,227.32
+WO-24965,06/10/2026 06:15,06/10/2026 08:59,F-12B,Preventive,Low,,"Routine PM on F-12B: inspect, lubricate, test run. OK.",S. Lindqvist,0,166.0
+WO-24966,07/10/2026 09:00,07/10/2026 10:16,T-5,Preventive,Low,,"Routine PM on T-5: inspect, lubricate, test run. OK.",S. Lindqvist,0,115.79
+WO-24970,10/10/2026 07:50,10/10/2026 12:58,pump no. 101 a,Preventive,Low,,"Routine PM on pump no. 101 a: inspect, lubricate, test run. OK.",T. Okafor,0,204.29
+WO-24973,13/10/2026 15:30,13/10/2026 19:58,pump no. 101 a,Inspection,Low,,Condition inspection of pump no. 101 a. Readings logged.,J. Reyes,0,106.35
+WO-24976,17/10/2026 08:00,17/10/2026 11:57,Generator 1,Preventive,Low,,"Routine PM on Generator 1: inspect, lubricate, test run. OK.",S. Lindqvist,0,187.42
+WO-24979,17/10/2026 12:40,17/10/2026 23:21,Valve 14,Corrective,High,seat leak,Valve 14 seat leak. Repaired and returned to service.,T. Okafor,6.2,317.86
+WO-24983,18/10/2026 06:45,18/10/2026 08:38,COMP-01,Preventive,Low,,"Routine PM on COMP-01: inspect, lubricate, test run. OK.",M. Novak,0,157.1
+WO-24984,19/10/2026 10:50,19/10/2026 16:16,C-2,Corrective,High,high temperature trip,"C-2 tripped on high discharge temperature. Reset, cooler fins cleaned.",K. Byrne,2.0,361.6
+WO-24989,19/10/2026 17:30,20/10/2026 14:41,P-101A,Corrective,Emergency,bearing failure,"P-101A drive-end bearing failed, high vibration and noise. Bearing replaced, alignment checked.",M. Novak,16.4,3344.49
+WO-24990,20/10/2026 06:15,20/10/2026 08:56,P-101B,Preventive,Low,,"Routine PM on P-101B: inspect, lubricate, test run. OK.",T. Okafor,0,249.61
+WO-24993,20/10/2026 15:40,20/10/2026 18:24,COMP-02,Corrective,High,high temperature trip,"COMP-02 tripped on high discharge temperature. Reset, cooler fins cleaned.",T. Okafor,2.2,189.97
+WO-24998,21/10/2026 08:50,21/10/2026 09:22,P201B,Preventive,Low,,"Routine PM on P201B: inspect, lubricate, test run. OK.",M. Novak,0,164.29
+WO-24999,21/10/2026 15:30,21/10/2026 22:46,Fan 12B,Corrective,Medium,belt failure,Fan 12B drive belt snapped. Belt replaced.,S. Lindqvist,1.4,79.26
+WO-25003,23/10/2026 14:40,23/10/2026 19:39,Pump 101B,Inspection,Low,,Condition inspection of Pump 101B. Readings logged.,K. Byrne,0,113.52
+WO-25006,27/10/2026 08:15,27/10/2026 11:42,XFMR-01,Preventive,Low,,"Routine PM on XFMR-01: inspect, lubricate, test run. OK.",J. Reyes,0,105.96
+WO-25010,27/10/2026 08:50,27/10/2026 11:47,P-102,Preventive,Low,,"Routine PM on P-102: inspect, lubricate, test run. OK.",S. Lindqvist,0,203.63
+WO-25012,28/10/2026 06:40,28/10/2026 09:59,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",R. Haddad,0,91.65
+WO-25016,30/10/2026 11:50,30/10/2026 14:15,PMP-0102,Inspection,Low,,Condition inspection of PMP-0102. Readings logged.,M. Novak,0,94.28
+WO-25018,31/10/2026 09:40,31/10/2026 15:08,Motor 7,Preventive,Low,,"Routine PM on Motor 7: inspect, lubricate, test run. OK.",R. Haddad,0,140.58
+WO-25021,03/11/2026 16:20,03/11/2026 22:57,compressor #2,Corrective,High,high temperature trip,"compressor #2 tripped on high discharge temperature. Reset, cooler fins cleaned.",K. Byrne,3.0,325.87
+WO-25025,05/11/2026 14:20,05/11/2026 18:48,raw water pump 101A,Preventive,Low,,"Routine PM on raw water pump 101A: inspect, lubricate, test run. OK.",K. Byrne,0,251.6
+WO-25028,06/11/2026 11:00,06/11/2026 14:10,COMP-02,Preventive,Low,,"Routine PM on COMP-02: inspect, lubricate, test run. OK.",R. Haddad,0,226.02
+WO-25031,07/11/2026 12:00,07/11/2026 14:17,Mixer 2,Preventive,Low,,"Routine PM on Mixer 2: inspect, lubricate, test run. OK.",R. Haddad,0,115.57
+WO-25033,10/11/2026 17:30,10/11/2026 20:27,Filter 2,Preventive,Low,,"Routine PM on Filter 2: inspect, lubricate, test run. OK.",K. Byrne,0,184.88
+WO-25037,15/11/2026 07:45,15/11/2026 09:50,G-1,Preventive,Low,,"Routine PM on G-1: inspect, lubricate, test run. OK.",R. Haddad,0,190.75
+WO-25038,17/11/2026 13:40,17/11/2026 20:53,Compressor 2,Corrective,High,high temperature trip,"Compressor 2 tripped on high discharge temperature. Reset, cooler fins cleaned.",R. Haddad,2.6,376.6
+WO-25042,19/11/2026 07:40,19/11/2026 12:36,VLV-014,Preventive,Low,,"Routine PM on VLV-014: inspect, lubricate, test run. OK.",R. Haddad,0,218.67
+WO-25044,19/11/2026 14:40,19/11/2026 18:43,Pump 201 B,Preventive,Low,,"Routine PM on Pump 201 B: inspect, lubricate, test run. OK.",M. Novak,0,250.6
+WO-25047,22/11/2026 06:10,22/11/2026 09:08,PMP-0101-B,Preventive,Low,,"Routine PM on PMP-0101-B: inspect, lubricate, test run. OK.",K. Byrne,0,247.33
+WO-25051,22/11/2026 07:15,22/11/2026 08:23,Pump 201 B,Inspection,Low,,Condition inspection of Pump 201 B. Readings logged.,T. Okafor,0,73.29
+WO-25053,23/11/2026 06:45,23/11/2026 16:52,FLT-02,Corrective,Medium,media loss,FLT-02 media loss. Repaired and returned to service.,T. Okafor,7.8,1660.51
+WO-25057,23/11/2026 14:15,23/11/2026 16:09,P-201A,Preventive,Low,,"Routine PM on P-201A: inspect, lubricate, test run. OK.",R. Haddad,0,120.41
+WO-25059,23/11/2026 16:00,23/11/2026 22:51,C-2,Corrective,High,high temperature trip,"C-2 tripped on high discharge temperature. Reset, cooler fins cleaned.",S. Lindqvist,2.3,345.58
+WO-25064,10/12/2026 09:15,,F-12B,Corrective,Medium,belt failure,F-12B drive belt snapped. Belt replaced.,K. Byrne,0.7,111.64
