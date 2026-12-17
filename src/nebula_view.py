@@ -5,8 +5,8 @@ The web, drawn as a nebula.
 - Every other thing (people, places, IDs) and every record (a row, a line of a statement) is a point of
   light on an orbit ring around it. One ring per group (a file, or a kind of thing), closest rings for the
   groups closest to the topic. Comets of light circle the rings; thin lines are the links.
-- Click a point or a line: a finger made of the nebula's own light presses the glass where you clicked,
-  two eyes form at the top and their gaze lights up the chain back to the core, and the panel explains
+- Click a point or a line: a raised finger connects to your selection with golden strings,
+  two eyes blink at the top and their gaze lights up the chain back to the core, and the panel explains
   how it connects to the main topic, in the order it happened, with the source behind every step.
   Cmd/Ctrl-click to light up several at once and see them on one timeline.
 - Left-drag spins it any way, right-drag (or shift-drag) moves it, scroll zooms. F focuses, R resets.
@@ -115,7 +115,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 <div class="hud bl" id="stats"></div>
 <div class="hud br">Click a point or a line to see how it connects · ⌘/Ctrl-click to add more · left-drag to spin · right-drag to move · scroll to zoom</div>
 <div class="tip" id="tip"></div>
-<div class="an" id="an"></div>
+<div id="hand" style="position:absolute;pointer-events:none;bottom:-4px;width:88px;transition:transform .36s;transform:translateY(110%);filter:drop-shadow(0 0 8px #ecaa4844)"><svg viewBox="0 0 102 148">
+  <defs><linearGradient id="bronze" x2=".85" y2=".4"><stop stop-color="#936633"/><stop offset=".5" stop-color="#38291f"/><stop offset="1" stop-color="#10101b"/></linearGradient></defs>
+  <g fill="url(#bronze)" stroke="#edbc6e" stroke-width="1.4" stroke-linecap="round">
+  <path d="M32 150 L31 123 Q13 101 9 79 Q6 66 13 65 Q20 63 26 79 L36 89 L43 17 Q44 5 51 5 Q58 5 58 15 L58 62 Q66 55 72 66 Q83 62 86 76 Q97 74 96 89 L92 111 L80 131 L79 150"/>
+  <path d="M58 62 L56 87 Q60 98 69 89 L72 66 M69 89 Q74 104 83 94 L86 76 M83 94 Q89 104 94 96 M36 89 Q51 96 49 115 M44 32 L56 33 M43 51 L54 52 M33 128 Q58 139 80 132 M34 133 Q58 144 79 137" fill="none"/>
+  <circle cx="51" cy="6" r="3" fill="#fff3c3"/></g></svg></div><div class="an" id="an"></div>
 </div>
 <script>
 "use strict";
@@ -141,7 +146,7 @@ const degree = adj.map(a => a.length);
 // ---------- groups = rings, closest groups innermost ----------
 // Small groups share a ring, and there are never more than MAX_RINGS, so the picture stays readable.
 const MAX_RINGS = 8;
-const groupsMap = {};
+const groupsMap = Object.create(null);
 NODES.forEach((d, i) => { if (i === T) return; (groupsMap[d.group] = groupsMap[d.group] || []).push(i); });
 const meanDist = members => { const reach = members.filter(i => dist[i] < Infinity);
   return (reach.length ? reach.reduce((s, i) => s + dist[i], 0) / reach.length : 99) + (reach.length < members.length ? 3 : 0); };
@@ -261,6 +266,7 @@ function fmtRange(evs){
   return f === l ? f : `${f} → ${l}`;
 }
 function panel(){
+  window.parent.postMessage({nyamePick:sel.length ? NODES[sel[sel.length-1]].id : null},"*");
   const an = document.getElementById("an"); an.replaceChildren();
   if (!sel.length) { an.style.display = "none"; return; }
   const hd = el("div", "hd"), x = el("div", "x", "×"); x.onclick = () => choose(-1);
@@ -344,73 +350,33 @@ function panel(){
   an.style.display = "block";
 }
 
-// ---------- the touch: a finger of light presses the glass ----------
-const FINGER = [];
-for (let k = 0; k < 900; k++) {
-  const s = Math.pow(rnd(), 0.75) * 520, edge = rnd() < 0.55;
-  const w = edge ? (rnd() < 0.5 ? -1 : 1) * (0.86 + rnd() * 0.14) : gauss() * 0.9;
-  FINGER.push([s, Math.max(-1, Math.min(1, w)), rnd()]);
-}
-for (const crease of [78, 150]) for (let k = 0; k < 34; k++) { const w = -0.9 + k / 33 * 1.8; FINGER.push([crease + w * w * 7 + gauss() * 1.5, w, rnd(), 1]); }
-for (let k = 0; k < 160; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); FINGER.push([20 + Math.sin(a) * r * 16, Math.cos(a) * r * 0.85, rnd(), 2]); }
-function touch(i){ touches.push({ i, t0: performance.now(), slot: sel.length - 1 }); }
-const halfWidth = s => 25 * (s < 25 ? Math.sqrt(Math.max(0, 1 - Math.pow((25 - s) / 25, 2))) : 1 + 0.14 * Math.min(1, (s - 25) / 200));
-
+function touch(i){ touches.push({i,t0:performance.now()}); }
+const hand=document.getElementById("hand");
 function drawTouches(now){
-  const RISE = 650, HOLD = 1900, BACK = 650;
-  for (const t of touches) {
-    if (!sel.includes(t.i)) continue;
-    const age = now - t.t0, k = t.i * 3, tx = P[k], ty = P[k + 1];
-    // where the finger comes from: below the glass, leaning toward the middle
-    const ex = tx + (tx - W / 2) * 0.35 + (t.slot - 1) * 40, ey = H + 80;
-    let dx = tx - ex, dy = ty - ey; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-    let reach;
-    if (age < RISE) reach = 1 - Math.pow(1 - age / RISE, 3);
-    else if (age < RISE + HOLD) reach = 1;
-    else reach = Math.max(0, 1 - (age - RISE - HOLD) / BACK);
-    const pressed = age >= RISE && age < RISE + HOLD;
-    // fingerprint left on the glass, and the ripple of the press
-    if (age >= RISE) {
-      const pa = Math.min(1, (age - RISE) / 300) * (age > RISE + HOLD + BACK ? 0.5 : 0.8);
-      ctx.save(); ctx.translate(tx, ty); ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
-      ctx.strokeStyle = `rgba(255,236,190,${0.22 * pa})`; ctx.lineWidth = 0.8;
-      for (let r = 3; r < 15; r += 2.2) { ctx.beginPath(); ctx.ellipse(0, 1.5, r * 0.82, r, 0, 0.35, 6.0); ctx.stroke(); }
-      ctx.restore();
-      const ra = (age - RISE) / 1000;
-      if (ra < 1.1) for (let q = 0; q < 3; q++) { const rr = (ra - q * 0.16) * 90; if (rr <= 0) continue;
-        ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 0.45 * (1 - ra - q * 0.1))})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(tx, ty, rr, 0, 6.283); ctx.stroke(); }
+  const cx=Math.max(58,(W-(W>640?380:0))/2);
+  if(hand.style.left!==(cx-44)+"px")hand.style.left=(cx-44)+"px";
+  const shift=sel.length?"translateY(0px)":"translateY(110%)";
+  if(hand.style.transform!==shift)hand.style.transform=shift;
+  if(!sel.length)return;
+  ctx.save();ctx.globalCompositeOperation="source-over";ctx.strokeStyle="#efc36d";ctx.lineWidth=1.2;
+  const top=hand.getBoundingClientRect().top-wrap.getBoundingClientRect().top+6;
+  for(const {i,t0} of touches){
+    ctx.globalAlpha=Math.min(.88,(now-t0)/380);
+    for(const sign of [-1,1]){
+      ctx.beginPath();ctx.moveTo(cx,top);
+      ctx.quadraticCurveTo((cx+P[i*3])/2+sign*38,(top+P[i*3+1])/2,P[i*3],P[i*3+1]);ctx.stroke();
     }
-    if (reach <= 0.01) continue;
-    const tipX = tx - dx * (1 - reach) * (L + 40), tipY = ty - dy * (1 - reach) * (L + 40);
-    const px = -dy, py = dx;
-    ctx.globalCompositeOperation = "lighter";
-    // the body of the finger: a soft column of light the particles sit on
-    ctx.save(); ctx.translate(tipX, tipY); ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
-    const body = ctx.createLinearGradient(0, 0, 0, 420);
-    body.addColorStop(0, `rgba(241,230,207,${0.16 * reach})`); body.addColorStop(1, "rgba(241,230,207,0)");
-    ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(-26, 420); ctx.lineTo(-25, 25); ctx.arc(0, 25, 25, Math.PI, 0); ctx.lineTo(26, 420); ctx.closePath(); ctx.fill();
-    ctx.restore();
-    for (const [s, w, ph, kind] of FINGER) {
-      const hw = halfWidth(s) * (pressed && s < 30 ? 1.12 : 1);
-      const x = tipX - dx * s + px * w * hw, y = tipY - dy * s + py * w * hw;
-      const fade = Math.max(0, 1 - s / 520) * (0.55 + 0.45 * Math.sin(now / 260 + ph * 20));
-      let a = 0.42 * fade * reach;
-      if (kind === 1) a *= 1.4; if (kind === 2) a *= pressed ? 1.8 : 0.7;
-      ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = kind === 2 && pressed ? "#fff4d6" : "#f1e6cf";
-      ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
-    }
-    if (pressed) { const g = ctx.createRadialGradient(tx, ty, 0, tx, ty, 34); g.addColorStop(0, "rgba(255,244,214,.35)"); g.addColorStop(1, "rgba(255,244,214,0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, 34, 0, 6.283); ctx.fill(); }
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   }
+  ctx.restore();
 }
 
 // ---------- the gaze: two eyes form from the nebula and light what was touched ----------
 const EYE_PTS = Array.from({ length: 150 }, () => [rnd() * 6.283, gauss() * 0.06, rnd()]);
 let blinkAt = 0, nextBlink = 3000;
 function drawGaze(now){
-  eyesA += ((sel.length ? 1 : 0) - eyesA) * 0.05;
+  eyesA = 1;
   if (eyesA < 0.02) return;
-  let gx = 0, gy = 0; sel.forEach(i => { gx += P[i*3]; gy += P[i*3+1]; }); if (sel.length) { gx /= sel.length; gy /= sel.length; }
+  let gx = sel.length ? 0 : P[(hover>=0?hover:T)*3], gy = sel.length ? 0 : P[(hover>=0?hover:T)*3+1]; sel.forEach(i => { gx += P[i*3]; gy += P[i*3+1]; }); if (sel.length) { gx /= sel.length; gy /= sel.length; }
   if (now > nextBlink) { blinkAt = now; nextBlink = now + 2500 + Math.random() * 5000; }
   const b = now - blinkAt < 160 ? Math.sin((now - blinkAt) / 160 * Math.PI) : 0;
   const cx = (document.getElementById("an").style.display === "block" ? (W - 380) : W) / 2;
@@ -454,6 +420,7 @@ function placeRingLabels(cx, cy){
     if (r.show) { r.angle = best[0]; proj(ringPoint(r, r.angle), tmp, 0); placed.push([tmp[0], tmp[1]]); } }
 }
 function frame(now){
+  if(n>350 && now-last<32){requestAnimationFrame(frame);return;}
   const dt = Math.min(0.05, (now - last) / 1000); last = now; frameNo++;
   if (!dragging) {
     // momentum from the last drag, then the slow drift returns
@@ -491,7 +458,7 @@ function frame(now){
   ctx.lineWidth = 0.5; ctx.strokeStyle = col(1);
   ctx.globalAlpha = Math.min(0.13, 5 / Math.sqrt(LINKS.length + 1)) * S.lnk * (busy ? 0.3 : 1);
   ctx.beginPath();
-  for (const e of LINKS) { if (litEdges.has(e.k)) continue; ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); }
+  for (const e of LINKS) { if (busy || (n>350 && e.i!==T && e.j!==T) || litEdges.has(e.k)) continue; ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); }
   ctx.stroke();
   // what the mouse is over shows its own links
   if (hover >= 0 && !dragging) { ctx.globalAlpha = 0.5; ctx.strokeStyle = "#cfe0ff"; ctx.lineWidth = 0.9; ctx.beginPath();
@@ -515,11 +482,11 @@ function frame(now){
     const on = !busy || lit.has(i); if (busy && on !== litPass) continue;
     const d = NODES[i], x = P[i*3], y = P[i*3+1], z = P[i*3+2];
     const depth = Math.max(0.4, Math.min(1, 0.78 + z * 0.07));
-    let r = (d.kind === "record" ? 2 : 2.8 + Math.min(3, Math.log1p(degree[i]) * 0.9)) * S.psz;
+    let r = (n>350 && !busy ? .53 : 1) * (d.kind === "record" ? 2 : 2.8 + Math.min(3, Math.log1p(degree[i]) * 0.9)) * S.psz;
     if (sel.includes(i)) r *= 1.9;
     const c = S.bygroup && rings[d.ring] ? rings[d.ring].color : (busy && on ? "#ffe3a3" : S.color);
     ctx.fillStyle = c; ctx.globalAlpha = (on ? 0.95 : 0.12) * depth; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-    if (on && d.kind !== "record") { ctx.globalAlpha = 0.14 * depth * S.glow; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.283); ctx.fill(); }
+    if (on && (busy || n<350) && d.kind !== "record") { ctx.globalAlpha = 0.14 * depth * S.glow; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.283); ctx.fill(); }
   }
   // the core itself
   const coreR = Math.max(7, unit * 0.16);

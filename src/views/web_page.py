@@ -6,13 +6,13 @@ import streamlit as st
 
 import ai
 from case import lines_of
-from constellation import show
+from constellation import show, orbit
 from assistant_ui import chat, PROMPT
 from workspace import data_key, datasets, explain, need_data, state, understanding
 
-explain("2", "The web", "Choose a lead to see its direct connections. The eyes follow your pointer.",
-        ["Search across indexed rows and entities. Use Next to see more connections.",
-         "Back retraces your path. Reset returns to the main topic. The graph samples large imports.",
+explain("2", "The web", "Choose a lead to see its direct connections. The eyes watch over your selection.",
+        ["Search the nebula with Enter. Choose Focused for a paged list of direct connections.",
+         "In Focused mode, Back retraces your path. Reset returns to the main topic. The graph samples large imports.",
          "Ollama can explain a selection locally. Paid providers run only when you ask."])
 if need_data():
     st.stop()
@@ -66,7 +66,12 @@ with b:
 count = sum(n["kind"] == "record" for n in web.nodes.values())
 st.caption(f"{count:,} graph records from {web.total_rows:,} rows and lines · {len(web.nodes):,} indexed nodes. "
            "Large imports use the first rows of each file. Full tables remain in your workspace.")
-notes, selected = show(known, topic)
+mode = st.radio("Web layout", ["Nebula", "Focused"], horizontal=True)
+if mode == "Nebula":
+    st.caption("Drag to spin · Scroll to zoom · Select a dot for its story and AI analysis · Esc clears")
+    notes, selected = orbit(known, topic)
+else:
+    notes, selected = show(known, topic)
 st.markdown("#### Lead analysis" if selected else "#### Ask Nyame")
 if selected:
     chat(notes, case, known["trail"][-1], "lead", PROMPT)

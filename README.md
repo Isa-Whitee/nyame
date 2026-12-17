@@ -25,7 +25,8 @@ tables, SQLite (every table), PDFs, notes and logs. Every column gets its real t
 for names, emails, phones, links, money, dates, times, IPs, coordinates and plates. Broken, empty and
 binary files are reported, never silently skipped.
 
-**2 · The web.** Search for a lead or start at the main topic. Tap a card to bring it to the
+**2 · The web.** Drag or zoom the spinning Nebula and select a dot to inspect its connections.
+For a smaller view, switch to Focused. Tap a card to bring it to the
 centre. A raised finger pulls its strings into focus under a pair of blinking eyes. There are eight
 direct neighbours per page. Back retraces the path and Reset returns to the topic. Inspect sources
 for the record behind a link. To keep work bounded the graph takes up to 2,500 rows and lines shared
