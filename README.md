@@ -1,187 +1,82 @@
 # Nyame
 
-Nyame turns messy, scattered data into one connected picture. Drop in a pile of files and it works out
-what's in them, links them together, draws the links, and flags what doesn't add up, with every finding
-traced back to the file and line it came from.
+**Nyame is data extraction software for comparing records across files.** Upload spreadsheets, reports or logs, and Nyame turns them into searchable tables. It highlights missing details, repeated records and values that disagree, then shows you where to look in the source material.
 
-Named after Nyame, the Akan sky god who sees everything.
+[Try the live demo](https://nyame-data.streamlit.app/) · [Read the review guide](docs/file-review.md) · [Run locally](#run-locally)
 
-**Try it live:** https://nyame-data.streamlit.app (no install needed)
+## Try it with two files
 
-![The web: everything in the files as one nebula around its main topic](docs/images/the_web.jpg)
+Open **PC shop** on the home page. Nyame loads a fictional shop’s [orders](data/raw/shop_MOCK/orders.csv) and [payments](data/raw/shop_MOCK/payments.csv). Both files use order IDs, so you can check whether the records agree.
 
-## What it does
+| What Nyame finds | Where to look | What you still need to verify |
+| --- | --- | --- |
+| Order `O-102` lists 3 units at $85 each. The subtotal is $285, which is $30 above the calculated $255. | Orders, row 2 | Does the invoice include a fee, or is the subtotal wrong? |
+| Order `O-104` appears twice with identical details. | Orders, rows 4 and 5 | Did the export repeat a row, or were there two purchases? |
+| A $140 payment for `O-107` has no matching order. | Payments, row 5 | Do both exports cover the same dates? |
 
-The app has a home page and six numbered pages, in the order you'd use them. Each page starts with a
-one-line explanation simple enough for a five-year-old, with a folded "How do I use this page?" beneath it.
+Open **File review → Red flags**, select a finding and inspect the matching rows. You can add a note, mark the finding as checked and download a plain-text brief or JSON log. Nyame leaves the original files unchanged.
 
-**Home.** Nyame's head, made of points of light, in 3D. Drag to circle him any way: over the top, under,
-behind. His eyes follow your mouse anywhere on the page; turn him away and they're gone.
+## What happens if you upload a criminal case?
 
-**1 · Bring in data.** Upload any mix of files, paste text, or load a practice set (a made-up case file,
-or a made-up water plant's maintenance records).
-CSV/TSV, JSON and JSON Lines (nested fields flattened), Excel (every sheet), Parquet, Feather, XML, HTML
-tables, SQLite (every table), PDFs, notes and logs. Every column gets its real type, and writing is mined
-for names, emails, phones, links, money, dates, times, IPs, coordinates and plates. Broken, empty and
-binary files are reported, never silently skipped.
+Choose **Case file** to try fictional witness statements, phone records and a door log. In **Case review**, Nyame shows **Evidence gaps** and questions to verify.
 
-**2 · The web.** Drag or zoom the spinning Nebula and select a dot to inspect its connections.
-For a smaller view, switch to Focused. Tap a card to bring it to the
-centre. A raised finger pulls its strings into focus under a pair of blinking eyes. There are eight
-direct neighbours per page. Back retraces the path and Reset returns to the topic. Inspect sources
-for the record behind a link. To keep work bounded the graph takes up to 2,500 rows and lines shared
-across inputs, starting at the beginning of each. Search the original tables for omitted information.
+The sample [door log](data/raw/case_MOCK-031_homicide/door_log.tsv) records a keycard entry at `9:05 PM`. Nyame flags that row and two others because the clock readings have no date. A fourth row records a door alarm at `nite`. Nyame preserves that wording and flags the time as unclear.
 
-**3 · Clean up.** A pipeline builder: filter, select, rename, change type, formula columns, fill blanks,
-find and replace, extract entities, split, explode, dedupe, sort, group and summarize, pivot, join, stack,
-sample. Each step shows rows in and out; save the result as a new table, or download the recipe and replay it.
+**What can you conclude?** The log records a card event. It cannot tell you who held the card, whether the alarm happened before or after the entry, or whether a witness was truthful. Nyame cannot authenticate evidence, identify a suspect, establish guilt or solve a case. Do not use it to profile private individuals.
 
-**4 · Charts & search.** Bar, histogram, over-time, scatter, heatmap and map charts with quick insights
-(outliers, dominant values, blanks, duplicates), and one search box across every cell of every table.
+**The web** lets you follow shared values between records. Select a connection to inspect its sources. Two records that mention the same name may refer to different people.
 
-**Ask Nyame** is available from the sidebar on every page. On The web, selecting a lead asks
-local Ollama for an explanation if enabled. The prompt includes visible links and a limited sample of
-evidence. Verify any interpretation against original records. OpenAI and Claude requests require an
-explicit click. Hosted uploads still pass through Streamlit even when the model runs locally.
+![Nyame’s interactive web showing how records connect through shared values](docs/images/the_web.jpg)
 
-Ask general questions without files. In Ask Nyame, select Ollama and choose a local video. Compare samples at 5%, 35%, 65% and 95% of the duration or inspect the paused frame. Click thumbnails to revisit those offsets. Follow-ups reuse the visible frames. Clips remain in the browser and sampled images go to local Ollama. No audio, continuous tracking or automatic graph edits. Review any proposed connections against the originals.
+## What gets extracted
 
-On macOS run `bash Nyame-Ollama.command` from the project root. The launcher installs Ollama
-in your user Applications folder if needed, pulls Llama 3.2 3B and Gemma 3 4B once and serves on loopback port 11435.
-It authorizes the Nyame site while running. Stop with Control-C. Browser settings may block
-loopback requests. The chat also checks the standard Ollama port 11434.
+| Input | What you can inspect |
+| --- | --- |
+| CSV, TSV, Excel, HTML tables, SQLite, Parquet and Feather | Rows and columns, with separate datasets for sheets or tables |
+| JSON, JSON Lines and XML | Structured records with nested fields flattened where possible |
+| Text-based PDFs, notes, Markdown and logs | Readable lines with source references, including PDF page numbers where available |
+| Text within records | Possible names, email addresses, phone numbers, dates, times, amounts, URLs, IP addresses and coordinates |
 
-**5 · Save & history.** Download to CSV, JSON, Excel or Parquet; save whole workspaces to **PostgreSQL**
-and load them back (when a database is connected); and a family tree of where each table came from.
+Nyame suggests a review type from file names, columns and text excerpts. You can change it. **General** checks data quality. **Commercial** checks amounts and order IDs. **Case review** highlights evidence gaps. **Maintenance** looks for recurring faults. **Research** checks sample IDs and unusual measurements. Each mode applies different checks to the same extracted records.
 
-**6 · Maintenance.** Maintenance intelligence from work orders, alarm logs, an asset register and
-inspection notes:
-- **Fuzzy matching** first: `Pump 101 A`, `PMP-0101-A`, `pump no. 101 a` and the alarm tag
-  `P101A_VIB_HI` are all `P-101A`; other names match when their spelling is close enough (rapidfuzz).
-- Per asset: failures, **repeat failures** (same failure within 30 days of the fix), MTBF, MTTR, downtime,
-  cost, the top failure mode, the trend over the last 90 days, recent alarms, and warning words in the
-  notes (vibration, noise, temperature, leaks…).
-- A **risk score** weighted by how critical the asset is, and plain-English **findings**: "P-101A is the
-  biggest risk (score 60): 15 failures in 23 months, and 4 failed again within 30 days of being fixed."
+## Where the results can be incomplete
 
-The practice water plant (`data/raw/maintenance_MOCK-M01`, made by `scripts/make_maintenance_data.py`) is
-fictional, with three stories planted in it for the analysis to find.
+- **Scans and images.** Nyame has no built-in OCR. A scan without a text layer needs OCR before Nyame can read it. Image uploads appear as file records.
+- **Names and places.** Pattern matching can miss names or mistake ordinary phrases for names. Nyame cannot reliably identify everyone or every location mentioned in a statement.
+- **Dates and times.** The timeline can infer a date or AM/PM from context. It does not reliably reconcile time zones. Check original timestamps before putting events in order.
+- **Connections.** The web samples up to 2,500 rows and lines across files. It can miss later records and spelling variants such as `PHYS 351` and `Physics 351`. **Compare records → Similar labels** suggests possible matches without merging them.
+- **Missing matches.** Automatic ID comparisons require exactly two original tables with the same recognized ID field. A missing match means Nyame did not find it in those imports.
+- **Source references.** Imported row numbers can differ from physical file lines because parsing can remove headers, blank rows or malformed entries. Keep the originals. A clean review does not guarantee a complete import.
 
-**How it works.** What's switched on (database, Claude), the benchmark results, and how to run your own.
+## Before uploading sensitive records
 
-On the public app nothing is stored: everything lives in the visitor's own session, and no visitor sees
-another's data. The database is for self-hosted installs.
+Use the fictional samples on the public demo. Uploaded files go to the Streamlit server, even if you run a language model locally. The app keeps working data in each visitor’s session by default. A configured database can store shared workspaces.
 
-### Engines underneath
-The case-analysis engine (timelines and contradictions from sightings, tips and statements) and the
-document-comparison engine are still in `src/` with their tests, and case analysis still runs in the
-terminal: `python3 src/analyze.py`. All case data in this repository is **fictional**, made up for testing.
+Extraction and rule-based checks work without an AI key. If you choose a cloud assistant, it can receive excerpts of your records and your question. For confidential material, use an authorized private installation and check the storage and provider settings first.
 
-## Run it
+## Run locally
 
-**Easiest:** download this repo (green **Code** button, then **Download ZIP**), unzip it, and double-click
-`start_nyame.command` (Mac) or `start_nyame.bat` (Windows). You need Python 3 installed.
-On a Mac, if it says the file can't be opened, right-click it and choose **Open**.
+Install Python 3 and download or clone the repository. From the project folder, run
 
-Or from a terminal:
-
-```
+```bash
 python3 -m pip install -r requirements.txt
-streamlit run src/app.py        # the dashboard
-python3 src/analyze.py          # case analysis in the terminal
+python3 -m streamlit run src/app.py --server.address 127.0.0.1
 ```
 
-**With Docker and PostgreSQL** (reproducible, with saved workspaces):
+Alternatively, use `start_nyame.command` on macOS or `start_nyame.bat` on Windows. For a local PostgreSQL workspace, run `docker compose up` and open [localhost:8501](http://localhost:8501).
 
-```
-docker compose up               # then open http://localhost:8501
-```
+<details>
+<summary>Developer guide, optional tools and tests</summary>
 
-This starts PostgreSQL 16 and the app together; saved workspaces live in a Docker volume. To use your own
-database instead, set `DATABASE_URL` (for example `postgresql+psycopg://user:pass@host:5432/db`).
+- [File intake](src/intake.py) reads files and extracts candidate values. [Review rules](src/review.py) flag records and retain references. [Comparison tools](src/investigate.py) handle indexed search, label matching, graph paths and pipeline replay.
+- **Clean up** lets you filter, join and reshape tables. **Charts & search** explores values across datasets. **Save & history** exports CSV, Excel, JSON or Parquet and tracks derived tables.
+- **Ask Nyame** supports local Ollama and optional cloud providers. On macOS, inspect [the Ollama launcher](Nyame-Ollama.command) before running it. It can install Ollama, download models and allow the hosted app to contact the local service.
+- [Review guide](docs/file-review.md) covers the optional worker queue, monitoring and deployment settings.
+- [Pipeline benchmarks](docs/benchmarks.md) include file parsing and database operations. [Review benchmarks](docs/review-benchmarks.md) time checks on tables already in memory.
 
-**To switch on Claude:** on your own machine, `ant auth login   # or set ANTHROPIC_API_KEY`. For a
-hosted app, put `ANTHROPIC_API_KEY` in its secrets (Streamlit secrets or the deploy platform's secret
-store), or in a `.env` file next to `docker-compose.yml`. Nyame uses `claude-opus-5-5`, with server-side
-fallbacks turned on so a declined request is retried on a fallback model.
-
-## Benchmarks
-
-`python3 bench/benchmark.py` times every stage on 10,000, 100,000 and 1,000,000 synthetic work orders
-(equipment written 7 ways), each size in a fresh process. On an 8-core Apple silicon Mac (SQLite):
-
-| records | read + type | fuzzy match | maintenance analysis | database save + load | total |
-|---:|---:|---:|---:|---:|---:|
-| 10,000 | 0.16s | 0.01s | 0.85s | 0.13s | 3.9s |
-| 100,000 | 1.41s | 0.06s | 1.06s | 1.10s | 7.9s |
-| 1,000,000 | 14.97s | 0.52s | 4.93s | 10.50s | 35.2s |
-
-Full results, with memory and checks that every record was really processed: [docs/benchmarks.md](docs/benchmarks.md).
-The web is capped at a few thousand records on purpose, so its time stays flat (about 4 s).
-
-## Tests
-
-```
+```bash
 python3 -m pip install -r requirements-dev.txt
-python3 -m pytest
+python3 -m pytest -q
 ```
 
-Tests cover case reading (a homicide and its victim, a missing person, an equipment failure, and plain
-data that isn't a case), fuzzy equipment matching, the maintenance analysis, database save and load,
-Claude (with a stand-in client, so no key or network), reading any file, pipelines, the web and its timelines (oldest first, am/pm guessing, no
-text from a file able to break out of the page), time and date parsing, reading sentences, column profiling, link discovery, the join rule,
-clash detection, the link graph, and the example cases. Every bug found during development has a test.
-
-## How it's built
-
-```
-src/ingest.py      list every file in a folder
-src/detect.py      decide what each file is from its contents
-src/normalize.py   turn messy tables into clean, labeled records
-src/extract.py     pull times, clothing and vehicles out of text
-src/analyze.py     timeline, conflict flags, connected details (case analysis)
-src/explore.py     the general engine for any tables
-src/documents.py   facts from any document, and whether the documents agree
-src/pdf_text.py    reads the text out of PDFs, page by page
-src/graph.py       the data as a web of linked things
-src/intake.py      reads any file or pasted text into typed tables, and finds entities in text
-src/pipeline.py    replayable pipeline steps, column profiles, search
-src/case.py        reads what the files are about: the kind of case, its subject, the lines that say so
-src/fuzzy.py       one name for the same equipment written many ways; close-spelling matching
-src/maintenance.py maintenance intelligence: MTBF, MTTR, repeat failures, trends, risk, findings
-src/storage.py     save and load workspaces in PostgreSQL (or any SQLAlchemy database)
-src/ai.py          Claude as analyst: reads the case, answers questions with sources
-src/web.py         one web from every dataset: things, records, links, the main topic, the story of a connection
-src/constellation.py and .js   interactive lead view and evidence index
-src/head_view.py   the home page's 3D head, made of points of light
-src/workspace.py   what every page shares: the visitor's datasets, the explain-it-simply box
-src/graph_view.py  the classic network canvas (vis-network)
-src/emblem.py      the eye emblem (original SVG)
-src/app.py         the dashboard; one file per page in src/views/
-bench/             benchmarks at 10k, 100k and 1M records
-scripts/           makes the synthetic maintenance data
-Dockerfile, docker-compose.yml   the app and PostgreSQL, reproducibly
-tests/             pytest tests
-data/raw/          fictional example cases
-data/examples/     example datasets (class schedule; real 2013 NYC flights)
-```
-
-## Ground rules
-
-- No profiles of private individuals and no suspect identification. Every flag is for human review,
-  never a conclusion.
-- Each visitor's uploads stay private to their own session.
-- Text from uploaded files is escaped before it reaches the browser.
-
-## Known limits
-
-- Scanned PDFs have no text inside, so they are listed as needing OCR. Images are kept as file records only.
-- In the web, links are on exact values except equipment tags: `PHYS 351` and `Physics 351` don't match
-  there yet (the Maintenance page's fuzzy matching does handle names like these).
-- No time zones yet: flight arrival times are local to the destination.
-- In statements, it finds times, clothing and vehicles, not yet places or people.
-- Case reading is pattern-based unless Claude is switched on; it says how sure it is and shows why.
-
-## File review and comparison
-
-Try **PC shop**, **Case file** or **Water plant** on Home. Review files, inspect the records behind each flag, and export a brief. Use **Compare records** for matching, paths, timeline and pipeline replay. [Review guide, limits and optional deployment](docs/file-review.md) · [Review benchmark](docs/review-benchmarks.md)
+</details>
