@@ -68,6 +68,22 @@ iframe { border-radius: 10px; }
 .nx-step.out { border-color: #3ddc97aa; box-shadow: 0 0 0 1px #3ddc9733; } .nx-step.out .n { color: #3ddc97; }
 .nx-step.bad { border-color: var(--nx-alert); } .nx-step.bad .n { color: var(--nx-alert); }
 .nx-arrow { align-self:center; color: #35506f; padding: 0 6px; font-size: 18px; }
+.nx-explain { display:flex; gap:14px; align-items:flex-start; background: var(--nx-panel); border:1px solid var(--nx-line);
+    border-left:3px solid var(--nx-accent); border-radius:8px; padding:14px 16px; margin: 0 0 12px; }
+.nx-step-no { flex:none; width:30px; height:30px; border-radius:6px; display:grid; place-items:center; background:rgba(76,144,240,.15);
+    color:#8fb6f5; font:700 14px 'JetBrains Mono', monospace; }
+.nx-page-title { font-size:20px; font-weight:700; color: var(--nx-text); margin-bottom:3px; }
+.nx-simple { color:#c5cbd3; font-size:14.5px; line-height:1.55; max-width:900px; }
+.nx-section { color: var(--nx-muted); font:600 11px 'JetBrains Mono', monospace; letter-spacing:.14em; margin:18px 0 8px;
+    border-top:1px solid var(--nx-line); padding-top:12px; }
+.nx-card-h { font-weight:600; margin-bottom:6px; }
+.nx-hint { color:#abb3bf; font-size:13px; padding-top:30px; }
+.nx-side-h { color: var(--nx-muted); font:600 10px 'JetBrains Mono', monospace; letter-spacing:.14em; margin:10px 0 2px; }
+.nx-ds { font: 12px 'JetBrains Mono', monospace; color:#c5cbd3; word-break: break-all; }
+.nx-hero { padding: 0 0 14px; }
+.nx-word { font: 700 34px Inter, sans-serif; letter-spacing: .32em; color:#f6f7f9; }
+.nx-lede { color:#d3d8de; font-size:17px; line-height:1.5; margin-top:10px; max-width:520px; }
+.nx-sub2 { color:#7d8796; font-size:12px; margin-top:8px; }
 .nx-empty { border: 1px dashed #35506f; border-radius: 12px; padding: 28px; text-align:center; color: var(--nx-muted); }
 .nx-empty b { color: var(--nx-text); font-size: 16px; }
 </style>
