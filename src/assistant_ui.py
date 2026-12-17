@@ -16,8 +16,21 @@ def chat(context, case, topic, scope, prompt=""):
         from ollama_panel import panel
         st.caption("Your browser sends up to 12,000 characters of this view and recent chat to Ollama on your "
                    "computer. Clips chosen here stay local. Workspace uploads reach the Streamlit server. Changing views can reset this chat.")
-        auto = bool(prompt) and st.toggle("Automatically explain selected leads with local Ollama", value=True, key=scope+"_auto")
-        st.iframe(panel(context, ai.ANALYST, prompt if auto else ""), height=745)
+        # Clicking the web only selects. Llama explains a lead when asked, or on every new selection if the
+        # person switched that on; the choice lives outside the widget so it survives pages with nothing selected.
+        run = ""
+        if prompt:
+            pref = scope + "_auto_pref"
+            state.setdefault(pref, False)
+            left, right = st.columns([3, 2])
+            auto = right.toggle("Explain every new selection", value=state[pref], key=scope + "_auto",
+                                on_change=lambda: state.__setitem__(pref, state[scope + "_auto"]))
+            asked = scope + "_explain_for"
+            if not auto and left.button("Explain this lead with Llama", key=scope + "_explain", type="primary"):
+                state[asked] = str(topic)
+            if auto or state.get(asked) == str(topic):
+                run = prompt
+        st.iframe(panel(context, ai.ANALYST, run), height=745)
         with st.expander("Set up Ollama on your Mac or troubleshoot the connection"):
             launcher = Path(__file__).resolve().parents[1] / "Nyame-Ollama.command"
             st.download_button("Get Mac launcher", launcher.read_bytes(), launcher.name,

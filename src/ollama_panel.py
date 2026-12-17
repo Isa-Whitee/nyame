@@ -101,7 +101,7 @@ async function sample(single){
 $("compare").onclick=()=>run(input.value.trim()||"Compare these samples in time order. What changes? Cross-check with any records and suggest one way to verify a possible link.","all");
 $("inspect").onclick=()=>run(input.value.trim()||"Describe the current frame and any details relevant to the available evidence.","one");
 
-async function run(question,mode=""){
+async function run(question,mode="",auto=false){
  if(busy)return;
  if(url&&$("review").hidden){$("status").textContent="Wait for the video to load.";return}
  busy=true;
@@ -146,9 +146,9 @@ async function run(question,mode=""){
   turns.push({role:"user",content:current.content},{role:"assistant",content:reply});input.value="";
   status.textContent="Answered locally · Verify citations against your files.";
  }catch(e){status.textContent=e.name==="AbortError"?"Timed out. Try again.":"Can't reach Ollama. Check setup and browser permissions below."}
- finally{busy=false;clearTimeout(timer);controls.forEach(c=>c.disabled=false);input.focus()}
+ finally{busy=false;clearTimeout(timer);controls.forEach(c=>c.disabled=false);if(!auto)input.focus({preventScroll:true})}
 }
-$("check").onclick=()=>run("");
+$("check").onclick=()=>run("","",true);
 document.querySelector("form").onsubmit=e=>{e.preventDefault();if(input.value.trim())run(input.value.trim())};
-if(prompt)run(prompt);
+if(prompt)run(prompt,"",true);
 </script>"""
