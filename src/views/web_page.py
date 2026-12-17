@@ -19,7 +19,7 @@ explain("2", "The web",
          "Point at a dot to see its links. **Click** it and the panel tells its story, oldest first, with the file behind each part.",
          "Hold **⌘ (Mac) or Ctrl (Windows)** and click more dots to see several stories on one timeline.",
          "Drag to spin it, right-drag to move it, scroll to zoom. **Esc** clears.",
-         "**Ask Nyame** (below the picture) lets Claude answer questions about your files, if it's switched on."])
+         "**Ask Nyame** (below the picture) lets OpenAI or Claude answer questions about your files, if it's switched on."])
 if need_data():
     st.stop()
 
@@ -69,16 +69,34 @@ with b:
 
 st.iframe(nebula_html(web, topic, height=760), height=770)
 
-# Ask Nyame: Claude answers questions about the files, citing the row or line behind every claim
+# Ask Nyame: the selected provider answers questions about the files, citing the row or line behind every claim
 st.markdown("<div class='nx-section'>ASK NYAME</div>", unsafe_allow_html=True)
-if not ai.available():
-    st.caption("Ask Nyame uses Claude to answer questions about your files. It's off here because no Anthropic API "
-               "key is set. Add ANTHROPIC_API_KEY to the environment or to Streamlit secrets to switch it on.")
+providers = ["OpenAI", "Claude"] if ai.available() else ["OpenAI"]
+provider = st.radio("Answer with", providers, horizontal=True)
+ready = True
+chat_key = ("chat", provider, data_key(), topic)
+if provider == "OpenAI":
+    st.caption("GPT-5 mini · Your key goes through this app's server for this session. "
+               "When you ask, OpenAI receives a sample of records, graph summary, question and recent chat. "
+               "Your API account pays. Only use data you have permission to share.")
+    token = st.text_input("Your OpenAI API key", type="password", key="nyame_openai_token",
+                          help="Create a dedicated key at https://platform.openai.com/api-keys").strip()
+    ready = bool(token)
+    def forget_openai():
+        state.pop("nyame_openai_token", None)
+        chats = state.get("chats", {})
+        for key in list(chats):
+            if key[:2] == ("chat", "OpenAI"):
+                del chats[key]
+    if ready:
+        st.button("Forget key and clear OpenAI chats", on_click=forget_openai)
 else:
-    chat_key = ("chat", data_key(), topic)
+    st.caption("When you ask, Anthropic receives a sample of records, the case summary and chat history.")
+if ready:
     history = state.setdefault("chats", {}).setdefault(chat_key, [])
-    st.caption("Claude reads the case, the main things and every record in time order, and answers with the "
-               "file and row behind each point. Your files are sent to Anthropic's API when you ask.")
+    if history and st.button("Clear this chat"):
+        history.clear()
+        st.rerun()
     for turn in history:
         with st.chat_message("user" if turn["role"] == "user" else "assistant"):
             st.markdown(turn["content"])
@@ -100,7 +118,14 @@ else:
         with st.chat_message("assistant"):
             try:
                 context = ai.context_block(case, web, topic)
-                answer = st.write_stream(ai.ask(question, history, context))
-                history += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
-            except anthropic.APIError as error:
-                st.error(f"Claude couldn't answer: {error}")
+                stream = (ai.ask_openai(question, history, context, token) if provider == "OpenAI"
+                          else ai.ask(question, history, context))
+                answer = st.write_stream(stream)
+                if answer:
+                    history += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
+            except Exception as error:
+                # Never expose provider exceptions, which can contain credential fragments.
+                code = getattr(error, "status_code", None)
+                st.error({401: "Check the API key.", 403: "Check model permissions.",
+                          429: "Check API credits or rate limits."}.get(
+                              code, "Could not complete the answer. Check the connection and model access."))
