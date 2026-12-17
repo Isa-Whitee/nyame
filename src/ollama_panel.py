@@ -3,8 +3,8 @@ import base64
 import json
 
 
-def panel(context, instructions):
-    payload = base64.b64encode(json.dumps([context[:12000], instructions]).encode()).decode()
+def panel(context, instructions, prompt=""):
+    payload = base64.b64encode(json.dumps([context[:12000], instructions, prompt]).encode()).decode()
     return TEMPLATE.replace("__DATA__", payload)
 
 
@@ -24,9 +24,9 @@ p{margin:6px 0 14px}small{color:#b8c9df}#status{min-height:28px;display:block}
 <form><input aria-label="Ask Ollama" placeholder="What do the records show?" required maxlength="1200">
 <button id="send">Ask</button></form>
 <script>
-const [data,policy]=JSON.parse(atob("__DATA__"));
+const [data,policy,prompt]=JSON.parse(atob("__DATA__"));
 const $=id=>document.getElementById(id), input=document.querySelector("input");
-const model="gemma3:4b", host="http://127.0.0.1:11434/api/";
+const model="gemma3:4b";
 let turns=[];
 function add(who,text){
  const name=document.createElement("small"),p=document.createElement("p");
@@ -40,8 +40,12 @@ async function run(question){
  const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),question?180000:8000);
  const opts={signal:abort.signal,redirect:"error",credentials:"omit"};
  try{
-  const res=await fetch(host+"tags",opts);
-  if(!res.ok) throw Error();
+  let res,host;
+  for(const port of [11435,11434]){
+   host="http://127.0.0.1:"+port+"/api/";
+   try{res=await fetch(host+"tags",opts);if(res.ok)break}catch{}
+  }
+  if(!res?.ok)throw Error();
   const models=(await res.json()).models;
   if(!models.some(m=>m.name===model&&!m.remote_host&&!m.remote_model)){
    status.textContent="Install the local model with ollama pull gemma3:4b";return;
@@ -66,4 +70,5 @@ async function run(question){
 }
 $("check").onclick=()=>run("");
 document.querySelector("form").onsubmit=e=>{e.preventDefault();if(input.value.trim())run(input.value.trim())};
+if(prompt)run(prompt);
 </script>"""

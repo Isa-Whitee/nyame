@@ -129,7 +129,12 @@ def sidebar_datasets():
         st.sidebar.caption("No data yet.")
         return
     st.sidebar.markdown("<div class='nx-side-h'>YOUR DATA</div>", unsafe_allow_html=True)
-    for name, d in list(datasets.items()):
+    names = list(datasets)
+    if len(names)>12:
+        start = 12 * (st.sidebar.selectbox("File group",range(1,(len(names)+11)//12+1))-1)
+        names = names[start:start+12]
+    for name in names:
+        d = datasets[name]
         left, right = st.sidebar.columns([6, 1])
         kind = "derived" if d["parent"] else d["kind"]
         left.markdown(f"{pill(KIND_WORDS.get(kind, kind), KIND_COLORS.get(kind, '#8d99ae'))}<span class='nx-ds'>{html.escape(name)}</span>",
@@ -143,7 +148,7 @@ def sidebar_datasets():
 
 def data_key():
     datasets = _datasets()
-    return tuple(sorted((n, len(d["frame"]), len(d["frame"].columns)) for n, d in datasets.items()))
+    return tuple(sorted((n, id(d["frame"]), len(d["frame"]), len(d["frame"].columns)) for n, d in datasets.items()))
 
 
 AI_KINDS = [("homicide", ("homicide", "murder", "manslaughter", "killing", "death")),

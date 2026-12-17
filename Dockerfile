@@ -20,6 +20,7 @@ COPY assets ./assets
 COPY src ./src
 COPY data ./data
 COPY scripts ./scripts
+COPY Nyame-Ollama.command ./
 
 # run as an ordinary user, not root
 RUN useradd --create-home --uid 10001 nyame && chown -R nyame /app

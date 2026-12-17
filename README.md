@@ -25,36 +25,11 @@ tables, SQLite (every table), PDFs, notes and logs. Every column gets its real t
 for names, emails, phones, links, money, dates, times, IPs, coordinates and plates. Broken, empty and
 binary files are reported, never silently skipped.
 
-**2 · The web.** Everything imported, drawn as one nebula:
-- **The bright core is the case.** Nyame reads the files and works out what they're about: a homicide,
-  a missing person, a bombing or attack, fraud, robbery, assault, or an equipment failure. A box above the
-  picture says what it decided ("Homicide of Elena Voss, 79% sure"), quoting the lines that decided it,
-  each with its file and line. The case sits in the middle, linked to its subject (the victim, the missing
-  person, the failing pump) and to the records that are its evidence. When the files aren't a case, the
-  middle is the person or place that shows up across the most files. Pick anything from the list to put
-  it in the middle instead.
-- **Every other point is one thing** (a person, a place, an ID) **or one record** (a row, a line of a
-  statement), on a tilted orbit ring. One ring per file or kind of thing; the groups closest to the topic
-  orbit nearest. Comets of light circle the rings; thin lines are the links.
-- **Click a point or a line.** A finger made of the nebula's own light presses the glass where you
-  clicked, leaving a print; two eyes form at the top and their gaze lights up the chain back to the core.
-  The **connection analysis** panel shows:
-  - the **link chain** from the topic to what you clicked, and how each step links;
-  - a plain-language **summary** ("connects to Marcus Bell in 5 links, through Harlow Books…");
-  - a **timeline, oldest first**, of every record behind it, each tagged with its source file and row or
-    line, with the chain's names highlighted. Times written without a day are placed on the day the files
-    mostly talk about (and marked), and a bare "8:30" follows the files' own am/pm habit;
-  - sources, properties, and **Copy brief** (the whole read-out as text).
-- **⌘/Ctrl-click** to light up several webs at once: one finger per web, one merged timeline tagged A, B,
-  C…, and where the chains meet.
-- **Easy to aim.** Dots are picked within a generous radius, a white ring shows what a click will
-  pick, and the web stops spinning while the pointer is over it. Labels never pile on top of each other.
-- Left-drag spins it any way, right-drag moves it, scroll zooms; **F** focuses, **R** resets, **Esc**
-  clears. **Customize** sets colour, glow, point and label size, links, rings, light trails, spin, stars.
-
-![Clicking a point: the finger, the gaze, the chain and the timeline](docs/images/connection_story.jpg)
-
-![Two webs read together on one timeline](docs/images/two_webs.jpg)
+**2 · The web.** Search for a lead or start at the main topic. Tap a card to bring it to the
+centre. A raised finger pulls its strings into focus under a pair of blinking eyes. There are eight
+direct neighbours per page. Back retraces the path and Reset returns to the topic. Inspect sources
+for the record behind a link. To keep work bounded the graph takes up to 2,500 rows and lines shared
+across inputs, starting at the beginning of each. Search the original tables for omitted information.
 
 **3 · Clean up.** A pipeline builder: filter, select, rename, change type, formula columns, fill blanks,
 find and replace, extract entities, split, explode, dedupe, sort, group and summarize, pivot, join, stack,
@@ -63,9 +38,15 @@ sample. Each step shows rows in and out; save the result as a new table, or down
 **4 · Charts & search.** Bar, histogram, over-time, scatter, heatmap and map charts with quick insights
 (outliers, dominant values, blanks, duplicates), and one search box across every cell of every table.
 
-- **Ask Nyame** (with an Anthropic API key): Claude answers questions about the files, citing the file
-  and row behind each point. **Let Claude read the case** has Claude decide what the files are about
-  instead of the built-in reading. Files are only sent to Anthropic when the visitor presses one of these.
+**Ask Nyame** is available from the sidebar on every page. On The web, selecting a lead asks
+local Ollama for an explanation if enabled. The prompt includes visible links and a limited sample of
+evidence. Verify any interpretation against original records. OpenAI and Claude requests require an
+explicit click. Hosted uploads still pass through Streamlit even when the model runs locally.
+
+On macOS run `bash Nyame-Ollama.command` from the project root. The launcher installs Ollama
+in your user Applications folder if needed, pulls Gemma 3 4B once and serves on loopback port 11435.
+It authorizes the Nyame site while running. Stop with Control-C. Browser settings may block
+loopback requests. The chat also checks the standard Ollama port 11434.
 
 **5 · Save & history.** Download to CSV, JSON, Excel or Parquet; save whole workspaces to **PostgreSQL**
 and load them back (when a database is connected); and a family tree of where each table came from.
@@ -168,7 +149,7 @@ src/maintenance.py maintenance intelligence: MTBF, MTTR, repeat failures, trends
 src/storage.py     save and load workspaces in PostgreSQL (or any SQLAlchemy database)
 src/ai.py          Claude as analyst: reads the case, answers questions with sources
 src/web.py         one web from every dataset: things, records, links, the main topic, the story of a connection
-src/nebula_view.py the web drawn as a nebula: rings, comets, the finger, the gaze, the connection analysis
+src/constellation.py and .js   interactive lead view and evidence index
 src/head_view.py   the home page's 3D head, made of points of light
 src/workspace.py   what every page shares: the visitor's datasets, the explain-it-simply box
 src/graph_view.py  the classic network canvas (vis-network)

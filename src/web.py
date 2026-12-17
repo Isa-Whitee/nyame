@@ -151,6 +151,16 @@ def build_web(datasets, case=None):
     tables = {n: d["frame"] for n, d in datasets.items() if d["kind"] == "table" and not d["frame"].empty}
     documents = {n: d["frame"] for n, d in datasets.items() if d["kind"] == "document" and not d["frame"].empty}
 
+    # Share the visualization budget fairly. Preserve small files before splitting the rest.
+    left = MAX_RECORDS
+    sizes = {}
+    inputs = {**tables, **documents}
+    for i, name in enumerate(sorted(inputs, key=lambda n: len(inputs[n]))):
+        sizes[name] = min(len(inputs[name]), (left + len(inputs)-i-1)//(len(inputs)-i))
+        left -= sizes[name]
+    web.total_rows = sum(map(len, inputs.values()))
+    tables = {n:f.head(sizes[n]) for n,f in tables.items() if sizes[n]}
+    documents = {n:f.head(sizes[n]) for n,f in documents.items() if sizes[n]}
     all_text = []
     for frame in list(tables.values()) + list(documents.values()):
         all_text += [" ".join(str(v) for v in row) for row in frame.head(3000).itertuples(index=False)]
@@ -160,13 +170,12 @@ def build_web(datasets, case=None):
     # Tables: rows become records; columns that hold shared things become things.
     profiled = tables_from_frames(tables)
     kinds, _ = discover_links(profiled)
-    budget = MAX_RECORDS
     for t in profiled:
         frame = tables[t["name"]]
         time_cols = [c for c in t["columns"] if t["profile"][c] in ("date", "time", "time (number)")
                      or any(w == c.lower().strip() or c.lower().startswith(w) for w in TIME_WORDS)]
         text_cols = [c for c in t["columns"] if t["profile"][c] == "text"]
-        for (line, row), raw in zip(t["rows"][:budget], frame.head(budget).itertuples(index=False)):
+        for (line, row), raw in zip(t["rows"], frame.itertuples(index=False)):
             raw_values = dict(zip(t["columns"], raw))
             moment, exact = when_of([raw_values.get(c) for c in time_cols], ref, evening)
             things = [(c, row[c]) for c in t["columns"] if (t["name"], c) in kinds and useful_thing(row.get(c))]
@@ -185,11 +194,10 @@ def build_web(datasets, case=None):
                 for kind, value in find_entities(row.get(column, "")):
                     if kind not in SKIP_ENTITY_KINDS and useful_thing(value):
                         web.link(rid, web.thing(value, kind), f"{column} mentions", f"{t['name']} · row {line}")
-        budget = max(200, budget - len(t["rows"]))
 
     # Documents: every line that names something, or says when, becomes a record.
     for name, frame in documents.items():
-        for i, line in enumerate(frame.head(1500).to_dict("records")):
+        for i, line in enumerate(frame.to_dict("records")):
             text = str(line.get("text", "")).strip()
             if not text:
                 continue

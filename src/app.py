@@ -24,5 +24,8 @@ page = st.navigation([
     st.Page("views/maintenance_page.py", title="6 · Maintenance", icon=":material/build:"),
     st.Page("views/about.py", title="How it works", icon=":material/info:"),
 ])
+from assistant_ui import open_chat
+if st.sidebar.button("Ask Nyame", icon=":material/auto_awesome:", width="stretch", type="primary"):
+    open_chat(page.title)
 sidebar_datasets()
 page.run()

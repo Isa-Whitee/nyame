@@ -107,8 +107,10 @@ def read_case(lines, api=None):
 
 def context_block(case, web, topic, limit=SAMPLE_CHARS):
     """What Claude sees when asked a question: the case, the main things, and the records in time order."""
+    from collections import Counter
+    degree = Counter(k for edge in web.edges for k in (edge["from"], edge["to"]))
     things = sorted((n for n in web.nodes.values() if n["kind"] == "thing"),
-                    key=lambda n: -sum(1 for e in web.edges if e["to"] == n["id"] or e["from"] == n["id"]))[:40]
+                    key=lambda n: -degree[n["id"]])[:40]
     records = sorted((n for n in web.nodes.values() if n["kind"] == "record"),
                      key=lambda n: (n["when"] == "", n["when"]))
     head = [f"Main topic: {web.nodes[topic]['label']}"]
