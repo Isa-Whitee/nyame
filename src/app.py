@@ -6,13 +6,21 @@ import streamlit as st
 
 from emblem import watching_emblem_html, write_emblem_file
 from ui import apply_theme
+from workspace import sidebar_datasets
 
-st.set_page_config(page_title="Nyame · sees all", page_icon=write_emblem_file(), layout="wide")
+st.set_page_config(page_title="Nyame", page_icon=write_emblem_file(), layout="wide")
 apply_theme()
 st.logo(write_emblem_file(), size="large")
 with st.sidebar:
-    st.iframe(watching_emblem_html(), height=96)
+    st.iframe(watching_emblem_html(size=64), height=72)
 
-page = st.navigation([st.Page("views/workspace_view.py", title="Data workspace", icon=":material/visibility:", default=True)],
-                     position="hidden")
+page = st.navigation([
+    st.Page("views/home.py", title="Home", icon=":material/home:", default=True),
+    st.Page("views/data_in.py", title="1 · Bring in data", icon=":material/upload:"),
+    st.Page("views/web_page.py", title="2 · The web", icon=":material/hub:"),
+    st.Page("views/clean.py", title="3 · Clean up", icon=":material/tune:"),
+    st.Page("views/charts.py", title="4 · Charts & search", icon=":material/bar_chart:"),
+    st.Page("views/save.py", title="5 · Save & history", icon=":material/download:"),
+])
+sidebar_datasets()
 page.run()

@@ -62,7 +62,7 @@ def watching_emblem_html(size=86, caption=True):
     The emblem whose eye follows the mouse anywhere on the page (not only inside its own frame),
     and blinks now and then.
     """
-    label = ("<div class='t'><div class='n'>NYAME</div><div class='s'>sees all · knows all</div></div>"
+    label = ("<div class='t'><div class='n'>NYAME</div><div class='s'>one clear picture</div></div>"
              if caption else "")
     return f"""<!DOCTYPE html><html><head><style>
 html,body {{ margin:0; background:transparent; overflow:hidden; font-family:Inter,-apple-system,Helvetica,sans-serif; }}

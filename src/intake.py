@@ -46,7 +46,11 @@ NOT_NAMES = {"The", "This", "That", "There", "When", "Then", "And", "But", "Page
              "June", "July", "August", "September", "October", "November", "December",
              # words that start a sentence before a name: 'Called Maria Lopez', 'Dear John Smith'
              "Called", "Call", "Met", "Saw", "Spoke", "Told", "Asked", "Contacted", "Interviewed", "Emailed", "Texted",
-             "Dear", "Hi", "Hello", "Thanks", "From", "To", "Subject", "Per", "With", "Contact", "Witness", "Saw"}
+             "Dear", "Hi", "Hello", "Thanks", "From", "To", "Subject", "Per", "With", "Contact", "Witness", "Saw",
+             "On", "In", "At", "By", "After", "Before", "Around", "About", "Last", "Next", "Since", "Until", "Mr", "Mrs", "Ms", "Dr"}
+WHEN_WORDS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February",
+              "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+              "Today", "Tonight", "Yesterday", "Tomorrow", "Morning", "Evening", "Night", "Noon"}
 
 
 def find_entities(text):
@@ -65,6 +69,8 @@ def find_entities(text):
         words = m.group(1).split()
         while words and words[0] in NOT_NAMES:
             words = words[1:]
+        if any(w in WHEN_WORDS for w in words):
+            continue   # 'Friday Evening', 'On Saturday' are times, not names
         if len(words) >= 2 and not any(a < m.end() and m.start() < b for a, b in taken):
             found.append(("name", " ".join(words)))
     return found
