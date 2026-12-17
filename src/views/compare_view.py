@@ -8,6 +8,7 @@ import streamlit as st
 
 from documents import DOC_STYLES, build_doc_graph, compare, read_document
 from graph_view import graph_html
+from ui import header
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UPLOADS_ROOT = os.path.join(PROJECT_FOLDER, "data", "uploads")
@@ -41,7 +42,7 @@ if uploaded and st.sidebar.button("Compare these files", type="primary"):
 
 sets = list_sets(UPLOADS_FOLDER)
 if not sets:
-    st.markdown("### Compare documents")
+    header("Investigate", "Compare documents", "Find the facts in any files and flag what doesn't add up.")
     st.info("No files yet. Upload two or more files in the sidebar, then click **Compare these files**. "
             "Nyame pulls out the facts in each one (names, companies, job titles, dates, GPA, emails, links) "
             "and shows what adds up and what doesn't.")
@@ -61,7 +62,7 @@ result = compare(docs)
 readable = [d for d in docs if d["status"] == "read"]
 
 # ---------- Header ----------
-st.markdown("### Compare documents")
+header("Investigate", "Compare documents")
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Files read", f"{len(readable)} of {len(docs)}")
 c2.metric("Facts found", len(result["facts"]))

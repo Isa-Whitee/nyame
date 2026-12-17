@@ -355,3 +355,31 @@ def build_model_graph(tables, kinds):
                 kind = kinds[(t["name"], c)]
                 g.add_edge(table, g.add_node(f"kind:{kind}", kind, "Kind of thing", kind), c.strip().lower(), f"{t['name']} → {c}")
     return g, styles
+
+
+def tables_from_frames(frames):
+    """
+    The same table structure load_tables() builds, but from datasets already in memory
+    ({name: DataFrame}), so any data Nyame has read can be linked, graphed and checked for clashes.
+    """
+    tables = []
+    for name, frame in frames.items():
+        if frame is None or frame.empty:
+            continue
+        frame = frame.head(20000)
+        columns = [str(c) for c in frame.columns]
+        text = frame.astype(object).where(frame.notna(), "")
+        rows = []
+        for i, values in enumerate(text.itertuples(index=False), start=1):
+            row = {}
+            for column, value in zip(columns, values):
+                if hasattr(value, "strftime"):
+                    value = value.strftime("%Y-%m-%d %H:%M") if (value.hour or value.minute) else value.strftime("%Y-%m-%d")
+                elif isinstance(value, float) and value.is_integer():
+                    value = str(int(value))
+                row[column] = str(value)
+            rows.append((i, row))
+        profile = {c: profile_column(c, [row.get(c, "") for _, row in rows]) for c in columns}
+        tables.append({"name": name, "path": name, "rows": rows, "columns": columns, "profile": profile,
+                       "problems": []})
+    return tables

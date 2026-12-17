@@ -10,6 +10,7 @@ import streamlit as st
 from analyze import build_case
 from graph import STYLES, build_graph
 from graph_view import graph_html
+from ui import header
 
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXAMPLES_FOLDER = os.path.join(PROJECT_FOLDER, "data", "raw")
@@ -58,7 +59,7 @@ if uploaded and st.sidebar.button("Analyze these files", type="primary"):
 # Only show what this visitor uploaded. The app starts empty.
 choices = ["Uploaded: " + c for c in list_cases(UPLOADS_FOLDER)]
 if not choices:
-    st.markdown("### Case analysis")
+    header("Investigate", "Case analysis", "Sightings, tips and statements in any format, turned into one timeline with contradictions flagged.")
     st.info("No data yet. Upload case files in the sidebar, then click **Analyze these files**.")
     st.stop()
 if st.session_state.get("case") not in choices:
@@ -81,7 +82,7 @@ flagged_ids = {record_id(r) for f in flags for r in f["records"]}
 graph = build_graph(case)
 
 # ================= Header =================
-st.markdown("### " + ("Your uploaded case" if kind == "Uploaded" else name))
+header("Case analysis", "Your uploaded case" if kind == "Uploaded" else name)
 c1, c2, c3, c4, c5, c6 = st.columns(6)
 c1.metric("Files read", sum(f["kind"] in ("sightings", "tips", "document") for f in case["files"]))
 c2.metric("Events", len(timeline))
