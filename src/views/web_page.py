@@ -6,7 +6,8 @@ import streamlit as st
 
 import ai
 from case import lines_of
-from constellation import show, orbit
+from constellation import show
+from orbit_view import orbit
 from assistant_ui import chat, PROMPT
 from workspace import data_key, datasets, explain, need_data, state, understanding
 
