@@ -15,15 +15,15 @@ def chat(context, case, topic, scope, prompt=""):
     if provider == "Ollama":
         from ollama_panel import panel
         st.caption("Your browser sends up to 12,000 characters of this view and recent chat to Ollama on your "
-                   "computer. Uploads still reach the Streamlit server. Changing views can reset this chat.")
+                   "computer. Clips chosen here stay local. Workspace uploads reach the Streamlit server. Changing views can reset this chat.")
         auto = bool(prompt) and st.toggle("Automatically explain selected leads with local Ollama", value=True, key=scope+"_auto")
-        st.iframe(panel(context, ai.ANALYST, prompt if auto else ""), height=415)
+        st.iframe(panel(context, ai.ANALYST, prompt if auto else ""), height=745)
         with st.expander("Set up Ollama on your Mac or troubleshoot the connection"):
             launcher = Path(__file__).resolve().parents[1] / "Nyame-Ollama.command"
             st.download_button("Get Mac launcher", launcher.read_bytes(), launcher.name,
                                key=scope+"_download", on_click="ignore")
             st.write("Save in Downloads. In Terminal run the command below. The launcher installs Ollama "
-                     "if needed, downloads Llama 3.2 3B once and opens Nyame. Leave Terminal open.")
+                     "if needed, downloads Llama 3.2 3B for chat and Gemma 3 4B for video once and opens Nyame. Leave Terminal open.")
             st.code('bash "$HOME/Downloads/Nyame-Ollama.command"',language="bash")
             st.caption("Allow local network access if prompted. Control-C stops the launcher. "
                        "If your browser blocks local requests, run Nyame locally.")
@@ -66,7 +66,7 @@ def chat(context, case, topic, scope, prompt=""):
             for col, text in zip(cols, suggestions):
                 if col.button(text, width="stretch", key=scope+text):
                     picked = text
-        question = st.chat_input("Ask about your files…", key=scope+"_question") or picked
+        question = st.chat_input("Ask Nyame anything…", key=scope+"_question") or picked
         if question:
             with st.chat_message("user"):
                 st.markdown(question)

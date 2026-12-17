@@ -44,8 +44,10 @@ local Ollama for an explanation if enabled. The prompt includes visible links an
 evidence. Verify any interpretation against original records. OpenAI and Claude requests require an
 explicit click. Hosted uploads still pass through Streamlit even when the model runs locally.
 
+Ask general questions without files. In Ask Nyame, select Ollama and choose a local video. Compare samples at 5%, 35%, 65% and 95% of the duration or inspect the paused frame. Click thumbnails to revisit those offsets. Follow-ups reuse the visible frames. Clips remain in the browser and sampled images go to local Ollama. No audio, continuous tracking or automatic graph edits. Review any proposed connections against the originals.
+
 On macOS run `bash Nyame-Ollama.command` from the project root. The launcher installs Ollama
-in your user Applications folder if needed, pulls Llama 3.2 3B once and serves on loopback port 11435.
+in your user Applications folder if needed, pulls Llama 3.2 3B and Gemma 3 4B once and serves on loopback port 11435.
 It authorizes the Nyame site while running. Stop with Control-C. Browser settings may block
 loopback requests. The chat also checks the standard Ollama port 11434.
 
