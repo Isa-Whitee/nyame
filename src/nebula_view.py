@@ -5,8 +5,8 @@ The web, drawn as a nebula.
 - Every other thing (people, places, IDs) and every record (a row, a line of a statement) is a point of
   light on an orbit ring around it. One ring per group (a file, or a kind of thing), closest rings for the
   groups closest to the topic. Comets of light circle the rings; thin lines are the links.
-- Click a point or a line: a finger made of the nebula's own light presses the glass where you clicked,
-  two eyes form at the top and their gaze lights up the chain back to the core, and the panel explains
+- Two giant eyes watch from behind the nebula and follow your mouse. Click a point or a line: Nyame's hands of light
+  drop strings onto it and pull it into focus, the chain back to the core lights up, and the panel explains
   how it connects to the main topic, in the order it happened, with the source behind every step.
   Cmd/Ctrl-click to light up several at once and see them on one timeline.
 - Left-drag spins it any way, right-drag (or shift-drag) moves it, scroll zooms. F focuses, R resets.
@@ -35,7 +35,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .mono{font-family:'JetBrains Mono',monospace}
 .hud{position:absolute;z-index:3}
 .tl{left:12px;top:12px;display:flex;gap:8px;align-items:center}
-.tl input{width:230px;background:rgba(14,18,24,.85);border:1px solid #2a3340;color:#e6edf3;border-radius:6px;padding:7px 10px;font:inherit;outline:none}
+.tl input{width:min(230px,52vw);background:rgba(14,18,24,.85);border:1px solid #2a3340;color:#e6edf3;border-radius:6px;padding:7px 10px;font:inherit;outline:none}
 .tl input:focus{border-color:#4c90f0}
 .topic{background:rgba(14,18,24,.85);border:1px solid #2a3340;border-radius:6px;padding:6px 10px;color:#abb3bf}
 .topic b{color:#fff;font-weight:600}
@@ -47,18 +47,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .tip{position:absolute;pointer-events:none;z-index:6;background:rgba(14,18,24,.94);border:1px solid #333d4a;border-radius:6px;padding:6px 9px;max-width:300px;display:none}
 .tip .hint2{color:#7d8796;font-size:10.5px;margin-top:3px}
 .tip .k{color:#8fb6f5;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
-/* customize */
-.cz{right:12px;top:48px;width:250px;background:rgba(14,18,24,.94);border:1px solid #2a3340;border-radius:10px;padding:12px;display:none;z-index:7}
-.cz h5{margin:0 0 8px;font-size:13px}
-.cz .r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0;color:#c5cbd3}
-.cz .r input[type=range]{width:110px;accent-color:#e6edf3}
-.sw{display:flex;gap:5px}.sw i{width:14px;height:14px;border-radius:50%;cursor:pointer;border:2px solid transparent}.sw i.on{border-color:#fff}
-.tg{width:30px;height:16px;border-radius:9px;background:#2a3340;position:relative;cursor:pointer;flex:none}
-.tg:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#7d8796;transition:.15s}
-.tg.on{background:#e6edf3}.tg.on:after{left:16px;background:#000}
-.q{display:flex;gap:4px}.q span{padding:3px 8px;border-radius:999px;border:1px solid #333d4a;cursor:pointer}.q span.on{background:#e6edf3;color:#000}
 /* analysis panel: the Palantir-style read-out */
-.an{position:absolute;right:0;top:0;bottom:0;width:380px;background:rgba(17,20,24,.97);border-left:1px solid #2f343c;z-index:8;display:none;overflow:auto}
+.an{position:absolute;right:0;top:0;bottom:0;width:min(380px,100%);background:rgba(17,20,24,.97);border-left:1px solid #2f343c;z-index:8;display:none;overflow:auto}
 .an .hd{padding:14px 16px 10px;border-bottom:1px solid #2f343c;position:sticky;top:0;background:#111418;z-index:1}
 .an .eyebrow{color:#8f99a8;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em}
 .an h3{margin:4px 0 2px;font-size:16px;line-height:1.3;word-break:break-word}
@@ -90,30 +80,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .srcs span{font:11px 'JetBrains Mono',monospace;color:#c5cbd3;background:#1c2127;border:1px solid #383e47;border-radius:3px;padding:2px 6px}
 .acts{padding:10px 16px 16px;display:flex;gap:6px}
 .hint{padding:10px 16px;color:#8f99a8;line-height:1.5;border-top:1px solid #252a31}
+/* phones: the read-out takes the bottom half, so Nyame's eyes and hands stay in view above it */
+@media (max-width:600px){.an{top:auto;height:52%;width:100%;border-left:0;border-top:1px solid #2f343c;border-radius:12px 12px 0 0}}
 </style></head><body>
 <div id="wrap">
 <canvas id="c"></canvas>
-<div class="hud tl"><input id="q" placeholder="Search the web…  (Enter)" autocomplete="off"><div class="topic" id="topicBox"></div></div>
-<div class="hud tr"><button class="btn" id="reset">Reset view</button><button class="btn" id="focus">Focus (F)</button><button class="btn" id="custom">Customize</button></div>
-<div class="hud cz" id="cz">
-  <h5>Customize</h5>
-  <div class="r">Color <div class="sw" id="sw"></div></div>
-  <div class="r">Glow <input type="range" id="glow" min="0" max="2" step="0.05" value="1"></div>
-  <div class="r">Point size <input type="range" id="psz" min="0.4" max="2.5" step="0.05" value="1"></div>
-  <div class="r">Label size <input type="range" id="lsz" min="0.7" max="1.6" step="0.05" value="1"></div>
-  <div class="r">Links <input type="range" id="lnk" min="0" max="2.5" step="0.05" value="1"></div>
-  <div class="r">Rings <input type="range" id="rng" min="0" max="2.5" step="0.05" value="1"></div>
-  <div class="r">Light trails <input type="range" id="trl" min="0" max="2" step="0.05" value="1"></div>
-  <div class="r">Trail speed <input type="range" id="trs" min="0" max="3" step="0.05" value="1"></div>
-  <div class="r">Spin <input type="range" id="spn" min="0" max="3" step="0.05" value="1"></div>
-  <div class="r">Stars <div class="tg on" id="stars"></div></div>
-  <div class="r">Group names <div class="tg on" id="names"></div></div>
-  <div class="r">Color by group <div class="tg" id="bygroup"></div></div>
-  <div class="r">Quality <div class="q" id="qual"><span>Fast</span><span class="on">High</span></div></div>
-  <button class="btn" id="def" style="width:100%;margin-top:6px">Reset to default</button>
-</div>
-<div class="hud bl" id="stats"></div>
-<div class="hud br">Click a point or a line to see how it connects · ⌘/Ctrl-click to add more · left-drag to spin · right-drag to move · scroll to zoom</div>
+<div class="hud tl"><input id="q" placeholder="Search the web…  (Enter)" autocomplete="off"></div>
+<div class="hud tr"><button class="btn" id="reset">Reset view</button></div>
+<div class="hud br">Click a point to see how it connects · drag to spin · scroll to zoom</div>
 <div class="tip" id="tip"></div>
 <div class="an" id="an"></div>
 </div>
@@ -195,7 +169,7 @@ const STARS = Array.from({ length: 240 }, () => [rnd(), rnd(), rnd() * 0.9 + 0.3
 
 // ---------- view state ----------
 const DEF = { color: "#ffffff", glow: 1, psz: 1, lsz: 1, lnk: 1, rng: 1, trl: 1, trs: 1, spn: 1, stars: true, names: true, bygroup: false, high: true };
-let S = Object.assign({}, DEF);
+const S = DEF;   // one calm look, no settings to fiddle with
 let M = [1,0,0, 0,1,0, 0,0,1];          // rotation
 function mul(A, B){ const C = new Array(9); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) C[r*3+c] = A[r*3]*B[c] + A[r*3+1]*B[3+c] + A[r*3+2]*B[6+c]; return C; }
 const rotX = a => [1,0,0, 0,Math.cos(a),-Math.sin(a), 0,Math.sin(a),Math.cos(a)];
@@ -213,7 +187,7 @@ function proj(p, out, k){
 const tmp = new Float32Array(3);
 
 // ---------- selection & story ----------
-let sel = [], hover = -1, lit = new Set(), litEdges = new Set(), touches = [], eyesA = 0;
+let sel = [], hover = -1, lit = new Set(), litEdges = new Set();
 function chainTo(i){ const out = [i]; let u = i; while (parent[u] >= 0) { u = parent[u]; out.push(u); } return out.reverse(); }
 function chainEdges(i){ const out = []; let u = i; while (parent[u] >= 0) { out.push(pedge[u]); u = parent[u]; } return out.reverse(); }
 function evidence(i){
@@ -229,9 +203,9 @@ function relight(){
                          for (const [v, k] of adj[i]) { lit.add(v); litEdges.add(k); } }
 }
 function choose(i, add){
-  if (i < 0) { sel = []; touches = []; relight(); panel(); return; }
-  if (add) { const at = sel.indexOf(i); if (at >= 0) { sel.splice(at, 1); touches = touches.filter(t => t.i !== i); } else { sel.push(i); touch(i); } }
-  else { sel = [i]; touches = []; touch(i); }
+  if (i < 0) { sel = []; pull = null; panX = 0; panY = 0; relight(); panel(); return; }
+  if (add) { const at = sel.indexOf(i); if (at >= 0) sel.splice(at, 1); else { sel.push(i); touch(i); } }
+  else { sel = [i]; touch(i); }
   relight(); panel();
 }
 const LETTERS = "ABCDEFGHIJKLMNOP";
@@ -344,97 +318,108 @@ function panel(){
   an.style.display = "block";
 }
 
-// ---------- the touch: a finger of light presses the glass ----------
-const FINGER = [];
-for (let k = 0; k < 900; k++) {
-  const s = Math.pow(rnd(), 0.75) * 520, edge = rnd() < 0.55;
-  const w = edge ? (rnd() < 0.5 ? -1 : 1) * (0.86 + rnd() * 0.14) : gauss() * 0.9;
-  FINGER.push([s, Math.max(-1, Math.min(1, w)), rnd()]);
-}
-for (const crease of [78, 150]) for (let k = 0; k < 34; k++) { const w = -0.9 + k / 33 * 1.8; FINGER.push([crease + w * w * 7 + gauss() * 1.5, w, rnd(), 1]); }
-for (let k = 0; k < 160; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); FINGER.push([20 + Math.sin(a) * r * 16, Math.cos(a) * r * 0.85, rnd(), 2]); }
-function touch(i){ touches.push({ i, t0: performance.now(), slot: sel.length - 1 }); }
-const halfWidth = s => 25 * (s < 25 ? Math.sqrt(Math.max(0, 1 - Math.pow((25 - s) / 25, 2))) : 1 + 0.14 * Math.min(1, (s - 25) / 200));
-
-function drawTouches(now){
-  const RISE = 650, HOLD = 1900, BACK = 650;
-  for (const t of touches) {
-    if (!sel.includes(t.i)) continue;
-    const age = now - t.t0, k = t.i * 3, tx = P[k], ty = P[k + 1];
-    // where the finger comes from: below the glass, leaning toward the middle
-    const ex = tx + (tx - W / 2) * 0.35 + (t.slot - 1) * 40, ey = H + 80;
-    let dx = tx - ex, dy = ty - ey; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-    let reach;
-    if (age < RISE) reach = 1 - Math.pow(1 - age / RISE, 3);
-    else if (age < RISE + HOLD) reach = 1;
-    else reach = Math.max(0, 1 - (age - RISE - HOLD) / BACK);
-    const pressed = age >= RISE && age < RISE + HOLD;
-    // fingerprint left on the glass, and the ripple of the press
-    if (age >= RISE) {
-      const pa = Math.min(1, (age - RISE) / 300) * (age > RISE + HOLD + BACK ? 0.5 : 0.8);
-      ctx.save(); ctx.translate(tx, ty); ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
-      ctx.strokeStyle = `rgba(255,236,190,${0.22 * pa})`; ctx.lineWidth = 0.8;
-      for (let r = 3; r < 15; r += 2.2) { ctx.beginPath(); ctx.ellipse(0, 1.5, r * 0.82, r, 0, 0.35, 6.0); ctx.stroke(); }
-      ctx.restore();
-      const ra = (age - RISE) / 1000;
-      if (ra < 1.1) for (let q = 0; q < 3; q++) { const rr = (ra - q * 0.16) * 90; if (rr <= 0) continue;
-        ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 0.45 * (1 - ra - q * 0.1))})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(tx, ty, rr, 0, 6.283); ctx.stroke(); }
-    }
-    if (reach <= 0.01) continue;
-    const tipX = tx - dx * (1 - reach) * (L + 40), tipY = ty - dy * (1 - reach) * (L + 40);
-    const px = -dy, py = dx;
-    ctx.globalCompositeOperation = "lighter";
-    // the body of the finger: a soft column of light the particles sit on
-    ctx.save(); ctx.translate(tipX, tipY); ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
-    const body = ctx.createLinearGradient(0, 0, 0, 420);
-    body.addColorStop(0, `rgba(241,230,207,${0.16 * reach})`); body.addColorStop(1, "rgba(241,230,207,0)");
-    ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(-26, 420); ctx.lineTo(-25, 25); ctx.arc(0, 25, 25, Math.PI, 0); ctx.lineTo(26, 420); ctx.closePath(); ctx.fill();
-    ctx.restore();
-    for (const [s, w, ph, kind] of FINGER) {
-      const hw = halfWidth(s) * (pressed && s < 30 ? 1.12 : 1);
-      const x = tipX - dx * s + px * w * hw, y = tipY - dy * s + py * w * hw;
-      const fade = Math.max(0, 1 - s / 520) * (0.55 + 0.45 * Math.sin(now / 260 + ph * 20));
-      let a = 0.42 * fade * reach;
-      if (kind === 1) a *= 1.4; if (kind === 2) a *= pressed ? 1.8 : 0.7;
-      ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = kind === 2 && pressed ? "#fff4d6" : "#f1e6cf";
-      ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
-    }
-    if (pressed) { const g = ctx.createRadialGradient(tx, ty, 0, tx, ty, 34); g.addColorStop(0, "rgba(255,244,214,.35)"); g.addColorStop(1, "rgba(255,244,214,0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, 34, 0, 6.283); ctx.fill(); }
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-  }
-}
-
-// ---------- the gaze: two eyes form from the nebula and light what was touched ----------
-const EYE_PTS = Array.from({ length: 150 }, () => [rnd() * 6.283, gauss() * 0.06, rnd()]);
+// ---------- Nyame's eyes: two giant eyes behind the nebula, always watching ----------
+// Each eye is a dark glass ball with a gold iris painted on its surface, so the iris slides and squashes as the
+// ball turns toward what it looks at: your mouse, or whatever you clicked.
+const look = [[0, 0], [0, 0]], mouse = { x: -1, y: -1, t: -1e9 };
 let blinkAt = 0, nextBlink = 3000;
-function drawGaze(now){
-  eyesA += ((sel.length ? 1 : 0) - eyesA) * 0.05;
-  if (eyesA < 0.02) return;
-  let gx = 0, gy = 0; sel.forEach(i => { gx += P[i*3]; gy += P[i*3+1]; }); if (sel.length) { gx /= sel.length; gy /= sel.length; }
-  if (now > nextBlink) { blinkAt = now; nextBlink = now + 2500 + Math.random() * 5000; }
-  const b = now - blinkAt < 160 ? Math.sin((now - blinkAt) / 160 * Math.PI) : 0;
-  const cx = (document.getElementById("an").style.display === "block" ? (W - 380) : W) / 2;
-  [-1, 1].forEach(side => {
-    const ex = cx + side * 46, ey = 96, rw = 30, rh = 12 * (1 - b * 0.95);
-    ctx.globalCompositeOperation = "lighter";
-    for (const [a, j, ph] of EYE_PTS) {      // the almond, made of nebula dust
-      const x = ex + Math.cos(a) * rw * (1 + j), y = ey + Math.sin(a) * rh * (1 + j) * (Math.abs(Math.cos(a)) > 0.8 ? 0.6 : 1);
-      ctx.globalAlpha = eyesA * (0.35 + 0.35 * Math.sin(now / 300 + ph * 9)); ctx.fillStyle = "#f6edd8"; ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
-    }
-    let lx = gx - ex, ly = gy - ey; const d = Math.hypot(lx, ly) || 1; lx = lx / d * 13; ly = ly / d * Math.min(6, rh * 0.6);
-    const ix = ex + lx, iy = ey + ly;
-    const ig = ctx.createRadialGradient(ix, iy, 0, ix, iy, 12); ig.addColorStop(0, "rgba(255,226,150,.95)"); ig.addColorStop(1, "rgba(200,130,40,0)");
-    ctx.globalAlpha = eyesA * (1 - b); ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ix, iy, 12, 0, 6.283); ctx.fill();
-    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(ix, iy, 4.2 * (1 - b), 0, 6.283); ctx.fill();
-    // the gaze reaches every lit web
-    ctx.globalCompositeOperation = "lighter";
-    for (const i of sel) {
-      const tx = P[i*3], ty = P[i*3+1], g = ctx.createLinearGradient(ix, iy, tx, ty);
-      g.addColorStop(0, `rgba(255,214,140,${0.4 * eyesA})`); g.addColorStop(1, `rgba(255,214,140,${0.1 * eyesA})`);
-      ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(tx, ty); ctx.stroke();
-    }
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+const narrow = () => W <= 600;
+function panelWidth(){ const an = document.getElementById("an"); return an.style.display === "block" && !narrow() ? an.offsetWidth : 0; }
+function eyeLayout(){
+  const room = W - panelWidth(), R = Math.max(34, Math.min(130, Math.min(room, H) * 0.15));
+  const cx = room / 2, cy = Math.max(R * 1.3, H * 0.19);
+  return { R, cy, eyes: [[cx - R * 1.45, cy], [cx + R * 1.45, cy]] };
+}
+function eyeTarget(now, L){
+  if (sel.length) { let gx = 0, gy = 0; sel.forEach(i => { gx += P[i*3]; gy += P[i*3+1]; }); return [gx / sel.length, gy / sel.length]; }
+  if (now - mouse.t < 4000) return [mouse.x, mouse.y];
+  return [L.eyes[0][0] + L.R * 1.45 + Math.sin(now / 2600) * L.R * 2, L.cy + L.R * 2 + Math.cos(now / 3400) * L.R];
+}
+function drawEyeball(cx, cy, r, lx, ly, open, alpha, now){
+  ctx.save(); ctx.globalAlpha = alpha;
+  const glow = ctx.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2);
+  glow.addColorStop(0, "rgba(244,185,66,.16)"); glow.addColorStop(1, "rgba(244,185,66,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, r * 2, 0, 6.283); ctx.fill();
+  // the almond he looks out through: lids close by flattening it
+  const h = r * 0.62 * open;
+  const almond = () => { ctx.beginPath(); ctx.moveTo(cx - r * 1.2, cy); ctx.quadraticCurveTo(cx, cy - h * 2, cx + r * 1.2, cy);
+                         ctx.quadraticCurveTo(cx, cy + h * 2, cx - r * 1.2, cy); ctx.closePath(); };
+  ctx.save(); almond(); ctx.clip();
+  const ball = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.05, cx, cy, r * 1.15);
+  ball.addColorStop(0, "#2a3342"); ball.addColorStop(0.55, "#0d121a"); ball.addColorStop(1, "#000");
+  ctx.fillStyle = ball; ctx.fillRect(cx - r * 1.2, cy - r, r * 2.4, r * 2);
+  const m = Math.min(0.9, Math.hypot(lx, ly)), squash = Math.max(0.35, Math.sqrt(1 - m * m)), ir = r * 0.5;
+  ctx.save(); ctx.translate(cx + lx * r * 0.6, cy + ly * r * 0.6); ctx.rotate(Math.atan2(ly, lx)); ctx.scale(squash, 1);
+  const iris = ctx.createRadialGradient(0, 0, 0, 0, 0, ir);
+  iris.addColorStop(0, "#fff3c4"); iris.addColorStop(0.35, "#f7c95a"); iris.addColorStop(0.8, "#b8701a"); iris.addColorStop(1, "#2a1503");
+  ctx.fillStyle = iris; ctx.beginPath(); ctx.arc(0, 0, ir, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(0, 0, ir * (0.42 + 0.05 * Math.sin(now / 900)), 0, 6.283); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(cx - r * 0.36, cy - r * 0.32, r * 0.07, 0, 6.283); ctx.fill();
+  ctx.restore();
+  almond(); ctx.strokeStyle = "rgba(244,185,66,.85)"; ctx.lineWidth = Math.max(1.5, r * 0.035);
+  ctx.shadowColor = "#f4b942"; ctx.shadowBlur = 14; ctx.stroke();
+  ctx.restore();
+}
+function drawEyes(now){
+  const L = eyeLayout(), [tx, ty] = eyeTarget(now, L);
+  if (now > nextBlink) { blinkAt = now; nextBlink = now + 2800 + Math.random() * 5000; }
+  const b = now - blinkAt < 180 ? Math.sin((now - blinkAt) / 180 * Math.PI) : 0;
+  L.eyes.forEach(([ex, ey], k) => {
+    const dx = tx - ex, dy = ty - ey, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / (L.R * 5));
+    look[k][0] += (dx / d * 0.7 * f - look[k][0]) * 0.12; look[k][1] += (dy / d * 0.7 * f - look[k][1]) * 0.12;
+    drawEyeball(ex, ey, L.R, look[k][0], look[k][1], 1 - b * 0.97, sel.length ? 0.75 : 0.55, now);
   });
+  return L;
+}
+
+// ---------- Nyame's hands: on a click, hands of light come down under his eyes and pull the web into focus ----------
+function makeHand(side){   // side -1 = left hand, 1 = right; fingers point down
+  const pts = [], tips = [];
+  for (let k = 0; k < 170; k++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()); pts.push([Math.cos(a) * d * 0.55, Math.sin(a) * d * 0.42, rnd()]); }
+  for (const [x, len] of [[-0.36, 0.5], [-0.12, 0.66], [0.12, 0.64], [0.35, 0.48]]) {
+    for (let k = 0; k < 38; k++) { const s = rnd(); pts.push([x * (1 + s * 0.12) + (rnd() - 0.5) * 0.16, 0.3 + s * len, rnd()]); }
+    tips.push([x * 1.12, 0.3 + len]);
+  }
+  for (let k = 0; k < 34; k++) { const s = rnd(); pts.push([-side * (0.5 + s * 0.38) + (rnd() - 0.5) * 0.14, 0.05 + s * 0.36, rnd()]); }
+  return { pts, tips };
+}
+const HANDS = [makeHand(-1), makeHand(1)];
+let pull = null;   // { i, t0, focused }
+function touch(i){ pull = { i, t0: performance.now(), focused: false }; }
+function drawPull(now, L){
+  if (!pull || !sel.includes(pull.i)) { pull = null; return; }
+  const age = now - pull.t0, IN = 350, REACH = 450, PULL = 900, HOLD = 700, OUT = 600;
+  if (age > IN + REACH + PULL + HOLD + OUT) { pull = null; return; }
+  if (!pull.focused && age > IN + REACH) { pull.focused = true; focusOn(pull.i); }   // the strings pull it into the middle
+  const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const a = ease(age / IN) * (1 - ease((age - IN - REACH - PULL - HOLD) / OUT));
+  const tug = ease((age - IN - REACH) / PULL), s = L.R * 1.05;
+  const hy = L.cy + L.R * 0.75 - (1 - ease(age / IN)) * 24 - tug * 10;
+  const hands = [[L.eyes[0][0] - L.R * 0.3, hy], [L.eyes[1][0] + L.R * 0.3, hy]];
+  const px = P[pull.i*3], py = P[pull.i*3+1], reach = ease((age - IN * 0.6) / REACH);
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  // the strings: grow down from the fingertips to the point, slack at first, then pulled tight
+  if (reach > 0) {
+    ctx.strokeStyle = `rgba(244,185,66,${0.8 * a})`; ctx.lineWidth = 1.1; ctx.shadowColor = "#f4b942"; ctx.shadowBlur = 8;
+    hands.forEach(([hx, hhy], k) => { for (const f of [1, 2]) {
+      const tip = HANDS[k].tips[f], sx = hx + tip[0] * s, sy = hhy + tip[1] * s;
+      const ex = sx + (px - sx) * reach, ey = sy + (py - sy) * reach, sag = 60 * (1 - tug) * reach;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + ex) / 2, (sy + ey) / 2 + sag, ex, ey); ctx.stroke(); } });
+    ctx.shadowBlur = 0;
+    const g = ctx.createRadialGradient(px, py, 0, px, py, 26); g.addColorStop(0, `rgba(255,236,190,${0.5 * a * reach})`); g.addColorStop(1, "rgba(255,236,190,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 26, 0, 6.283); ctx.fill();
+  }
+  // the hands, made of the nebula's own points of light
+  hands.forEach(([hx, hhy], k) => {
+    const g = ctx.createRadialGradient(hx, hhy + s * 0.3, 0, hx, hhy + s * 0.3, s * 1.1);
+    g.addColorStop(0, `rgba(244,185,66,${0.14 * a})`); g.addColorStop(1, "rgba(244,185,66,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hhy + s * 0.3, s * 1.1, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#f6edd8";
+    for (const [x, y, ph] of HANDS[k].pts) { ctx.globalAlpha = a * (0.4 + 0.35 * Math.sin(now / 260 + ph * 40)); ctx.fillRect(hx + x * s - 0.9, hhy + y * s - 0.9, 1.8, 1.8); }
+    ctx.globalAlpha = 1;
+  });
+  ctx.restore();
 }
 
 // ---------- drawing ----------
@@ -471,6 +456,8 @@ function frame(now){
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   if (S.stars) { ctx.fillStyle = "#cfd6df"; for (const [x, y, s, ph] of STARS) { ctx.globalAlpha = 0.18 + 0.12 * Math.sin(now / 1400 + ph * 30); ctx.fillRect(x * W, y * H, s, s); } }
   for (let i = 0; i < n; i++) proj(pos[i], P, i * 3);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  const EL = drawEyes(now);
   const cx = P[T*3], cy = P[T*3+1];
   const unit = Math.min(W, H) / (2 * RMAX + 2.2) * zoom;
   ctx.globalCompositeOperation = "lighter";
@@ -562,8 +549,7 @@ function frame(now){
     ctx.globalAlpha = 0.94; ctx.fillStyle = "rgba(14,18,24,.94)"; ctx.strokeStyle = sel.includes(i) ? "#ffd98a" : "#5a6472"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(x - w / 2, y - 32, w, 19, 4); ctx.fill(); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillText(label, x, y - 18); }
-  drawTouches(now);
-  drawGaze(now);
+  drawPull(now, EL);
   requestAnimationFrame(frame);
 }
 
@@ -584,7 +570,7 @@ function pickEdge(x, y){ let best = -1, bd = 6;
     const vx2 = x2 - x1, vy2 = y2 - y1, L = vx2*vx2 + vy2*vy2 || 1, t = Math.max(0, Math.min(1, ((x - x1)*vx2 + (y - y1)*vy2) / L));
     const d = Math.hypot(x1 + t*vx2 - x, y1 + t*vy2 - y); if (d < bd) { bd = d; best = dist[e.i] > dist[e.j] ? e.i : e.j; } }
   return best; }
-function focusOn(i){ if (i < 0) return; Ft = pos[i].slice(); zoomT = Math.max(zoomT, 1.7); panX = 0; panY = 0; }
+function focusOn(i){ if (i < 0) return; Ft = pos[i].slice(); zoomT = Math.max(zoomT, 1.5); panX = -panelWidth() / 2; panY = narrow() && sel.length ? -H * 0.16 : 0; }
 function resetView(){ M = M0.slice(); Ft = [0,0,0]; zoomT = 1; panX = 0; panY = 0; vx = vy = 0; }
 
 cv.addEventListener("contextmenu", e => e.preventDefault());
@@ -592,8 +578,11 @@ cv.addEventListener("mousedown", e => { dragging = (e.button === 2 || e.shiftKey
 window.addEventListener("mouseup", () => { if (dragging) idleSince = performance.now(); dragging = 0; });
 cv.addEventListener("mouseenter", () => { pointerIn = true; });
 cv.addEventListener("mouseleave", () => { pointerIn = false; idleSince = performance.now(); hover = -1; document.getElementById("tip").style.display = "none"; });
+try { const fr = window.frameElement; window.parent.document.addEventListener("mousemove", e => {
+  const f = fr.getBoundingClientRect(), r = cv.getBoundingClientRect(); mouse.x = e.clientX - f.left - r.left; mouse.y = e.clientY - f.top - r.top; mouse.t = performance.now(); }); } catch (e) {}
 window.addEventListener("mousemove", e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  mouse.x = x; mouse.y = y; mouse.t = performance.now();
   if (dragging) { const dx = e.clientX - lx, dy = e.clientY - ly; moved += Math.abs(dx) + Math.abs(dy); lx = e.clientX; ly = e.clientY;
     if (dragging === 1) { vx = dx * 0.005; vy = dy * 0.005; M = mul(rotX(vy), mul(rotY(vx), M)); } else { panX += dx; panY += dy; }
     idleSince = performance.now(); }
@@ -618,7 +607,6 @@ window.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") retu
   if (e.key === "r" || e.key === "R") resetView();
   if (e.key === "Escape") choose(-1); });
 document.getElementById("reset").onclick = resetView;
-document.getElementById("focus").onclick = () => focusOn(sel.length ? sel[sel.length - 1] : T);
 document.getElementById("q").addEventListener("keydown", e => { if (e.key !== "Enter") return;
   const q = e.target.value.trim().toLowerCase(); if (!q) return;
   let i = NODES.findIndex(d => d.label.toLowerCase() === q); if (i < 0) i = NODES.findIndex(d => d.label.toLowerCase().includes(q));
@@ -626,22 +614,6 @@ document.getElementById("q").addEventListener("keydown", e => { if (e.key !== "E
   if (i >= 0) { choose(i, false); focusOn(i); } else e.target.style.borderColor = "#ff5a5f"; });
 document.getElementById("q").addEventListener("input", e => e.target.style.borderColor = "");
 
-// customize
-const cz = document.getElementById("cz");
-document.getElementById("custom").onclick = () => { cz.style.display = cz.style.display === "block" ? "none" : "block"; };
-const SW = ["#ffffff", "#bfe3ff", "#b9f5d8", "#d9c8ff", "#ffe2a8", "#ffc4cf"];
-const sw = document.getElementById("sw");
-function drawSw(){ sw.replaceChildren(); SW.forEach(c => { const i = el("i"); i.style.background = c; if (c === S.color) i.className = "on"; i.onclick = () => { S.color = c; drawSw(); }; sw.append(i); }); }
-const ranges = ["glow", "psz", "lsz", "lnk", "rng", "trl", "trs", "spn"];
-ranges.forEach(id => document.getElementById(id).oninput = e => S[id] = +e.target.value);
-const togs = ["stars", "names", "bygroup"];
-togs.forEach(id => { const b = document.getElementById(id); b.onclick = () => { S[id] = !S[id]; b.classList.toggle("on", S[id]); panel(); }; });
-document.querySelectorAll("#qual span").forEach(s => s.onclick = () => { document.querySelectorAll("#qual span").forEach(x => x.classList.remove("on")); s.classList.add("on"); S.high = s.textContent === "High"; });
-function syncControls(){ ranges.forEach(id => document.getElementById(id).value = S[id]); togs.forEach(id => document.getElementById(id).classList.toggle("on", S[id])); drawSw(); }
-document.getElementById("def").onclick = () => { S = Object.assign({}, DEF); syncControls(); };
-syncControls();
 
-document.getElementById("topicBox").replaceChildren(document.createTextNode("Main topic: "), el("b", "", NODES[T] ? NODES[T].label : "—"));
-document.getElementById("stats").textContent = `${n.toLocaleString()} points · ${rings.length} rings · ${LINKS.length.toLocaleString()} links`;
 requestAnimationFrame(frame);
 </script></body></html>"""
