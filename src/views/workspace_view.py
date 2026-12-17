@@ -17,6 +17,7 @@ import streamlit as st
 from explore import build_data_graph, build_model_graph, discover_links, tables_from_frames
 from graph import CaseGraph
 from graph_view import graph_html
+from nyame_view import nyame_html
 from intake import entities_table, read_any, read_text, unique_name
 from pipeline import (AGGREGATES, CAST_TYPES, EXTRACT_KINDS, OPERATORS, OPS, apply_pipeline, column_kind, describe,
                       geo_columns, profile, search)
@@ -95,22 +96,22 @@ if datasets:
             st.rerun()
 
 # ================= Header =================
-header("Data workspace", "Bring in anything. Shape it. Connect it.",
+header("Nyame · the all-seeing", "Nothing in your data is hidden from him.",
        "Drop in any mix of files. Nyame reads each one, types every column, pulls entities out of free text, "
        "links datasets that share values, and lets you build repeatable pipelines on top. Nothing leaves your session.")
 
 if not datasets:
+    st.iframe(nyame_html(None, height=640, landing=True), height=650)
     cols = st.columns(4)
     for col, (title, body) in zip(cols, [
-        ("1 · Ingest anything", "Spreadsheets, databases, JSON, XML, web tables, PDFs, notes and logs. Every Excel sheet and every SQLite table becomes its own dataset."),
-        ("2 · Build pipelines", "Filter, join, group, pivot, split, extract emails and money from text, derive new columns. Each step shows its row count."),
-        ("3 · See the links", "Nyame finds columns that hold the same things across files and draws an interactive object graph."),
-        ("4 · Analyze & export", "Charts, maps, cross-dataset search and lineage. Export to CSV, Excel, JSON or Parquet, plus the pipeline recipe."),
+        ("He reads anything", "Spreadsheets, databases, JSON, XML, web tables, PDFs, notes and logs. Every Excel sheet and every SQLite table becomes its own dataset."),
+        ("He reshapes it", "Filter, join, group, pivot, split, pull emails and money out of text, derive new columns. Each step shows its row count."),
+        ("He sees the links", "Every thing in your data becomes a point of light in Nyame's body. Switch to Web to see how it all connects."),
+        ("He tells you", "Charts, maps, search across everything and lineage. Export to CSV, Excel, JSON or Parquet, plus the pipeline recipe."),
     ]):
         col.markdown(f"<div class='nx-card'><b>{title}</b><br><span style='color:#8b98a9'>{body}</span></div>",
                      unsafe_allow_html=True)
-    st.write("")
-    empty("No data yet", "Upload files or paste data in the sidebar, or load the fictional sample case to try it.")
+    st.caption("Upload files or paste data in the sidebar, or load the fictional sample case to try it.")
     st.stop()
 
 # ================= Active dataset + metrics =================
@@ -296,9 +297,23 @@ with tabs[1]:
     show(result.head(500), height=360)
 
 # ================= Object graph =================
+def draw_web(g, styles, height=740):
+    """Nyame's sight (the glowing figure) or the classic network canvas, as the visitor chooses."""
+    if look == "Nyame's sight":
+        st.iframe(nyame_html(g, styles=styles, height=height), height=height + 10)
+    else:
+        st.iframe(graph_html(g, height=height, styles=styles), height=height + 10)
+
+
 with tabs[2]:
-    mode = st.segmented_control("Graph", ["Linked records", "Entities in text", "Data model"], default="Linked records",
-                                key="graph-mode") or "Linked records"
+    a, b = st.columns([3, 2])
+    with a:
+        mode = st.segmented_control("Graph", ["Linked records", "Entities in text", "Data model"], default="Linked records",
+                                    key="graph-mode") or "Linked records"
+    with b:
+        look = st.segmented_control("Look", ["Nyame's sight", "Network"], default="Nyame's sight",
+                                    key="graph-look") or "Nyame's sight"
+    limit = 3000 if look == "Nyame's sight" else MAX_GRAPH_NODES
     usable = [n for n in names if not datasets[n]["frame"].empty]
     # Records link best between real tables; entity mode reads text from anything.
     tables_only = [n for n in usable if datasets[n]["kind"] == "table"]
@@ -325,7 +340,7 @@ with tabs[2]:
             counts = ents["key"].value_counts()
             only_shared = st.toggle("Only entities found in 2+ datasets", value=len(picked) > 1 and (spread > 1).any())
             keys = spread[spread > 1].index if only_shared else counts.index
-            keys = sorted(keys, key=lambda k: (-spread[k], -counts[k]))[:MAX_GRAPH_NODES]
+            keys = sorted(keys, key=lambda k: (-spread[k], -counts[k]))[:limit]
             g, styles = CaseGraph(), {"Dataset": {"color": "#8d99ae", "shape": "box", "size": 22}}
             for i, kind in enumerate(sorted(ents["kind"].unique())):
                 styles[kind] = {"color": PALETTE[i % len(PALETTE)], "shape": ["dot", "diamond", "hexagon", "triangle"][i % 4], "size": 16}
@@ -337,7 +352,7 @@ with tabs[2]:
                                   f"{first['kind']}: {first['value']}\nfound in: {spread[key]} dataset(s)\nmentions: {counts[key]}")
                 rows = ", ".join(str(r) for r in group["row"].head(5))
                 g.add_edge(hub, node, "mentions", f"{src}, row {rows}{'…' if len(group) > 5 else ''}")
-            st.iframe(graph_html(g, height=720, styles=styles), height=730)
+            draw_web(g, styles)
             st.caption(f"{len(keep):,} entities shown. Entities in more than one dataset link those datasets together.")
     else:
         tables = tables_from_frames(picked)
@@ -346,7 +361,7 @@ with tabs[2]:
             g, styles = build_model_graph(tables, kinds)
             if not kinds:
                 st.caption("No shared values between these datasets yet, so this is each dataset on its own.")
-            st.iframe(graph_html(g, height=620, styles=styles), height=630)
+            draw_web(g, styles, 640)
         else:
             g, styles = build_data_graph(tables, kinds)
             things = sorted(f"{n['type']}: {n['label']}" for n in g.nodes.values() if n["type"] != "Row")
@@ -358,7 +373,7 @@ with tabs[2]:
                 kind, label = focus.split(": ", 1)
                 node = next(n["id"] for n in g.nodes.values() if n["type"] == kind and n["label"] == label)
                 shown = g.around(node, hops)
-            if len(shown.nodes) > MAX_GRAPH_NODES:
+            if len(shown.nodes) > limit:
                 # Too many to read: keep the best-connected things and the rows around them.
                 degree = Counter()
                 for e in shown.edges:
@@ -367,14 +382,14 @@ with tabs[2]:
                 hubs = [n for n, _ in degree.most_common() if shown.nodes[n]["type"] != "Row"][:60]
                 keep = set(hubs)
                 for e in shown.edges:
-                    if len(keep) >= MAX_GRAPH_NODES:
+                    if len(keep) >= limit:
                         break
                     if e["to"] in hubs or e["from"] in hubs:
                         keep.update((e["from"], e["to"]))
                 st.caption(f"{len(shown.nodes):,} things linked; showing the {len(keep):,} around the 60 best-connected. "
                            "Focus on one thing to see all of its links.")
                 shown = shown.subgraph(keep)
-            st.iframe(graph_html(shown, height=720, styles=styles), height=730)
+            draw_web(shown, styles)
         if links:
             with st.expander(f"How the datasets link ({len(links)} joins found from shared values)"):
                 show(pd.DataFrame(links))

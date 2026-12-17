@@ -78,12 +78,6 @@ def apply_theme():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
-def brand():
-    st.sidebar.markdown(
-        "<div class='nx-brand'><div class='mark'><span></span></div><div><div class='name'>NYAME</div>"
-        "<div class='tag'>sees the whole picture</div></div></div>", unsafe_allow_html=True)
-
-
 def header(eyebrow, title, subtitle=""):
     st.markdown(
         f"<div class='nx-head'><div><div class='nx-eyebrow'>{html.escape(eyebrow)}</div>"

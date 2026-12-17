@@ -4,20 +4,15 @@ Run from the project folder with:   python3 -m streamlit run src/app.py
 """
 import streamlit as st
 
-from ui import apply_theme, brand
+from emblem import watching_emblem_html, write_emblem_file
+from ui import apply_theme
 
-st.set_page_config(page_title="Nyame", page_icon=":material/hub:", layout="wide")
+st.set_page_config(page_title="Nyame · sees all", page_icon=write_emblem_file(), layout="wide")
 apply_theme()
-brand()
+st.logo(write_emblem_file(), size="large")
+with st.sidebar:
+    st.iframe(watching_emblem_html(), height=96)
 
-page = st.navigation({
-    "Workspace": [
-        st.Page("views/workspace_view.py", title="Data workspace", icon=":material/dataset:", default=True),
-    ],
-    "Investigate": [
-        st.Page("views/explore_view.py", title="Link explorer", icon=":material/hub:"),
-        st.Page("views/case_view.py", title="Case analysis", icon=":material/search:"),
-        st.Page("views/compare_view.py", title="Compare documents", icon=":material/fact_check:"),
-    ],
-})
+page = st.navigation([st.Page("views/workspace_view.py", title="Data workspace", icon=":material/visibility:", default=True)],
+                     position="hidden")
 page.run()
