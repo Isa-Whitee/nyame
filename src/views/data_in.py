@@ -48,7 +48,7 @@ with practice:
 if not datasets:
     st.stop()
 
-st.markdown("<div class='nx-section'>WHAT NYAME READ</div>", unsafe_allow_html=True)
+st.markdown("<div class='nx-section'>What Nyame read</div>", unsafe_allow_html=True)
 m = st.columns(4)
 m[0].metric("Tables", len(datasets))
 m[1].metric("Rows", f"{sum(len(d['frame']) for d in datasets.values()):,}")
@@ -66,11 +66,11 @@ if frame.empty:
 else:
     left, right = st.columns([3, 2])
     with left:
-        st.caption("THE TABLE · first 1,000 rows")
+        st.caption("The table, first 1,000 rows")
         show(frame.head(1000), height=400)
     with right:
-        st.caption("EACH COLUMN · what Nyame thinks it holds")
+        st.caption("Each column, and what Nyame thinks it holds")
         show(profile(frame), height=400)
 with st.expander(f"Reading log: every file and what happened to it ({len(state['ws_log'])})"):
     show(pd.DataFrame(state["ws_log"]))
-st.page_link("views/web_page.py", label="Next: see how it all connects in The web →", icon=":material/hub:")
+st.page_link("views/web_page.py", label="Next: see how it all connects in The web", icon=":material/hub:")

@@ -24,9 +24,9 @@ with right:
         ("views/maintenance_page.py", "6 · Maintenance", "Which machine will break next, and why. Reads work orders, alarms and notes.", ":material/build:"),
     ]
     for page, label, words, icon in steps:
-        with st.container(border=True):
-            st.page_link(page, label=label, icon=icon)
-            st.caption(words)
+        st.page_link(page, label=label, icon=icon)
+        st.markdown(f"<div class='nx-home-step nx-sub2' style='margin:-10px 0 10px 34px'>{words}</div>",
+                    unsafe_allow_html=True)
     st.page_link("views/about.py", label="How it works: speed, database, Docker and the AI", icon=":material/info:")
     if datasets:
         st.success(f"You have {len(datasets)} table(s) loaded. Open **The web** to see them connected.")

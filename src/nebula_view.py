@@ -46,15 +46,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .br{right:12px;bottom:10px;color:#5d6673;font-size:11px}
 .tip{position:absolute;pointer-events:none;z-index:6;background:rgba(14,18,24,.94);border:1px solid #333d4a;border-radius:6px;padding:6px 9px;max-width:300px;display:none}
 .tip .hint2{color:#7d8796;font-size:10.5px;margin-top:3px}
-.tip .k{color:#8fb6f5;font:600 9px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.tip .k{color:#8fb6f5;font:600 11px Inter,sans-serif}
 /* analysis panel: the Palantir-style read-out */
 .an{position:absolute;right:0;top:0;bottom:0;width:min(380px,100%);background:rgba(17,20,24,.97);border-left:1px solid #2f343c;z-index:8;display:none;overflow:auto}
 .an .hd{padding:14px 16px 10px;border-bottom:1px solid #2f343c;position:sticky;top:0;background:#111418;z-index:1}
-.an .eyebrow{color:#8f99a8;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em}
-.an h3{margin:4px 0 2px;font-size:16px;line-height:1.3;word-break:break-word}
+.an h3{margin:0 24px 2px 0;font-size:16px;line-height:1.3;word-break:break-word}
 .an .meta{color:#8f99a8;font-size:11px}
 .an .x{position:absolute;right:12px;top:10px;color:#8f99a8;cursor:pointer;font-size:18px}
-.an .sec{padding:12px 16px 4px;color:#8f99a8;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.14em;border-top:1px solid #252a31}
+.an .sec{padding:14px 16px 4px;color:#c5cbd3;font:600 13px Inter,sans-serif;border-top:1px solid #252a31}
 .an .sum{padding:4px 16px 8px;line-height:1.55;color:#d3d8de}
 .chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 16px 10px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:#1c2127;border:1px solid #383e47;border-radius:4px;padding:3px 7px;cursor:pointer;max-width:330px}
@@ -284,7 +283,7 @@ function panel(){
   sel.forEach((i, s) => evidence(i).forEach(r => { if (!allEv.has(r)) allEv.set(r, new Set()); allEv.get(r).add(s); }));
   const evs = [...allEv.keys()].sort((a, b) => (NODES[a].when === "") - (NODES[b].when === "") || (NODES[a].when < NODES[b].when ? -1 : NODES[a].when > NODES[b].when ? 1 : 0));
   const sources = {}; evs.forEach(r => { const g = NODES[r].group; sources[g] = (sources[g] || 0) + 1; });
-  hd.append(x, el("div", "eyebrow", sel.length > 1 ? `CONNECTION ANALYSIS · ${sel.length} WEBS` : "CONNECTION ANALYSIS"));
+  hd.append(x);
   hd.append(el("h3", "", sel.length > 1 ? sel.map(i => NODES[i].label).join("  +  ") : NODES[sel[0]].label));
   hd.append(el("div", "meta", `${NODES[sel[0]].kind === "record" ? "Record" : "Thing"} · ${sel.length > 1 ? "several groups" : NODES[sel[0]].group} · main topic: ${topic}`));
   an.append(hd); an.scrollTop=0;
@@ -297,7 +296,7 @@ function panel(){
   // the chain(s) back to the main topic
   sel.forEach((i, s) => {
     const chain = chainTo(i), ce = chainEdges(i);
-    an.append(el("div", "sec", sel.length > 1 ? `CHAIN ${LETTERS[s]} · ${Math.max(0, chain.length - 1)} LINKS FROM THE TOPIC` : `LINK CHAIN · ${Math.max(0, chain.length - 1)} LINKS FROM THE TOPIC`));
+    an.append(el("div", "sec", sel.length > 1 ? `Chain ${LETTERS[s]}, ${Math.max(0, chain.length - 1)} links from the topic` : `How it links to the topic (${Math.max(0, chain.length - 1)} links)`));
     const box = el("div", "chain");
     if (dist[i] === Infinity) box.append(el("span", "arrow", "Not connected to the main topic in these files."), chip(i));
     else chain.forEach((u, k) => { if (k) box.append(el("span", "arrow", "─ " + EDGES[ce[k-1]].l + " →")); box.append(chip(u)); });
@@ -321,10 +320,10 @@ function panel(){
     sum.textContent = `${sel.length} webs, read together on one timeline (${fmtRange(evs)}). ` +
       (shared.length ? `They meet at ${shared.slice(0, 4).map(u => NODES[u].label).join(", ")}.` : `They meet only through ${topic}.`);
   }
-  an.append(el("div", "sec", "SUMMARY"), sum);
+  an.append(el("div", "sec", "Summary"), sum);
 
   // the timeline
-  an.append(el("div", "sec", `TIMELINE · OLDEST FIRST · ${evs.length} RECORDS`));
+  an.append(el("div", "sec", `Timeline, oldest first (${evs.length} records)`));
   const names = [...lit].filter(u => NODES[u].kind === "thing").map(u => NODES[u].label.toLowerCase());
   const tl = el("div", "tlx");
   for (const r of evs.slice(0, 80)) {
@@ -342,7 +341,7 @@ function panel(){
   if (evs.some(r => NODES[r].when_label.includes("assumed"))) tl.append(el("div", "meta", "* only a time was written; the day is the one the files mostly talk about."));
   an.append(tl);
 
-  an.append(el("div", "sec", "SOURCES"));
+  an.append(el("div", "sec", "Sources"));
   const sb = el("div", "srcs"); Object.entries(sources).sort((a, b) => b[1] - a[1]).forEach(([g, c]) => sb.append(el("span", "", `${g} · ${c}`))); an.append(sb);
   if (sel.length === 1) {
     const props = el("table", "props");
@@ -352,7 +351,7 @@ function panel(){
       else { const td = el("td", "", line); td.colSpan = 2; tr.append(td); }
       props.append(tr);
     }
-    an.append(el("div", "sec", "PROPERTIES"), props);
+    an.append(el("div", "sec", "Properties"), props);
   }
   const acts = el("div", "acts"), fb = el("button", "btn", "Focus"), cb = el("button", "btn", "Copy brief");
   fb.onclick = () => focusOn(sel[sel.length - 1]);
@@ -591,10 +590,11 @@ function frame(now){
       ctx.globalAlpha = 0.75; ctx.fillStyle = "#dfe6ee"; ctx.fillText(lab, P[i*3], P[i*3+1] + 17); }
   }
   ctx.globalAlpha = 1;
-  const eyebrow = NODES[T] && NODES[T].case_kind ? NODES[T].case_kind.toUpperCase() : "MAIN TOPIC";
-  ctx.fillStyle = "#9aa4b2"; ctx.font = `600 ${9.5 * ls}px 'JetBrains Mono'`; ctx.fillText(eyebrow, cx, cy + coreR + 16);
-  ctx.fillStyle = "#fff"; ctx.font = `600 ${14 * ls}px Inter`; const title=NODES[T]?.label||"", half=Math.min(stage*.36,ctx.measureText(title).width/2)+6;
-  ctx.fillText(title,Math.max(half,Math.min(stage-half,cx)),cy+coreR+32,stage*.72);
+  const kindWord = NODES[T] && NODES[T].case_kind ? NODES[T].case_kind[0].toUpperCase() + NODES[T].case_kind.slice(1) : "Main topic";
+  ctx.fillStyle = "#fff"; ctx.font = `600 ${14 * ls}px Inter`;
+  const title = NODES[T] ? NODES[T].label : "", half = Math.min(stage * .36, ctx.measureText(title).width / 2) + 6, tx = Math.max(half, Math.min(stage - half, cx));
+  ctx.fillText(title, tx, cy + coreR + 22, stage * .72);
+  ctx.fillStyle = "#9aa4b2"; ctx.font = `500 ${11 * ls}px Inter`; ctx.fillText(kindWord, tx, cy + coreR + 38);
   for (const i of new Set([...sel, hover])) { if (i < 0 || i === T) continue;
     const x = P[i*3], y = P[i*3+1], label = NODES[i].label.length > 42 ? NODES[i].label.slice(0, 40) + "…" : NODES[i].label;
     ctx.font = `500 ${11.5 * ls}px Inter`; const w = ctx.measureText(label).width + 12;

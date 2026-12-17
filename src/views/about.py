@@ -19,19 +19,19 @@ def status(on, yes, no):
     return f"<span class='nx-status' style='color:{color};border:1px solid {color}55'>{word}</span>"
 
 
-st.markdown("<div class='nx-section'>WHAT'S SWITCHED ON HERE</div>", unsafe_allow_html=True)
+st.markdown("<div class='nx-section'>What's switched on here</div>", unsafe_allow_html=True)
 rows = [
-    ("Reading any file", status(True, "ON", ""), "CSV, Excel, JSON, Parquet, XML, HTML, SQLite, PDF, text and logs."),
-    ("Case reading", status(True, "ON", ""), "Works out what the files are about (a homicide, a disappearance, "
+    ("Reading any file", status(True, "On", ""), "CSV, Excel, JSON, Parquet, XML, HTML, SQLite, PDF, text and logs."),
+    ("Case reading", status(True, "On", ""), "Works out what the files are about (a homicide, a disappearance, "
      "an equipment failure…) and puts it at the centre of the web, with the lines that decided it."),
-    ("Fuzzy matching", status(True, "ON", ""), "Pump 101 A, PMP-0101-A and P101A_VIB_HI are one pump; "
+    ("Fuzzy matching", status(True, "On", ""), "Pump 101 A, PMP-0101-A and P101A_VIB_HI are one pump; "
      "close spellings of the same name are one name."),
-    ("PostgreSQL storage", status(storage.available(), "CONNECTED", "OFF"),
+    ("PostgreSQL storage", status(storage.available(), "Connected", "Off"),
      "Save and load whole workspaces. Off on the public demo, so no visitor can see another's data; "
      "on when you run it with Docker."),
-    ("Ollama", status(True, "LOCAL", ""), "Ask Nyame on any page. Check connection to verify Llama on your computer."),
-    ("OpenAI", status(True, "OPTIONAL", ""), "Enter your session key when you want to use GPT-5 mini."),
-    ("Claude (AI analyst)", status(ai.available(), "CONNECTED", "OFF"),
+    ("Ollama", status(True, "Local", ""), "Ask Nyame on any page. Check connection to verify Llama on your computer."),
+    ("OpenAI", status(True, "Optional", ""), "Enter your session key when you want to use GPT-5 mini."),
+    ("Claude (AI analyst)", status(ai.available(), "Connected", "Off"),
      f"Reads the case and answers questions with sources, using {ai.MODEL}. Needs an Anthropic API key."),
 ]
 for name, badge, words in rows:
@@ -39,7 +39,7 @@ for name, badge, words in rows:
     a.markdown(f"**{name}**<br>{badge}", unsafe_allow_html=True)
     b.markdown(words)
 
-st.markdown("<div class='nx-section'>SPEED</div>", unsafe_allow_html=True)
+st.markdown("<div class='nx-section'>Speed</div>", unsafe_allow_html=True)
 path = os.path.join(PROJECT_FOLDER, "docs", "benchmarks.json")
 if os.path.exists(path):
     bench = json.load(open(path))
@@ -55,7 +55,7 @@ if os.path.exists(path):
 else:
     st.caption("Run python3 bench/benchmark.py to measure it on your machine.")
 
-st.markdown("<div class='nx-section'>RUN YOUR OWN, WITH A DATABASE</div>", unsafe_allow_html=True)
+st.markdown("<div class='nx-section'>Run your own, with a database</div>", unsafe_allow_html=True)
 st.code("git clone https://github.com/Isa-Whitee/nyame\ncd nyame\ndocker compose up", language="bash")
 st.markdown("Then open http://localhost:8501. Docker starts PostgreSQL next to the app; saved workspaces live in a "
             "volume and survive restarts. To switch on Claude, put `ANTHROPIC_API_KEY=...` in a `.env` file first.")

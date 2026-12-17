@@ -138,9 +138,9 @@ def graph_html(g, height=680, styles=None):
   .side .empty {{ color:var(--muted); padding:18px 16px; line-height:1.6; }}
   .side h3 {{ margin:0; padding:14px 16px 4px; font-size:15px; font-weight:600; word-break:break-word; }}
   .kind {{ display:inline-flex; align-items:center; gap:6px; margin:12px 16px 0; padding:2px 8px; border-radius:4px;
-          font-size:10px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; }}
-  .section {{ padding:10px 16px 4px; color:var(--muted); font-size:10px; letter-spacing:.1em; text-transform:uppercase;
-             font-weight:700; border-top:1px solid var(--line); margin-top:12px; }}
+          font-size:12px; font-weight:600; }}
+  .section {{ padding:10px 16px 4px; color:var(--text, #e6edf3); font-size:13px;
+             font-weight:600; border-top:1px solid var(--line); margin-top:12px; }}
   .props {{ width:100%; border-collapse:collapse; margin:4px 0; }}
   .props td {{ padding:4px 16px; vertical-align:top; border-bottom:1px solid rgba(38,49,64,.6); word-break:break-word; }}
   .props td:first-child {{ color:var(--muted); width:38%; padding-right:6px; font-family:'JetBrains Mono',monospace; font-size:11px; }}

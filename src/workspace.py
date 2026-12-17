@@ -82,9 +82,8 @@ def explain(step, title, simple, how=None):
     The top of every page: what it is, said simply enough for a five-year-old, and (folded away) how to use it.
     """
     st.markdown(
-        f"<div class='nx-explain'><div class='nx-step-no'>{html.escape(step)}</div>"
-        f"<div><div class='nx-page-title'>{html.escape(title)}</div>"
-        f"<div class='nx-simple'>{html.escape(simple)}</div></div></div>", unsafe_allow_html=True)
+        f"<div class='nx-intro'><div class='nx-page-title'>{html.escape(title)}</div>"
+        f"<div class='nx-simple'>{html.escape(simple)}</div></div>", unsafe_allow_html=True)
     if how:
         with st.expander("How do I use this page?"):
             st.markdown("\n".join(f"{i}. {h}" for i, h in enumerate(how, start=1)))
@@ -103,7 +102,7 @@ def need_data():
     if b.button("Practice: a water plant"):
         load_sample("plant")
         st.rerun()
-    c.page_link("views/data_in.py", label="Bring in data →", icon=":material/upload:")
+    c.page_link("views/data_in.py", label="Bring in data", icon=":material/upload:")
     return True
 
 
@@ -128,7 +127,7 @@ def sidebar_datasets():
     if not datasets:
         st.sidebar.caption("No data yet.")
         return
-    st.sidebar.markdown("<div class='nx-side-h'>YOUR DATA</div>", unsafe_allow_html=True)
+    st.sidebar.markdown("<div class='nx-side-h'>Your data</div>", unsafe_allow_html=True)
     names = list(datasets)
     if len(names)>12:
         start = 12 * (st.sidebar.selectbox("File group",range(1,(len(names)+11)//12+1))-1)

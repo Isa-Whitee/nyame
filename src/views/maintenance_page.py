@@ -36,7 +36,7 @@ m[3].metric("Repeat failures", len(report["repeats"]), help="Same failure on the
 m[4].metric("Spellings matched", f"{report['spellings']} → {len(assets)}",
             help="Different ways the equipment was written, joined into one name per asset")
 
-st.markdown("<div class='nx-section'>FINDINGS</div>", unsafe_allow_html=True)
+st.markdown("<div class='nx-section'>Findings</div>", unsafe_allow_html=True)
 for line in report["findings"]:
     st.markdown(f"- {line}")
 

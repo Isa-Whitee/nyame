@@ -113,12 +113,12 @@ steps = state["ws_steps"].setdefault(active, [])
 result, run_log, error = apply_pipeline(frame, steps, frames())
 others = [n for n in names if n != active]
 
-chain = [{"n": "SOURCE", "w": active, "r": f"{len(frame):,} rows", "cls": "src"}]
+chain = [{"n": "Source", "w": active, "r": f"{len(frame):,} rows", "cls": "src"}]
 for entry in run_log:
-    chain.append({"n": f"STEP {entry['step']}", "w": entry["what"], "r": f"{entry['rows in']:,} → {entry['rows out']:,} rows"})
+    chain.append({"n": f"Step {entry['step']}", "w": entry["what"], "r": f"{entry['rows in']:,} → {entry['rows out']:,} rows"})
 if error:
     chain.append({"n": f"STEP {len(run_log) + 1} · FAILED", "w": describe(steps[len(run_log)]), "r": "see below", "cls": "bad"})
-chain.append({"n": "OUTPUT", "w": f"{len(result.columns)} columns", "r": f"{len(result):,} rows", "cls": "out"})
+chain.append({"n": "Output", "w": f"{len(result.columns)} columns", "r": f"{len(result):,} rows", "cls": "out"})
 flow(chain)
 if error:
     st.error(error)

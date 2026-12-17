@@ -33,9 +33,9 @@ if not web.nodes:
 if case.get("kind"):
     extra = f"<div class='nx-case-sum'>{html.escape(case['summary'])}</div>" if case.get("summary") else ""
     st.markdown(
-        f"<div class='nx-case'><div class='nx-case-k'>{html.escape(case['kind'].upper())} · "
-        f"{case['confidence']:.0%} SURE · READ BY {html.escape(case['by'].upper())}</div>"
-        f"<div class='nx-case-t'>{html.escape(case['title'])}</div>{extra}</div>", unsafe_allow_html=True)
+        f"<div class='nx-case'><div class='nx-case-t'>{html.escape(case['title'])}</div>"
+        f"<div class='nx-case-k'>{html.escape(case['kind'].capitalize())} · {case['confidence']:.0%} sure · "
+        f"read by {html.escape(case['by'])}</div>{extra}</div>", unsafe_allow_html=True)
     with st.expander("Why Nyame thinks so"):
         for _, text, src in case["evidence"][:3]:
             st.markdown(f"<span class='nx-src'>{html.escape(src)}</span> “{html.escape(text[:150])}”",
