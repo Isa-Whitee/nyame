@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<defs>
+  <radialGradient id="nyGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#f4b942" stop-opacity=".55"/><stop offset="100%" stop-color="#f4b942" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="nyIris" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#fff3c4"/><stop offset="35%" stop-color="#f7c95a"/>
+    <stop offset="75%" stop-color="#c47a1c"/><stop offset="100%" stop-color="#3a1f05"/>
+  </radialGradient>
+  <clipPath id="nyLid"><path d="M16 50 Q50 20 84 50 Q50 80 16 50 Z"/></clipPath>
+</defs>
+<circle cx="50" cy="50" r="49" fill="url(#nyGlow)"/>
+<g fill="#f4b942" opacity=".95"><polygon points="82.91,47.58 97.00,50.00 82.91,52.42"/><polygon points="82.42,56.18 89.60,60.61 81.16,60.85"/><polygon points="79.71,64.36 90.70,73.50 77.29,68.55"/><polygon points="74.98,71.56 78.99,78.99 71.56,74.98"/><polygon points="68.55,77.29 73.50,90.70 64.36,79.71"/><polygon points="60.85,81.16 60.61,89.60 56.18,82.42"/><polygon points="52.42,82.91 50.00,97.00 47.58,82.91"/><polygon points="43.82,82.42 39.39,89.60 39.15,81.16"/><polygon points="35.64,79.71 26.50,90.70 31.45,77.29"/><polygon points="28.44,74.98 21.01,78.99 25.02,71.56"/><polygon points="22.71,68.55 9.30,73.50 20.29,64.36"/><polygon points="18.84,60.85 10.40,60.61 17.58,56.18"/><polygon points="17.09,52.42 3.00,50.00 17.09,47.58"/><polygon points="17.58,43.82 10.40,39.39 18.84,39.15"/><polygon points="20.29,35.64 9.30,26.50 22.71,31.45"/><polygon points="25.02,28.44 21.01,21.01 28.44,25.02"/><polygon points="31.45,22.71 26.50,9.30 35.64,20.29"/><polygon points="39.15,18.84 39.39,10.40 43.82,17.58"/><polygon points="47.58,17.09 50.00,3.00 52.42,17.09"/><polygon points="56.18,17.58 60.61,10.40 60.85,18.84"/><polygon points="64.36,20.29 73.50,9.30 68.55,22.71"/><polygon points="71.56,25.02 78.99,21.01 74.98,28.44"/><polygon points="77.29,31.45 90.70,26.50 79.71,35.64"/><polygon points="81.16,39.15 89.60,39.39 82.42,43.82"/></g>
+<circle cx="50" cy="50" r="32" fill="#0b0f15" stroke="#f4b942" stroke-width="1.6"/>
+<path d="M16 50 Q50 20 84 50 Q50 80 16 50 Z" fill="#05070b" stroke="#f4b942" stroke-width="2.4" stroke-linejoin="round"/>
+<g clip-path="url(#nyLid)"><g>
+  <circle cx="50" cy="50" r="13.5" fill="url(#nyIris)"/>
+  <circle cx="50" cy="50" r="5.6" fill="#000"/>
+  <circle cx="46" cy="46" r="2.2" fill="#fff" opacity=".9"/>
+</g></g>
+</svg>

@@ -8,13 +8,29 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 
 **Try it live:** https://nyame-data.streamlit.app (no install needed)
 
-![Link graph of a fictional case](docs/images/case_graph.png)
+![Nyame watching, before any data is given to him](docs/images/nyame_watching.jpg)
 
 ## What it does
 
-### Data workspace (new)
-The home page. Bring in **any** data and work with it in one place, like an operations console.
+The app is one page, the **Data workspace**. Its emblem is an all-seeing eye in a sun of rays, and the
+eye follows your mouse.
 
+### Nyame's sight
+Every thing in your data (a row, a person, a place, an email, an amount) becomes a point of light in the
+body of Nyame himself: a colossal figure with a crown of sun rays, open arms and two giant eyes that
+follow your mouse anywhere on the page, and blink.
+
+- **Click a point:** Nyame turns his gaze to it, its links light up in gold, and the inspector shows what it
+  is and everything it touches, with the file and row behind each link.
+- **Form: Nyame → Web:** the points fly out of his body into one glowing cloud per kind of thing, labeled,
+  with the links between them drawn.
+- **View panel:** colour themes (Original, Gold, Ocean, Forest, Lava, Aurora, Mono), turning and speed,
+  links, dust and point size. Drag to turn him, scroll to zoom, search to find anything.
+- A **Network** look (the classic node-and-link canvas) is one click away.
+
+![Nyame looking at the keycard reader and everything it touches](docs/images/nyame_sees.jpg)
+
+### The workspace
 - **Ingest anything:** CSV/TSV/pipe files, JSON and JSON Lines (nested fields are flattened), Excel (every sheet),
   Parquet, Feather, XML, HTML tables, SQLite databases (every table), PDFs, notes and logs, or pasted text.
   Every column gets its real type (numbers, dates, true/false), and free text is mined for **entities**:
@@ -24,63 +40,16 @@ The home page. Bring in **any** data and work with it in one place, like an oper
   find and replace, extract entities, split, explode, dedupe, sort, group and summarize, pivot, join, stack,
   sample. Each step shows rows in and out; save the result as a new dataset, or download the recipe and
   replay it on other data.
-- **Object graph:** linked records across datasets (joins discovered from shared values), entities that
-  bridge files, or the data model, on an interactive investigation canvas: click a node for its properties
-  and every link with the file and row behind it, double-click to isolate its neighborhood, search, filter
-  kinds from the legend, switch to a left-to-right layout, export a PNG.
+- **Object graph:** linked records across datasets (joins discovered from shared values, even when the
+  columns have different names), entities that bridge files, or the data model.
 - **Analyze, search, lineage, export:** bar, histogram, over-time, scatter, heatmap and map charts with
   automatic insights (outliers, dominant values, blanks, duplicates); search every cell of every dataset;
   a lineage graph of where each dataset came from; export to CSV, JSON, Excel or Parquet.
 
-### Explore any data
-Upload any tables (CSV, TSV, JSON). Nobody tells Nyame the structure.
-
-1. **Profiles every column** from its values: time, time stored as a number (`517` = 5:17), date, number,
-   days of the week (`MWF`, `Tue/Thu`, `Sat`), ID key, shared thing, or free text.
-2. **Discovers links between files** by comparing values, even when the columns have different names
-   (`flights.origin` and `flights.dest` both link to `airports.faa`).
-3. **Follows links like a database join**, using only the row where a value is unique.
-4. **Finds clashes:** two rows that overlap in time while sharing something that can't be in two places
-   at once (a room, an employee, an aircraft). You choose which things count.
-
-**Tested on real public data:** 930 NYC departures on February 8, 2013, the day the Nemo blizzard hit
-(U.S. BTS, FAA and NOAA data via the open `nycflights13` dataset). Nyame found the 7 joins across 5 files
-on its own and flagged **18 aircraft booked on two flights at the same time**. Each one turned out to be a
-flight that flew plus a cancelled flight still assigned to the same plane.
-
-| Data model it built | Everything linked to aircraft N613JB | Aircraft clashes over the day |
-|---|---|---|
-| ![](docs/images/explore_model.png) | ![](docs/images/explore_focus.png) | ![](docs/images/explore_time.png) |
-
-### Compare documents
-Upload any mix of files (PDF, text, CSV, JSON) and Nyame checks whether they **add up**.
-
-1. **Pulls out the facts** in each file: names, companies and schools, job titles, date ranges, GPA,
-   emails, phone numbers, links and dollar amounts, each with its file, page and line.
-2. **Matches the same fact across files**, even when it's written differently
-   (`Brightline Robotics` and `Brightline Robotics Inc`; `Jun 2025` and `June 2025`).
-3. **Pins each date and job title to the company it belongs to**, using where it sits on the page.
-4. **Flags what doesn't add up:** the same company with different dates or a different title, or two
-   different GPAs, emails or phone numbers. It also lists what only one file says.
-
-Example: a resume against the same person's LinkedIn profile (saved as a PDF). Nyame only compares the
-files it's given; it never looks anyone up online.
-
-### Case analysis
-For investigation files (sightings, tips, statements, notes, in any format and with any file names):
-
-- decides what each file is by **reading it**, not by its name
-- pulls times, clothing and vehicles out of plain-English statements
-  (`"like 830? maybe 8:45... changed into his red hoodie"` becomes 8:30 PM, approximate, red hoodie)
-- builds one timeline and flags contradictions between sources for **human review**
-- connects sightings, tips and statements that share a detail
-- reports every empty, broken, duplicate or unsupported file instead of skipping it silently
-
-| Overview | Focus: everything linked to the keycard reader |
-|---|---|
-| ![](docs/images/case_overview.png) | ![](docs/images/case_graph_focus.png) |
-
-All case data in this repository is **fictional**, made up for testing.
+### Engines underneath
+The case-analysis engine (timelines and contradictions from sightings, tips and statements) and the
+document-comparison engine are still in `src/` with their tests, and case analysis still runs in the
+terminal: `python3 src/analyze.py`. All case data in this repository is **fictional**, made up for testing.
 
 ## Run it
 
@@ -118,8 +87,12 @@ src/explore.py     the general engine for any tables
 src/documents.py   facts from any document, and whether the documents agree
 src/pdf_text.py    reads the text out of PDFs, page by page
 src/graph.py       the data as a web of linked things
-src/graph_view.py  draws the graph (vis-network)
-src/app.py         the dashboard (pages in src/views/)
+src/intake.py      reads any file or pasted text into typed tables, and finds entities in text
+src/pipeline.py    replayable pipeline steps, column profiles, search
+src/nyame_view.py  Nyame's sight: the data as points of light in Nyame's body, eyes that follow you
+src/graph_view.py  the classic network canvas (vis-network)
+src/emblem.py      the all-seeing-eye emblem (original SVG)
+src/app.py         the dashboard (src/views/workspace_view.py)
 tests/             pytest tests
 data/raw/          fictional example cases
 data/examples/     example datasets (class schedule; real 2013 NYC flights)
@@ -134,8 +107,7 @@ data/examples/     example datasets (class schedule; real 2013 NYC flights)
 
 ## Known limits
 
-- Reads CSV, TSV, JSON, plain text and text PDFs (every finding keeps its page and line). Scanned PDFs
-  have no text inside, so they are listed as needing OCR. Not yet Excel or images.
+- Scanned PDFs have no text inside, so they are listed as needing OCR. Images are kept as file records only.
 - Links on exact values: `PHYS 351` and `Physics 351` don't match yet.
 - No time zones yet: flight arrival times are local to the destination.
 - In statements, it finds times, clothing and vehicles, not yet places or people.
