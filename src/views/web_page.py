@@ -11,7 +11,7 @@ from orbit_view import orbit
 from assistant_ui import chat, PROMPT
 from workspace import data_key, datasets, explain, need_data, state, understanding
 
-explain("2", "The web", "Choose a lead to see its direct connections. The eyes watch over your selection.",
+explain("2", "The web", "Explore relationships across sources and trace each link back to its records.",
         ["Search the nebula with Enter. Choose Focused for a paged list of direct connections.",
          "In Focused mode, Back retraces your path. Reset returns to the main topic. The graph samples large imports.",
          "Ollama can explain a selection locally. Paid providers run only when you ask."])
@@ -36,17 +36,18 @@ if case.get("kind"):
     extra = ""
     if case.get("summary"):
         extra = f"<div class='nx-case-sum'>{html.escape(case['summary'])}</div>"
-    st.markdown(
-        f"<div class='nx-case'><div class='nx-case-k'>{html.escape(case['kind'].upper())} · "
-        f"{case['confidence']:.0%} SURE · READ BY {html.escape(case['by'].upper())}</div>"
-        f"<div class='nx-case-t'>{html.escape(case['title'])}</div>{extra}"
-        f"<div class='nx-case-why'>Why Nyame thinks so:</div><ul class='nx-case-ev'>{why}</ul></div>",
-        unsafe_allow_html=True)
+    with st.expander(f"{case['kind'].upper()}  /  {case['title']}  ·  Review supporting records"):
+        st.markdown(
+            f"<div class='nx-case'><div class='nx-case-k'>{html.escape(case['kind'].upper())} · "
+            f"{case['confidence']:.0%} SURE · READ BY {html.escape(case['by'].upper())}</div>"
+            f"<div class='nx-case-t'>{html.escape(case['title'])}</div>{extra}"
+            f"<div class='nx-case-why'>Why Nyame thinks so:</div><ul class='nx-case-ev'>{why}</ul></div>",
+            unsafe_allow_html=True)
 else:
     st.caption("These files don't read like a case, so the middle is the thing that reaches the most files.")
 
 a, b = st.columns([3, 2], vertical_alignment="bottom")
-topic = a.selectbox("What goes in the bright middle", topics, key="web-topic",
+topic = a.selectbox("Primary object", topics, key="web-topic",
                     format_func=lambda k: f"{web.nodes[k]['label']}  ·  {web.nodes[k]['group']}")
 with b:
     if ai.available():
@@ -69,7 +70,7 @@ st.caption(f"{count:,} graph records from {web.total_rows:,} rows and lines · {
            "Large imports use the first rows of each file. Full tables remain in your workspace.")
 mode = st.radio("Web layout", ["Nebula", "Focused"], horizontal=True)
 if mode == "Nebula":
-    st.caption("Drag to spin · Scroll to zoom · Select a dot for its story and AI analysis · Esc clears")
+    st.caption("Drag to rotate · Scroll to zoom · Select a line to inspect the relationship · Ctrl/⌘-click to compare · Esc to clear")
     notes, selected = orbit(known, topic)
 else:
     notes, selected = show(known, topic)

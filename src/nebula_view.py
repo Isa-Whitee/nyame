@@ -90,6 +90,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .srcs span{font:11px 'JetBrains Mono',monospace;color:#c5cbd3;background:#1c2127;border:1px solid #383e47;border-radius:3px;padding:2px 6px}
 .acts{padding:10px 16px 16px;display:flex;gap:6px}
 .hint{padding:10px 16px;color:#8f99a8;line-height:1.5;border-top:1px solid #252a31}
+#wrap{box-shadow:inset 0 0 0 1px #374759}
+.tl input,.topic,.btn,.cz,.tip{border-radius:3px;background:#101925f5;border-color:#344354}
+.topic{max-width:21vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an{width:350px;background:#0d151ffb;border-color:#354654}
+.an .hd{background:#142131;border-top:2px solid #da9354}
+.an .eyebrow{color:#ffc47e}.an .sec{color:#96bde2}
+.bl,.br{color:#afc2d5;background:#09111cda;padding:5px;pointer-events:none}
+@media(max-width:980px){.br,.topic{display:none}}
+@media(max-width:779px){.an{top:62%;width:100%;border-top:1px solid #46566b}.tl input{width:160px}}
+@media(max-width:510px){.tl input{width:calc(100vw - 48px)}.tr{left:12px;top:49px}.cz{top:84px}}
 </style></head><body>
 <div id="wrap">
 <canvas id="c"></canvas>
@@ -115,12 +125,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 <div class="hud bl" id="stats"></div>
 <div class="hud br">Click a point or a line to see how it connects · ⌘/Ctrl-click to add more · left-drag to spin · right-drag to move · scroll to zoom</div>
 <div class="tip" id="tip"></div>
-<div id="hand" style="position:absolute;pointer-events:none;bottom:-4px;width:88px;transition:transform .36s;transform:translateY(110%);filter:drop-shadow(0 0 8px #ecaa4844)"><svg viewBox="0 0 102 148">
-  <defs><linearGradient id="bronze" x2=".85" y2=".4"><stop stop-color="#936633"/><stop offset=".5" stop-color="#38291f"/><stop offset="1" stop-color="#10101b"/></linearGradient></defs>
-  <g fill="url(#bronze)" stroke="#edbc6e" stroke-width="1.4" stroke-linecap="round">
-  <path d="M32 150 L31 123 Q13 101 9 79 Q6 66 13 65 Q20 63 26 79 L36 89 L43 17 Q44 5 51 5 Q58 5 58 15 L58 62 Q66 55 72 66 Q83 62 86 76 Q97 74 96 89 L92 111 L80 131 L79 150"/>
-  <path d="M58 62 L56 87 Q60 98 69 89 L72 66 M69 89 Q74 104 83 94 L86 76 M83 94 Q89 104 94 96 M36 89 Q51 96 49 115 M44 32 L56 33 M43 51 L54 52 M33 128 Q58 139 80 132 M34 133 Q58 144 79 137" fill="none"/>
-  <circle cx="51" cy="6" r="3" fill="#fff3c3"/></g></svg></div><div class="an" id="an"></div>
+<div class="an" id="an"></div>
 </div>
 <script>
 "use strict";
@@ -212,13 +217,13 @@ const P = new Float32Array(n * 3);
 function proj(p, out, k){
   const x = p[0]-F[0], y = p[1]-F[1], z = p[2]-F[2];
   const X = M[0]*x+M[1]*y+M[2]*z, Y = M[3]*x+M[4]*y+M[5]*z, Z = M[6]*x+M[7]*y+M[8]*z;
-  const unit = Math.min(W, H) / (2 * RMAX + 2.2) * zoom, f = 10 / (10 - Z);
-  out[k] = W/2 + panX + X*unit*f; out[k+1] = H/2 + panY - Y*unit*f; out[k+2] = Z;
+  const unit = Math.min(stage, H*.82) / (2 * RMAX + 2.2) * zoom, f = 10 / (10 - Z);
+  out[k] = stage/2 + panX + X*unit*f; out[k+1] = (W<780 && sel.length ? H*.41 : H*.57) + panY - Y*unit*f; out[k+2] = Z;
 }
 const tmp = new Float32Array(3);
 
 // ---------- selection & story ----------
-let sel = [], hover = -1, lit = new Set(), litEdges = new Set(), touches = [], eyesA = 0;
+let sel = [], hover = -1, lit = new Set(), litEdges = new Set();
 function chainTo(i){ const out = [i]; let u = i; while (parent[u] >= 0) { u = parent[u]; out.push(u); } return out.reverse(); }
 function chainEdges(i){ const out = []; let u = i; while (parent[u] >= 0) { out.push(pedge[u]); u = parent[u]; } return out.reverse(); }
 function evidence(i){
@@ -233,10 +238,16 @@ function relight(){
   for (const i of sel) { chainTo(i).forEach(u => lit.add(u)); chainEdges(i).forEach(k => litEdges.add(k)); lit.add(i);
                          for (const [v, k] of adj[i]) { lit.add(v); litEdges.add(k); } }
 }
-function choose(i, add){
-  if (i < 0) { sel = []; touches = []; relight(); panel(); return; }
-  if (add) { const at = sel.indexOf(i); if (at >= 0) { sel.splice(at, 1); touches = touches.filter(t => t.i !== i); } else { sel.push(i); touch(i); } }
-  else { sel = [i]; touches = []; touch(i); }
+function choose(i, add, edge=null){
+  thread=edge;pullAt=performance.now();
+  document.getElementById("tip").style.display="none";
+  if (i < 0) { sel = []; relight(); panel(); return; }
+  if (add) { const at = sel.indexOf(i); if (at >= 0) { sel.splice(at, 1); thread=null; } else { sel.push(i);  } }
+  else { sel = [i];  }
+  if(thread){
+    Ft=pos[thread.i].map((v,j)=>(v+pos[thread.j][j])/2);
+    panX=panY=0;zoomT=1;
+  }
   relight(); panel();
 }
 const LETTERS = "ABCDEFGHIJKLMNOP";
@@ -278,7 +289,12 @@ function panel(){
   hd.append(x, el("div", "eyebrow", sel.length > 1 ? `CONNECTION ANALYSIS · ${sel.length} WEBS` : "CONNECTION ANALYSIS"));
   hd.append(el("h3", "", sel.length > 1 ? sel.map(i => NODES[i].label).join("  +  ") : NODES[sel[0]].label));
   hd.append(el("div", "meta", `${NODES[sel[0]].kind === "record" ? "Record" : "Thing"} · ${sel.length > 1 ? "several groups" : NODES[sel[0]].group} · main topic: ${topic}`));
-  an.append(hd);
+  an.append(hd); an.scrollTop=0;
+  if(thread){
+    an.append(el("div","sec","SELECTED RELATIONSHIP"),
+              el("div","sum",NODES[thread.i].label+"  —  "+thread.l+"  —  "+NODES[thread.j].label));
+  }
+  an.append(el("div","sec",lit.size+" LINKED OBJECTS · "+litEdges.size+" HIGHLIGHTED LINKS"));
 
   // the chain(s) back to the main topic
   sel.forEach((i, s) => {
@@ -350,59 +366,66 @@ function panel(){
   an.style.display = "block";
 }
 
-function touch(i){ touches.push({i,t0:performance.now()}); }
-const hand=document.getElementById("hand");
-function drawTouches(now){
-  const cx=Math.max(58,(W-(W>640?380:0))/2);
-  if(hand.style.left!==(cx-44)+"px")hand.style.left=(cx-44)+"px";
-  const shift=sel.length?"translateY(0px)":"translateY(110%)";
-  if(hand.style.transform!==shift)hand.style.transform=shift;
-  if(!sel.length)return;
-  ctx.save();ctx.globalCompositeOperation="source-over";ctx.strokeStyle="#efc36d";ctx.lineWidth=1.2;
-  const top=hand.getBoundingClientRect().top-wrap.getBoundingClientRect().top+6;
-  for(const {i,t0} of touches){
-    ctx.globalAlpha=Math.min(.88,(now-t0)/380);
-    for(const sign of [-1,1]){
-      ctx.beginPath();ctx.moveTo(cx,top);
-      ctx.quadraticCurveTo((cx+P[i*3])/2+sign*38,(top+P[i*3+1])/2,P[i*3],P[i*3+1]);ctx.stroke();
-    }
+
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let stage=W, eyeX=0, pullAt=0, thread=null, candidate=null;
+const widthForGraph=()=>W-(sel.length && W>=780?350:0);
+const socket=new Path2D('M-84 15 Q-38 -12 24 -15 L94 -32 Q61 5 31 13 Q-8 29 -84 15Z');
+const brow=new Path2D('M-99 -49 L-75 -7 L36 -33 L111 -79 L66 -24 L-84 9Z');
+function drawGaze(now){
+  const target=sel.at(-1)??hover;
+  eyeX+=((target>=0?Math.max(-1,Math.min(1,P[target*3]/stage*2-1)):0)-eyeX)*.06;
+  const phase=now%7300;
+  const blink=quiet.matches||phase<6890?1:1-.97*Math.sin(Math.PI*(phase-6890)/410)**2;
+  ctx.save();ctx.globalAlpha=1;ctx.translate(stage/2,112);
+  const scale=Math.min(1.42,stage/490);
+  ctx.scale(scale,scale);
+  for(const side of [-1,1]){
+    ctx.save();ctx.scale(side,1);ctx.translate(113,0);
+    const fog=ctx.createRadialGradient(0,0,0,0,0,136);
+    fog.addColorStop(0,'#a5372466');fog.addColorStop(1,'#580f2400');
+    ctx.fillStyle=fog;ctx.fillRect(-136,-136,272,272);
+    ctx.fillStyle='#161c29';ctx.fill(brow);ctx.strokeStyle='#593537';ctx.stroke(brow);
+    ctx.scale(1,blink);
+    const fire=ctx.createLinearGradient(0,-24,0,25);
+    fire.addColorStop(0,'#6d171a');fire.addColorStop(.54,sel.length?'#ff8042':'#c65032');fire.addColorStop(1,'#571322');
+    ctx.fillStyle=fire;ctx.fill(socket);ctx.strokeStyle='#ffbe7566';ctx.stroke(socket);ctx.clip(socket);
+    ctx.translate(side*eyeX*22-9,5);
+    const iris=ctx.createRadialGradient(0,0,0,0,0,23);
+    ['#fffaba','#ffb149','#b83513','#280d16'].forEach((v,k)=>iris.addColorStop(k/3,v));
+    ctx.fillStyle=iris;ctx.beginPath();ctx.arc(0,0,23,0,7);ctx.fill();
+    ctx.fillStyle='#08080f';ctx.fill(new Path2D('M0 -23 Q10 0 0 23 Q-10 0 0 -23'));
+    ctx.fillStyle='#fff3ce';ctx.fillRect(-6,-6,3,4);ctx.restore();
   }
   ctx.restore();
 }
-
-// ---------- the gaze: two eyes form from the nebula and light what was touched ----------
-const EYE_PTS = Array.from({ length: 150 }, () => [rnd() * 6.283, gauss() * 0.06, rnd()]);
-let blinkAt = 0, nextBlink = 3000;
-function drawGaze(now){
-  eyesA = 1;
-  if (eyesA < 0.02) return;
-  let gx = sel.length ? 0 : P[(hover>=0?hover:T)*3], gy = sel.length ? 0 : P[(hover>=0?hover:T)*3+1]; sel.forEach(i => { gx += P[i*3]; gy += P[i*3+1]; }); if (sel.length) { gx /= sel.length; gy /= sel.length; }
-  if (now > nextBlink) { blinkAt = now; nextBlink = now + 2500 + Math.random() * 5000; }
-  const b = now - blinkAt < 160 ? Math.sin((now - blinkAt) / 160 * Math.PI) : 0;
-  const cx = (document.getElementById("an").style.display === "block" ? (W - 380) : W) / 2;
-  [-1, 1].forEach(side => {
-    const ex = cx + side * 46, ey = 96, rw = 30, rh = 12 * (1 - b * 0.95);
-    ctx.globalCompositeOperation = "lighter";
-    for (const [a, j, ph] of EYE_PTS) {      // the almond, made of nebula dust
-      const x = ex + Math.cos(a) * rw * (1 + j), y = ey + Math.sin(a) * rh * (1 + j) * (Math.abs(Math.cos(a)) > 0.8 ? 0.6 : 1);
-      ctx.globalAlpha = eyesA * (0.35 + 0.35 * Math.sin(now / 300 + ph * 9)); ctx.fillStyle = "#f6edd8"; ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
-    }
-    let lx = gx - ex, ly = gy - ey; const d = Math.hypot(lx, ly) || 1; lx = lx / d * 13; ly = ly / d * Math.min(6, rh * 0.6);
-    const ix = ex + lx, iy = ey + ly;
-    const ig = ctx.createRadialGradient(ix, iy, 0, ix, iy, 12); ig.addColorStop(0, "rgba(255,226,150,.95)"); ig.addColorStop(1, "rgba(200,130,40,0)");
-    ctx.globalAlpha = eyesA * (1 - b); ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ix, iy, 12, 0, 6.283); ctx.fill();
-    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(ix, iy, 4.2 * (1 - b), 0, 6.283); ctx.fill();
-    // the gaze reaches every lit web
-    ctx.globalCompositeOperation = "lighter";
-    for (const i of sel) {
-      const tx = P[i*3], ty = P[i*3+1], g = ctx.createLinearGradient(ix, iy, tx, ty);
-      g.addColorStop(0, `rgba(255,214,140,${0.4 * eyesA})`); g.addColorStop(1, `rgba(255,214,140,${0.1 * eyesA})`);
-      ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(tx, ty); ctx.stroke();
-    }
-    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-  });
+// Wrist, crooked knuckles and hooked nail. The nail tip is the origin.
+const claw=new Path2D('M-221 -160 L-111 -110 L-71 -102 L-23 -81 L6 -40 L8 -16 Q7 -6 0 0 L-5 -21 L-29 -54 L-72 -65 L-59 -50 L-47 -19 L-52 9 L-63 20 L-60 -8 L-80 -34 L-92 -36 L-83 -6 L-95 19 L-105 24 L-101 -5 L-118 -24 L-122 2 L-142 20 L-136 -8 L-159 -36 L-228 -59Z');
+const bone=new Path2D('M-210 -129 L-110 -86 L-72 -94 L-29 -75 L0 -39 L-34 -64 L-75 -73 L-105 -66Z M-138 -57 L-91 -61 L-64 -44 L-53 -17 L-78 -40Z M-157 -45 L-115 -44 L-92 -10 L-123 -33Z');
+const nails=new Path2D('M-8 -25 L8 -16 L0 0Z M-59 -4 L-52 9 L-63 20Z M-100 3 L-95 19 L-105 24Z M-135 -3 L-122 2 L-142 20Z');
+function drawTouches(now){
+  if(!sel.length)return;
+  const t=quiet.matches?1:Math.min(1,(now-pullAt)/900);
+  const lift=(1-Math.cos(Math.PI*t))/2;
+  const x=stage*.26,y=209+70*(1-lift),s=Math.min(1.12,stage/620);
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=Math.min(1,t*4);
+  ctx.lineWidth=1.45;ctx.strokeStyle='#ffc875';ctx.fillStyle='#ffdf9f';
+  function strand(a,b,c,d){
+    ctx.beginPath();ctx.moveTo(a,b);ctx.quadraticCurveTo((a+c)/2,(b+d)/2+85*(1-lift),c,d);ctx.stroke();
+  }
+  if(thread){
+    const a=thread.i*3,b=thread.j*3;
+    const mx=(P[a]+P[b])/2,my=(P[a+1]+P[b+1])/2-41*lift;
+    strand(P[a],P[a+1],mx,my);strand(mx,my,P[b],P[b+1]);strand(x,y,mx,my);
+    ctx.beginPath();ctx.arc(mx,my,4,0,7);ctx.fill();
+  }else for(const i of sel)strand(x,y,P[i*3],P[i*3+1]);
+  ctx.translate(x,y);ctx.rotate(-.44);ctx.scale(s,s);
+  const shade=ctx.createLinearGradient(0,-110,0,12);
+  shade.addColorStop(0,'#303341');shade.addColorStop(.64,'#0e101b');shade.addColorStop(1,'#471d20');
+  ctx.fillStyle=shade;ctx.fill(claw);ctx.strokeStyle='#ad6751';ctx.stroke(claw);
+  ctx.fillStyle='#54404a';ctx.fill(bone);ctx.fillStyle='#f4ac69';ctx.fill(nails);
+  ctx.restore();
 }
-
 // ---------- drawing ----------
 const hex = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)];
 let last = performance.now(), dragging = 0, moved = 0, lx = 0, ly = 0, vx = 0, vy = 0, idleSince = 0, spinNow = 0, frameNo = 0, pointerIn = false;
@@ -435,11 +458,13 @@ function frame(now){
   zoom += (zoomT - zoom) * 0.12;
   const [cr, cg, cb] = hex(S.color), col = a => `rgba(${cr},${cg},${cb},${a})`;
   const busy = sel.length > 0;
-  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#060c15"; ctx.fillRect(0, 0, W, H);
+  stage+=(widthForGraph()-stage)*(quiet.matches?1:.14);
+  drawGaze(now);
   if (S.stars) { ctx.fillStyle = "#cfd6df"; for (const [x, y, s, ph] of STARS) { ctx.globalAlpha = 0.18 + 0.12 * Math.sin(now / 1400 + ph * 30); ctx.fillRect(x * W, y * H, s, s); } }
   for (let i = 0; i < n; i++) proj(pos[i], P, i * 3);
   const cx = P[T*3], cy = P[T*3+1];
-  const unit = Math.min(W, H) / (2 * RMAX + 2.2) * zoom;
+  const unit = Math.min(stage, H*.82) / (2 * RMAX + 2.2) * zoom;
   ctx.globalCompositeOperation = "lighter";
   // the core's glow
   for (const [r, a] of [[unit * 2.6, 0.08], [unit * 1.1, 0.14], [unit * 0.45, 0.32]]) {
@@ -456,7 +481,7 @@ function frame(now){
       ctx.globalAlpha = 0.07 * S.rng * (busy ? 0.5 : 1); ctx.strokeStyle = S.bygroup ? r.color : col(1); ctx.stroke(); }); }
   // links: all quiet ones in a single path
   ctx.lineWidth = 0.5; ctx.strokeStyle = col(1);
-  ctx.globalAlpha = Math.min(0.13, 5 / Math.sqrt(LINKS.length + 1)) * S.lnk * (busy ? 0.3 : 1);
+  ctx.globalAlpha = Math.min(0.31, 7 / Math.sqrt(LINKS.length + 1)) * S.lnk * (busy ? 0.3 : 1);
   ctx.beginPath();
   for (const e of LINKS) { if (busy || (n>350 && e.i!==T && e.j!==T) || litEdges.has(e.k)) continue; ctx.moveTo(P[e.i*3], P[e.i*3+1]); ctx.lineTo(P[e.j*3], P[e.j*3+1]); }
   ctx.stroke();
@@ -464,7 +489,7 @@ function frame(now){
   if (hover >= 0 && !dragging) { ctx.globalAlpha = 0.5; ctx.strokeStyle = "#cfe0ff"; ctx.lineWidth = 0.9; ctx.beginPath();
     for (const [v] of adj[hover]) { ctx.moveTo(P[hover*3], P[hover*3+1]); ctx.lineTo(P[v*3], P[v*3+1]); } ctx.stroke(); }
   // lit links: the chain back to the core, with light running along it
-  for (const k of litEdges) { const e = EDGES[k]; if (e.i === undefined) continue;
+  for (const k of litEdges) { if(thread && thread.k===k)continue; const e = EDGES[k]; if (e.i === undefined) continue;
     const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
     ctx.globalAlpha = 0.85; ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     const f = (now / 1100 + k * 0.37) % 1; ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 2, 0, 6.283); ctx.fill(); }
@@ -522,7 +547,8 @@ function frame(now){
   ctx.globalAlpha = 1;
   const eyebrow = NODES[T] && NODES[T].case_kind ? NODES[T].case_kind.toUpperCase() : "MAIN TOPIC";
   ctx.fillStyle = "#9aa4b2"; ctx.font = `600 ${9.5 * ls}px 'JetBrains Mono'`; ctx.fillText(eyebrow, cx, cy + coreR + 16);
-  ctx.fillStyle = "#fff"; ctx.font = `600 ${14 * ls}px Inter`; ctx.fillText(NODES[T] ? NODES[T].label : "", cx, cy + coreR + 32);
+  ctx.fillStyle = "#fff"; ctx.font = `600 ${14 * ls}px Inter`; const title=NODES[T]?.label||"", half=Math.min(stage*.36,ctx.measureText(title).width/2)+6;
+  ctx.fillText(title,Math.max(half,Math.min(stage-half,cx)),cy+coreR+32,stage*.72);
   for (const i of new Set([...sel, hover])) { if (i < 0 || i === T) continue;
     const x = P[i*3], y = P[i*3+1], label = NODES[i].label.length > 42 ? NODES[i].label.slice(0, 40) + "…" : NODES[i].label;
     ctx.font = `500 ${11.5 * ls}px Inter`; const w = ctx.measureText(label).width + 12;
@@ -530,12 +556,12 @@ function frame(now){
     ctx.beginPath(); ctx.roundRect(x - w / 2, y - 32, w, 19, 4); ctx.fill(); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillText(label, x, y - 18); }
   drawTouches(now);
-  drawGaze(now);
+
   requestAnimationFrame(frame);
 }
 
 // ---------- picking: generous and sticky, so dots are easy to hit ----------
-const PICK = 18;
+const PICK = 12;
 function pickNode(x, y){
   if (hover >= 0) { const dx = P[hover*3] - x, dy = P[hover*3+1] - y; if (dx*dx + dy*dy < (PICK + 8) ** 2) return hover; }
   let best = -1, bs = Infinity;
@@ -544,14 +570,14 @@ function pickNode(x, y){
     // nearer the mouse wins; among close ones, prefer things over records and the front over the back
     const score = Math.sqrt(d2) - (NODES[i].kind === "record" ? 0 : 3) - P[i*3+2] * 1.5;
     if (score < bs) { bs = score; best = i; } }
-  if (best < 0) { const dx = P[T*3] - x, dy = P[T*3+1] - y; const R = Math.max(22, Math.min(W, H) / (2 * RMAX + 2.2) * zoom * 0.2); if (dx*dx + dy*dy < R*R) best = T; }
+  if (best < 0) { const dx = P[T*3] - x, dy = P[T*3+1] - y; const R = Math.max(22, Math.min(stage, H*.82) / (2 * RMAX + 2.2) * zoom * 0.2); if (dx*dx + dy*dy < R*R) best = T; }
   return best; }
-function pickEdge(x, y){ let best = -1, bd = 6;
-  for (const e of LINKS) { const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
+function pickEdge(x, y){ candidate=null; let best = -1, bd = 6;
+  for (const e of LINKS) { if(sel.length?!litEdges.has(e.k):(n>350 && e.i!==T && e.j!==T))continue; const x1 = P[e.i*3], y1 = P[e.i*3+1], x2 = P[e.j*3], y2 = P[e.j*3+1];
     const vx2 = x2 - x1, vy2 = y2 - y1, L = vx2*vx2 + vy2*vy2 || 1, t = Math.max(0, Math.min(1, ((x - x1)*vx2 + (y - y1)*vy2) / L));
-    const d = Math.hypot(x1 + t*vx2 - x, y1 + t*vy2 - y); if (d < bd) { bd = d; best = dist[e.i] > dist[e.j] ? e.i : e.j; } }
+    const d = Math.hypot(x1 + t*vx2 - x, y1 + t*vy2 - y); if (d < bd) { candidate=e; bd = d; best = dist[e.i] > dist[e.j] ? e.i : e.j; } }
   return best; }
-function focusOn(i){ if (i < 0) return; Ft = pos[i].slice(); zoomT = Math.max(zoomT, 1.7); panX = 0; panY = 0; }
+function focusOn(i){ if (i < 0) return; Ft = pos[i].slice(); zoomT = Math.max(zoomT, 1.28); panX = 0; panY = 0; }
 function resetView(){ M = M0.slice(); Ft = [0,0,0]; zoomT = 1; panX = 0; panY = 0; vx = vy = 0; }
 
 cv.addEventListener("contextmenu", e => e.preventDefault());
@@ -572,13 +598,13 @@ window.addEventListener("mousemove", e => {
     if (d.when_label) tip.append(el("div", "mono", d.when_label));
     tip.append(el("div", "hint2", sel.length ? "click to read it · ⌘/Ctrl-click to add it" : "click to see how it connects"));
     tip.style.display = "block"; tip.style.left = Math.min(x + 16, W - 300) + "px"; tip.style.top = (y + 14) + "px"; cv.style.cursor = "pointer"; }
-  else { tip.style.display = "none"; cv.style.cursor = dragging ? "grabbing" : "grab"; }
+  else { tip.style.display = "none"; cv.style.cursor = dragging ? "grabbing" : pickEdge(x,y)>=0 ? "pointer" : "grab"; }
 });
 cv.addEventListener("click", e => { if (moved > 5) return;
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  let i = pickNode(x, y); if (i < 0) i = pickEdge(x, y);
+  candidate=null; let i = pickNode(x, y); if (i < 0) i = pickEdge(x, y);
   if (i < 0) { if (!(e.metaKey || e.ctrlKey)) choose(-1); return; }
-  choose(i, e.metaKey || e.ctrlKey); });
+  choose(i, e.metaKey || e.ctrlKey, candidate); });
 cv.addEventListener("wheel", e => { e.preventDefault(); zoomT = Math.max(0.4, Math.min(6, zoomT * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: false });
 window.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return;
   if (e.key === "f" || e.key === "F") focusOn(sel.length ? sel[sel.length - 1] : T);
