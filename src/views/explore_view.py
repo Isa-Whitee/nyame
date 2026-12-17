@@ -11,6 +11,7 @@ from explore import (DAY_NAMES, DAY_ORDER, build_data_graph, build_model_graph, 
                      default_exclusive,
                      discover_links, find_overlaps, load_tables, schedule_rows)
 from graph_view import graph_html
+from ui import header
 
 MAX_NODES = 400
 
@@ -48,7 +49,7 @@ if uploaded and st.sidebar.button("Explore these files", type="primary"):
 # Only show what this visitor uploaded. The app starts empty.
 choices = ["Uploaded: " + n for n in list_folders(UPLOADS_FOLDER)]
 if not choices:
-    st.markdown("### Explore any data")
+    header("Investigate", "Link explorer", "Upload tables. Nyame profiles every column, discovers joins between files and finds clashes.")
     st.info("No data yet. Upload CSV, TSV or JSON files in the sidebar, then click **Explore these files**.")
     st.stop()
 if st.session_state.get("dataset") not in choices:
@@ -75,7 +76,7 @@ exclusive = st.sidebar.multiselect("Things that can't be in two places at once",
 clashes = find_overlaps(items, set(calendars), set(exclusive))
 
 # ---------- Header ----------
-st.markdown("### " + ("Your uploaded files" if kind == "Uploaded" else name.replace("_", " ")))
+header("Link explorer", "Your uploaded files" if kind == "Uploaded" else name.replace("_", " "))
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Tables", len(tables))
 c2.metric("Rows", sum(len(t["rows"]) for t in tables))

@@ -1,9 +1,11 @@
 [theme]
 base = "dark"
-primaryColor = "#4f9cf9"
-backgroundColor = "#0d1117"
-secondaryBackgroundColor = "#161b22"
+primaryColor = "#4c90f0"
+backgroundColor = "#0b0f15"
+secondaryBackgroundColor = "#121821"
 textColor = "#e6edf3"
+borderColor = "#263140"
+font = "sans serif"
 
 [server]
 # Keep uploads small on the public app (megabytes)

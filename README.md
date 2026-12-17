@@ -12,6 +12,26 @@ Named after Nyame, the all-seeing sky god of the Akan peoples.
 
 ## What it does
 
+### Data workspace (new)
+The home page. Bring in **any** data and work with it in one place, like an operations console.
+
+- **Ingest anything:** CSV/TSV/pipe files, JSON and JSON Lines (nested fields are flattened), Excel (every sheet),
+  Parquet, Feather, XML, HTML tables, SQLite databases (every table), PDFs, notes and logs, or pasted text.
+  Every column gets its real type (numbers, dates, true/false), and free text is mined for **entities**:
+  names, emails, phone numbers, links, money, dates, times, IP addresses and coordinates.
+  Broken, empty and binary files are reported, never silently skipped.
+- **Pipeline builder:** filter, select, rename, change type, new column from a formula, fill blanks,
+  find and replace, extract entities, split, explode, dedupe, sort, group and summarize, pivot, join, stack,
+  sample. Each step shows rows in and out; save the result as a new dataset, or download the recipe and
+  replay it on other data.
+- **Object graph:** linked records across datasets (joins discovered from shared values), entities that
+  bridge files, or the data model, on an interactive investigation canvas: click a node for its properties
+  and every link with the file and row behind it, double-click to isolate its neighborhood, search, filter
+  kinds from the legend, switch to a left-to-right layout, export a PNG.
+- **Analyze, search, lineage, export:** bar, histogram, over-time, scatter, heatmap and map charts with
+  automatic insights (outliers, dominant values, blanks, duplicates); search every cell of every dataset;
+  a lineage graph of where each dataset came from; export to CSV, JSON, Excel or Parquet.
+
 ### Explore any data
 Upload any tables (CSV, TSV, JSON). Nobody tells Nyame the structure.
 

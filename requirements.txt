@@ -3,3 +3,6 @@ streamlit
 pandas
 altair
 pypdf
+openpyxl
+lxml
+pyarrow
