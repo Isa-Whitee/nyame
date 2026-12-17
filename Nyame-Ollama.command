@@ -41,9 +41,9 @@ for i in {1..45}; do
   kill -0 "$server" 2>/dev/null || { echo "Server stopped. Check whether Nyame is already running."; exit 1; }
   if curl -fsS "http://$OLLAMA_HOST/api/version" >/dev/null 2>&1; then break; fi
 done
-"$bin" show gemma3:4b >/dev/null 2>&1 || "$bin" pull gemma3:4b
+"$bin" show llama3.2:3b >/dev/null 2>&1 || "$bin" pull llama3.2:3b
 echo "Testing a local response…"
-"$bin" run gemma3:4b 'Reply with just the word Ready.'
+"$bin" run llama3.2:3b 'Reply with just the word Ready.'
 echo "In Nyame, select Ask Nyame and Check connection. Press Control-C here to stop."
 open https://nyame-data.streamlit.app/
 wait "$server"

@@ -23,7 +23,7 @@ def chat(context, case, topic, scope, prompt=""):
             st.download_button("Get Mac launcher", launcher.read_bytes(), launcher.name,
                                key=scope+"_download", on_click="ignore")
             st.write("Save in Downloads. In Terminal run the command below. The launcher installs Ollama "
-                     "if needed, downloads Gemma 3 4B once and opens Nyame. Leave Terminal open.")
+                     "if needed, downloads Llama 3.2 3B once and opens Nyame. Leave Terminal open.")
             st.code('bash "$HOME/Downloads/Nyame-Ollama.command"',language="bash")
             st.caption("Allow local network access if prompted. Control-C stops the launcher. "
                        "If your browser blocks local requests, run Nyame locally.")

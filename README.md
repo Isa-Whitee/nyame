@@ -45,7 +45,7 @@ evidence. Verify any interpretation against original records. OpenAI and Claude 
 explicit click. Hosted uploads still pass through Streamlit even when the model runs locally.
 
 On macOS run `bash Nyame-Ollama.command` from the project root. The launcher installs Ollama
-in your user Applications folder if needed, pulls Gemma 3 4B once and serves on loopback port 11435.
+in your user Applications folder if needed, pulls Llama 3.2 3B once and serves on loopback port 11435.
 It authorizes the Nyame site while running. Stop with Control-C. Browser settings may block
 loopback requests. The chat also checks the standard Ollama port 11434.
 

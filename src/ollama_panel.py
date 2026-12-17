@@ -18,7 +18,7 @@ form button{background:#efcb80;color:#111827;font-weight:600}
 #log{height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
 p{margin:6px 0 14px}small{color:#b8c9df}#status{min-height:28px;display:block}
 </style>
-<header><b>Ollama · Gemma 3 4B</b><button id="check">Check connection</button><button id="clear">Clear</button></header>
+<header><b>Ollama · Local AI</b><button id="check">Check connection</button><button id="clear">Clear</button></header>
 <div id="log" aria-live="polite">Ask a question about the records in this view.</div>
 <small id="status" role="status">Runs on your computer. No API key needed.</small>
 <form><input aria-label="Ask Ollama" placeholder="What do the records show?" required maxlength="1200">
@@ -26,7 +26,7 @@ p{margin:6px 0 14px}small{color:#b8c9df}#status{min-height:28px;display:block}
 <script>
 const [data,policy,prompt]=JSON.parse(atob("__DATA__"));
 const $=id=>document.getElementById(id), input=document.querySelector("input");
-const model="gemma3:4b";
+const preferred="llama3.2:3b";
 let turns=[];
 function add(who,text){
  const name=document.createElement("small"),p=document.createElement("p");
@@ -47,10 +47,11 @@ async function run(question){
   }
   if(!res?.ok)throw Error();
   const models=(await res.json()).models;
-  if(!models.some(m=>m.name===model&&!m.remote_host&&!m.remote_model)){
-   status.textContent="Install the local model with ollama pull gemma3:4b";return;
+  const model=[preferred,"gemma3:4b"].find(id=>models.some(m=>m.name===id&&!m.remote_host&&!m.remote_model));
+  if(!model){
+   status.textContent="Install the local model with ollama pull llama3.2:3b";return;
   }
-  status.textContent="Connected · Gemma 3 4B is installed.";
+  status.textContent="Connected · "+model;
   if(!question)return;
   status.textContent="Reading the sample on your computer…";
   const user={role:"user",content:question};

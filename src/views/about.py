@@ -29,7 +29,7 @@ rows = [
     ("PostgreSQL storage", status(storage.available(), "CONNECTED", "OFF"),
      "Save and load whole workspaces. Off on the public demo, so no visitor can see another's data; "
      "on when you run it with Docker."),
-    ("Ollama", status(True, "LOCAL", ""), "Ask Nyame on any page. Check connection to verify Gemma on your computer."),
+    ("Ollama", status(True, "LOCAL", ""), "Ask Nyame on any page. Check connection to verify Llama on your computer."),
     ("OpenAI", status(True, "OPTIONAL", ""), "Enter your session key when you want to use GPT-5 mini."),
     ("Claude (AI analyst)", status(ai.available(), "CONNECTED", "OFF"),
      f"Reads the case and answers questions with sources, using {ai.MODEL}. Needs an Anthropic API key."),
