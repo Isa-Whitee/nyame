@@ -11,3 +11,5 @@ sqlalchemy
 psycopg[binary]
 anthropic
 openai>=2,<4
+
+duckdb>=1.3,<3

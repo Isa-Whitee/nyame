@@ -126,11 +126,10 @@ def parse_date(text, case_date):
     formats = ["%Y-%m-%d", "%m/%d/%Y", "%m/%d", "%B %d", "%b %d", "%B %d, %Y"]
     for fmt in formats:
         try:
-            date = datetime.strptime(raw, fmt)
+            date = datetime.strptime(raw, fmt) if "%Y" in fmt else datetime.strptime(
+                f"{case_date.year} {raw}", "%Y " + fmt)
         except ValueError:
             continue
-        if "%Y" not in fmt:
-            date = date.replace(year=case_date.year)
         return date
 
     return None

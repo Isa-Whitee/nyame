@@ -71,7 +71,8 @@ if mode == "Nebula":
     notes, selected = orbit(known, topic)
 else:
     notes, selected = show(known, topic)
-st.markdown("#### Lead analysis" if selected else "#### Ask Nyame")
+st.page_link("views/compare.py",label="Compare paths and timeline",icon=":material/compare_arrows:")
+st.markdown("#### Source review" if selected else "#### Ask Nyame")
 if selected:
     chat(notes, case, known["trail"][-1], "lead", PROMPT)
 else:

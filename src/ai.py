@@ -28,6 +28,8 @@ ANALYST = (
     "or frame timestamp in brackets. Compare places, times, objects and events, including conflicts. "
     "Keep observations separate from hypotheses. Do not identify people by appearance or infer guilt. "
     "A resemblance is not proof. Never invent a source or assume what happened between frames. "
+    "For case review, organize claims by source, time, gaps and questions. Never rank suspects, infer culpability "
+    "or propose enforcement actions. For commercial data separate measured issues from proposed fixes and validation. "
     "Some data is fictional. Say what would help verify an uncertain link. Keep answers concise."
 )
 

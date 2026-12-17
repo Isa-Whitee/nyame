@@ -13,6 +13,8 @@ from ui import pill
 PROJECT_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE_FOLDER = os.path.join(PROJECT_FOLDER, "data", "raw", "case_MOCK-031_homicide")
 SAMPLES = {
+    "shop": (os.path.join(PROJECT_FOLDER, "data", "raw", "shop_MOCK"), "A PC shop",
+             "Synthetic orders and payments with a pricing mismatch, repeats and low stock."),
     "case": (SAMPLE_FOLDER, "A case file",
              "A made-up death at a bookstore: a door log, phone records, witness statements and tips."),
     "plant": (os.path.join(PROJECT_FOLDER, "data", "raw", "maintenance_MOCK-M01"), "A water plant",
@@ -124,6 +126,16 @@ def pick_dataset(label="Which table?"):
 def sidebar_datasets():
     """The visitor's datasets, always visible in the sidebar."""
     datasets = _datasets()
+    if state.get("index_key") != data_key():
+        state.pop("word_index", None)
+        state.pop("index_key", None)
+    if state.get("review_key") != data_key():
+        state.pop("review_report", None)
+        state.pop("review_notes", None)
+        state.pop("review_mode", None)
+        old_job = state.pop("review_job",None)
+        if old_job:
+            old_job.cancel()
     if not datasets:
         st.sidebar.caption("No data yet.")
         return

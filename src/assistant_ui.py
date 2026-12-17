@@ -7,6 +7,7 @@ from workspace import data_key, state, understanding
 PROMPT = "Explain this lead, its strongest connections and uncertainties. Cite the visible sources. Avoid inferring guilt."
 
 def chat(context, case, topic, scope, prompt=""):
+    context = "Review mode: " + state.get("review_mode", "General") + ". " + context
     providers = ["OpenAI", "Claude"] if ai.available() else ["OpenAI"]
     providers.insert(0,"Ollama")
     provider = st.radio("Answer with", providers, horizontal=True, key=scope+"_provider")

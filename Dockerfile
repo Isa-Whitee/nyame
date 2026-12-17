@@ -17,6 +17,7 @@ RUN pip install -r requirements.txt
 
 COPY .streamlit ./.streamlit
 COPY assets ./assets
+COPY docs ./docs
 COPY src ./src
 COPY data ./data
 COPY scripts ./scripts

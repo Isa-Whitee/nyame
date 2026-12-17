@@ -78,6 +78,9 @@ if sa:
         sa.Column("data_table", sa.String(80), nullable=False),
         sa.Column("rows", sa.BigInteger, nullable=False))
 
+    sa.Index("ix_nyame_datasets_workspace_position", datasets_t.c.workspace_id, datasets_t.c.position)
+    sa.Index("ix_nyame_workspaces_saved", workspaces.c.saved_at)
+
 
 def setup(eng):
     meta.create_all(eng)

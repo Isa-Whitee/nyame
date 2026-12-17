@@ -12,3 +12,9 @@ venv
 docs
 tests
 data/uploads
+
+.streamlit/secrets.toml
+!docs
+docs/*
+!docs/review-benchmarks.md
+!docs/benchmarks.json

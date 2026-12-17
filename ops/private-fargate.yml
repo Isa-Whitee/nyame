@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Nyame on an existing private ECS cluster with a dedicated internal IP target group and private subnets.
+Parameters:
+  Cluster:
+    Type: String
+  ExecutionRoleArn:
+    Type: String
+  ImageUri:
+    Type: String
+    Description: Full URI of a private ECR image pinned by digest (linux/amd64)
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Allow 8501 only from the existing internal load balancer
+  Subnets:
+    Type: List<AWS::EC2::Subnet::Id>
+  TargetGroupArn:
+    Type: String
+    Description: Dedicated IP target group behind an authenticated internal listener
+Resources:
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  Task:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '1024'
+      Memory: '4096'
+      ExecutionRoleArn: {Ref: ExecutionRoleArn}
+      ContainerDefinitions:
+        - Name: nyame
+          Image: {Ref: ImageUri}
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8501
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: {Ref: LogGroup}
+              awslogs-region: {Ref: 'AWS::Region'}
+              awslogs-stream-prefix: nyame
+  Service:
+    Type: AWS::ECS::Service
+    Properties:
+      Cluster: {Ref: Cluster}
+      TaskDefinition: {Ref: Task}
+      LaunchType: FARGATE
+      DesiredCount: 1
+      DeploymentConfiguration:
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          Subnets: {Ref: Subnets}
+          SecurityGroups:
+            - {Ref: AppSecurityGroup}
+      LoadBalancers:
+        - ContainerName: nyame
+          ContainerPort: 8501
+          TargetGroupArn: {Ref: TargetGroupArn}

@@ -9,7 +9,7 @@ from ui import PALETTE
 from workspace import explain, frames, need_data, pick_dataset, show
 
 explain("4", "Charts & search",
-        "Charts are pictures that count things for you, so you can see what's big, small or strange. "
+        "Compare values and trends, or group the full table by category. "
         "Search looks through every table at once, like asking \"where did I see this name?\"",
         ["Pick a table and a kind of chart.", "Choose what to count; hover the bars for exact numbers.",
          "**Quick insights** lists anything unusual Nyame noticed.",
@@ -132,3 +132,18 @@ with tab_search:
             ).properties(height=max(80, 26 * len(by))).configure_view(strokeWidth=0), width="stretch")
             show(hits, height=420)
 
+
+with st.expander('Group totals and percentiles · DuckDB'):
+    st.caption('Uses the entire selected table. Shows the 200 largest groups. Missing measurements are excluded from the statistics.')
+    numbers = list(frame.select_dtypes(include='number'))
+    if numbers and len(frame.columns)>1:
+        measure = st.selectbox('Measurement',numbers)
+        group = st.selectbox('Group by',[c for c in frame.columns if c!=measure])
+        if st.button('Calculate full-table summary'):
+            from investigate import aggregate
+            try:
+                show(aggregate(frame,group,measure))
+            except ImportError:
+                st.info('Install the updated requirements to use DuckDB.')
+    else:
+        st.info('Select a table with a numeric measurement and a grouping field.')

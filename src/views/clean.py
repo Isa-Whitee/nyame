@@ -7,7 +7,7 @@ from ui import flow
 from workspace import datasets, explain, frames, need_data, pick_dataset, show, state
 
 explain("3", "Clean up",
-        "Like tidying your room: keep the things you want, throw away the things you don't, and put "
+        "Filter, combine or reshape the data. Put "
         "everything in order. Each step is one small change, and you can always undo it.",
         ["Pick a table.", "Choose a step (for example **Filter** keeps only the rows you want) and fill it in.",
          "Press **Add step**. The strip shows how many rows went in and came out of every step.",

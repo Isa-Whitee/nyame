@@ -1,0 +1,6 @@
+order_id,amount,status
+O-101,240,paid
+O-102,285,paid
+O-103,0,failed
+O-104,520,paid
+O-107,140,paid

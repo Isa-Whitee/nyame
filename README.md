@@ -181,3 +181,7 @@ data/examples/     example datasets (class schedule; real 2013 NYC flights)
 - No time zones yet: flight arrival times are local to the destination.
 - In statements, it finds times, clothing and vehicles, not yet places or people.
 - Case reading is pattern-based unless Claude is switched on; it says how sure it is and shows why.
+
+## File review and comparison
+
+Try **PC shop**, **Case file** or **Water plant** on Home. Review files, inspect the records behind each flag, and export a brief. Use **Compare records** for matching, paths, timeline and pipeline replay. [Review guide, limits and optional deployment](docs/file-review.md) · [Review benchmark](docs/review-benchmarks.md)

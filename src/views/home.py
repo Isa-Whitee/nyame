@@ -1,32 +1,44 @@
-"""Page: the front door."""
+"""The original eye animation and short routes into each part of the workspace."""
+
 import streamlit as st
 
 from head_view import head_html
-from workspace import datasets
+from workspace import datasets, load_sample
 
 left, right = st.columns([5, 4], vertical_alignment="center")
 with left:
     st.iframe(head_html(560), height=570)
 with right:
     st.markdown(
-        "<div class='nx-hero'>"
-        "<div class='nx-word'>NYAME</div>"
-        "<div class='nx-lede'>Turns a pile of messy files into one clear picture: who and what is in them, "
-        "how it all connects, and in what order it happened.</div>"
-        "<div class='nx-sub2'>Named for Nyame, the Akan sky god who sees everything.</div>"
-        "</div>", unsafe_allow_html=True)
-    steps = [
-        ("views/data_in.py", "1 · Bring in data", "Give Nyame your files. He reads them and sorts them into tables.", ":material/upload:"),
-        ("views/web_page.py", "2 · The web", "See everything as one picture. Click anything to hear how it connects.", ":material/hub:"),
-        ("views/clean.py", "3 · Clean up", "Keep what you want, drop what you don't, one small step at a time.", ":material/tune:"),
-        ("views/charts.py", "4 · Charts & search", "Pictures that count for you, and one search box for everything.", ":material/bar_chart:"),
-        ("views/save.py", "5 · Save & history", "Download your tables, save them to the database, see where each came from.", ":material/download:"),
-        ("views/maintenance_page.py", "6 · Maintenance", "Which machine will break next, and why. Reads work orders, alarms and notes.", ":material/build:"),
-    ]
-    for page, label, words, icon in steps:
-        st.page_link(page, label=label, icon=icon)
-        st.markdown(f"<div class='nx-home-step nx-sub2' style='margin:-10px 0 10px 34px'>{words}</div>",
-                    unsafe_allow_html=True)
-    st.page_link("views/about.py", label="How it works: speed, database, Docker and the AI", icon=":material/info:")
+        "<div class='nx-hero'><div class='nx-word'>NYAME</div>"
+        "<div class='nx-lede'>Read your files. Check what stands out. Follow each connection back to its source.</div></div>",
+        unsafe_allow_html=True,
+    )
+    a, b = st.columns(2)
+    if a.button("Bring in files", type="primary", icon=":material/upload:", width="stretch"):
+        st.switch_page("views/data_in.py")
+    if b.button("Explore the web", icon=":material/hub:", width="stretch"):
+        st.switch_page("views/web_page.py")
     if datasets:
-        st.success(f"You have {len(datasets)} table(s) loaded. Open **The web** to see them connected.")
+        st.caption(f"{len(datasets)} datasets in this session")
+        st.page_link("views/review_page.py", label="Continue file review", icon=":material/fact_check:")
+        st.page_link(
+            "views/compare.py", label="Search, compare and trace records", icon=":material/compare_arrows:"
+        )
+    else:
+        st.caption("TRY A FICTIONAL WORKSPACE")
+        for k, label, desc, icon in [
+            ("shop", "PC shop", "Check prices, payments and stock.", "storefront"),
+            ("case", "Case file", "Read statements and examine gaps in the timeline.", "folder_open"),
+            (
+                "plant",
+                "Water plant",
+                "Compare service records and recurring faults.",
+                "precision_manufacturing",
+            ),
+        ]:
+            if st.button(label, icon=f":material/{icon}:", width="stretch", help=desc):
+                load_sample(k)
+                st.switch_page("views/review_page.py")
+            st.caption(desc)
+    st.page_link("views/about.py", label="How Nyame works", icon=":material/info:")

@@ -17,7 +17,9 @@ with st.sidebar:
 page = st.navigation([
     st.Page("views/home.py", title="Home", icon=":material/home:", default=True),
     st.Page("views/data_in.py", title="1 · Bring in data", icon=":material/upload:"),
+    st.Page("views/review_page.py", title="File review", icon=":material/fact_check:"),
     st.Page("views/web_page.py", title="2 · The web", icon=":material/hub:"),
+    st.Page("views/compare.py", title="Compare records", icon=":material/compare_arrows:"),
     st.Page("views/clean.py", title="3 · Clean up", icon=":material/tune:"),
     st.Page("views/charts.py", title="4 · Charts & search", icon=":material/bar_chart:"),
     st.Page("views/save.py", title="5 · Save & history", icon=":material/download:"),

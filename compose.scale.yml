@@ -1,0 +1,43 @@
+# First build the base image using docker build -t nyame-local:base .
+services:
+  app:
+    build:
+      context: .
+      dockerfile: ops/Dockerfile
+    environment:
+      NYAME_REDIS: redis://queue:6379/0
+      NYAME_METRICS: "1"
+    depends_on:
+      queue:
+        condition: service_healthy
+  queue:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 4s
+      timeout: 3s
+      retries: 10
+  worker:
+    build:
+      context: .
+      dockerfile: ops/Dockerfile
+    command: ["python", "-m", "celery", "-A", "remote_review:app", "worker", "--concurrency=2", "--loglevel=WARNING"]
+    environment:
+      PYTHONPATH: /app/src
+      NYAME_REDIS: redis://queue:6379/0
+    depends_on:
+      queue:
+        condition: service_healthy
+  metrics:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${NYAME_GRAFANA_PASSWORD:?Set a local dashboard password}
+    volumes:
+      - ./ops/grafana:/etc/grafana/provisioning:ro
+    ports: ["127.0.0.1:3000:3000"]

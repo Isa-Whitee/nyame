@@ -59,3 +59,11 @@ st.markdown("<div class='nx-section'>Run your own, with a database</div>", unsaf
 st.code("git clone https://github.com/Isa-Whitee/nyame\ncd nyame\ndocker compose up", language="bash")
 st.markdown("Then open http://localhost:8501. Docker starts PostgreSQL next to the app; saved workspaces live in a "
             "volume and survive restarts. To switch on Claude, put `ANTHROPIC_API_KEY=...` in a `.env` file first.")
+
+with st.expander("Commercial review benchmark"):
+    from pathlib import Path
+    results = Path(PROJECT_FOLDER) / "docs" / "review-benchmarks.md"
+    if results.is_file():
+        st.markdown(results.read_text())
+    else:
+        st.caption("Run python3 bench/review_benchmark.py to measure local review performance.")

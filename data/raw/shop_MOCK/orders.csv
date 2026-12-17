@@ -1,0 +1,8 @@
+order_id,customer,quantity,unit_price,subtotal,status,stock,reorder_point
+O-101,Northstar Labs LLC,2,120,240,paid,14,5
+O-102,River Works,3,85,285,paid,3,5
+O-103,Northstar Labs,1,240,240,failed,9,2
+O-104,Cascade Studio,4,130,520,paid,10,5
+O-104,Cascade Studio,4,130,520,paid,10,5
+O-105,Cascade Studios,1,90,90,pending,2,2
+O-106,West Hill,3,40,120,paid,17,5
