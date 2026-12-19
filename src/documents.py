@@ -16,8 +16,6 @@ from pdf_text import pdf_lines
 TEXT_TYPES = (".txt", ".md", ".text", ".log")
 TABLE_TYPES = (".csv", ".tsv", ".json")
 
-# ---------- Reading ----------
-
 
 def read_lines(path):
     """Every line of a file as {"page", "line", "text"}. Pages only exist for PDFs."""
@@ -71,8 +69,6 @@ def where(doc, line):
     page = f"page {line['page']}, " if line["page"] else ""
     return f"{doc['name']}, {page}line {line['line']}"
 
-
-# ---------- Finding facts ----------
 
 MONTHS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8,
           "sep": 9, "oct": 10, "nov": 11, "dec": 12}
@@ -260,8 +256,6 @@ def extract_facts(doc):
     return facts
 
 
-# ---------- Comparing ----------
-
 def same_name(a, b):
     """'mott macdonald' matches 'mott macdonald group'; small spelling differences are allowed."""
     if a == b:
@@ -372,8 +366,6 @@ def compare(docs):
     return {"docs": docs, "facts": facts, "groups": groups, "agree": agree,
             "only_one": only_one, "conflicts": conflicts, "verdict": verdict}
 
-
-# ---------- Graph ----------
 
 DOC_STYLES = {
     "File":         {"color": "#8d99ae", "shape": "square", "size": 22},

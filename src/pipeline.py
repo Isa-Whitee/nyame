@@ -18,7 +18,6 @@ AGGREGATES = ["count", "sum", "mean", "median", "min", "max", "nunique", "first"
 CAST_TYPES = ["number", "text", "date", "true/false", "category"]
 EXTRACT_KINDS = list(ENTITY_PATTERNS) + ["name", "all entities", "custom regex"]
 
-# What each step does, in words, for the step picker.
 OPS = {
     "filter":    "Keep rows that match a condition",
     "select":    "Keep only some columns",
@@ -268,8 +267,6 @@ def apply_pipeline(frame, steps, datasets):
                     "columns": len(frame.columns)})
     return frame, log, None
 
-
-# ---------- Profiling ----------
 
 def column_kind(series):
     if pd.api.types.is_bool_dtype(series):

@@ -28,7 +28,6 @@ TABLE_EXTENSIONS = {".csv", ".tsv", ".tab", ".psv", ".json", ".jsonl", ".ndjson"
                     ".parquet", ".pq", ".feather", ".xml", ".html", ".htm", ".sqlite", ".sqlite3", ".db"}
 TEXT_EXTENSIONS = {".txt", ".md", ".log", ".text", ".rtf", ".yaml", ".yml", ".ini", ".cfg"}
 
-# ---------- Entities found in free text ----------
 
 ENTITY_PATTERNS = {
     "email":  r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
@@ -95,8 +94,6 @@ def entities_table(frame, source):
                     rows.append({"source": source, "row": index + 1, "column": column, "kind": kind, "value": found})
     return pd.DataFrame(rows, columns=["source", "row", "column", "kind", "value"])
 
-
-# ---------- Cleaning a table once it is read ----------
 
 def tidy(frame):
     """Clean column names, drop empty rows/columns, and give each column its real type."""
@@ -178,8 +175,6 @@ def infer_types(frame):
                     frame[c] = pd.to_datetime(column, errors="coerce", format=fmt, dayfirst=dayfirst)
     return frame
 
-
-# ---------- Reading ----------
 
 def sniff_delimiter(sample):
     try:

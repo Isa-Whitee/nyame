@@ -44,8 +44,6 @@ def useful_thing(value):
     return not re.fullmatch(r"[\d.,\-\s]{1,6}", v)
 
 
-# ---------- time ----------
-
 def full_dates(text):
     """Every real calendar date written in the text."""
     found = []
@@ -119,8 +117,6 @@ def when_label(moment, exact):
         return f"{moment:%a %b %d, %Y}"
     return f"{moment:%a %b %d, %Y · %I:%M %p}".replace(" 0", " ") + ("" if exact else " (day assumed)")
 
-
-# ---------- building ----------
 
 class Web:
     def __init__(self, tags=False):

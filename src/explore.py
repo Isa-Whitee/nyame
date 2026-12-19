@@ -30,8 +30,6 @@ DAY_NAMES = {"M": "Mon", "T": "Tue", "W": "Wed", "R": "Thu", "F": "Fri", "S": "S
              "*": "Same day (no day given)"}
 
 
-# ---------- Reading values ----------
-
 def clock_minutes(text, digits=False):
     """
     '10:00', '2:30 PM', '14:00', '9am' -> minutes after midnight. None if it isn't a clock time.
@@ -125,8 +123,6 @@ def profile_column(name, values):
         return "key"
     return "text"
 
-
-# ---------- Loading and linking ----------
 
 def load_tables(folder):
     """Every table in the folder (CSV, TSV, JSON), with a profile of each column."""
@@ -229,8 +225,6 @@ def build_data_graph(tables, kinds):
                     g.add_edge(record, thing, c.strip().lower(), f"{t['name']}, line {line_number}")
     return g, styles
 
-
-# ---------- Time overlaps ----------
 
 def time_columns(t):
     """Finds the start column, end column and days column of a table, if it has them."""

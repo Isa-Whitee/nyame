@@ -10,13 +10,11 @@ from datetime import datetime, timedelta
 # Different files use different column names for the same thing.
 # Each messy name (lowercase) points to Nyame's standard name.
 COLUMN_NAMES = {
-    # tips
     "tip_id": "tip_id", "id": "tip_id", "tip id": "tip_id", "tip #": "tip_id",
     "received": "date", "date": "date", "date received": "date", "reported on": "date",
     "caller_type": "caller", "from": "caller", "caller": "caller", "tipster": "caller",
     "tip": "tip", "tip text": "tip", "report": "tip", "information": "tip",
     "reliability": "rating", "rating": "rating", "credibility": "rating",
-    # sightings
     "datetime": "time", "time": "time", "when": "time", "timestamp": "time",
     "date/time": "time", "time seen": "time", "seen at": "time",
     "location": "place", "where": "place", "place": "place", "address": "place",

@@ -1,78 +1,109 @@
 # Nyame
 
-**Nyame is data extraction software for comparing records across files.** Upload spreadsheets, reports or logs, and Nyame turns them into searchable tables. It highlights missing details, repeated records and values that disagree, then shows you where to look in the source material.
+**Nyame pulls data out of your files and checks whether the records agree.** Throw in spreadsheets,
+reports or logs and it turns them into tables you can search. Then it points out what's missing, what's
+repeated and what doesn't match, and shows you exactly where to look in the originals.
 
-[Try the live demo](https://nyame-data.streamlit.app/) · [Read the review guide](docs/file-review.md) · [Run locally](#run-locally)
+[Try the live demo](https://nyame-data.streamlit.app/) · [Review guide](docs/file-review.md) · [Run it yourself](#run-it-yourself)
 
-## Try it with two files
+## Quick try: two files
 
-Open **PC shop** on the home page. Nyame loads a fictional shop’s [orders](data/raw/shop_MOCK/orders.csv) and [payments](data/raw/shop_MOCK/payments.csv). Both files use order IDs, so you can check whether the records agree.
+Hit **PC shop** on the home page. It loads a made-up shop's [orders](data/raw/shop_MOCK/orders.csv) and
+[payments](data/raw/shop_MOCK/payments.csv). Both use order IDs, so you can see if they line up.
 
-| What Nyame finds | Where to look | What you still need to verify |
+| What Nyame spots | Where | What you still have to figure out |
 | --- | --- | --- |
-| Order `O-102` lists 3 units at $85 each. The subtotal is $285, which is $30 above the calculated $255. | Orders, row 2 | Does the invoice include a fee, or is the subtotal wrong? |
-| Order `O-104` appears twice with identical details. | Orders, rows 4 and 5 | Did the export repeat a row, or were there two purchases? |
-| A $140 payment for `O-107` has no matching order. | Payments, row 5 | Do both exports cover the same dates? |
+| `O-102` is 3 units at $85, but the subtotal says $285, which is $30 more than $255. | Orders, row 2 | Is there a fee, or is the subtotal just wrong? |
+| `O-104` shows up twice, exactly the same. | Orders, rows 4 and 5 | Did the export double a row, or were there really two orders? |
+| There's a $140 payment for `O-107` with no order. | Payments, row 5 | Do both exports cover the same dates? |
 
-Open **File review → Red flags**, select a finding and inspect the matching rows. You can add a note, mark the finding as checked and download a plain-text brief or JSON log. Nyame leaves the original files unchanged.
+Go to **File review → Red flags**, pick one and look at the matching rows. You can leave a note, mark it
+as checked, and download a plain-text brief or a JSON log. Your original files never get changed.
 
-## What happens if you upload a criminal case?
+## What about a criminal case?
 
-Choose **Case file** to try fictional witness statements, phone records and a door log. In **Case review**, Nyame shows **Evidence gaps** and questions to verify.
+Pick **Case file** to try some made-up witness statements, phone records and a door log. In **Case review**
+Nyame shows **Evidence gaps** and questions worth checking.
 
-The sample [door log](data/raw/case_MOCK-031_homicide/door_log.tsv) records a keycard entry at `9:05 PM`. Nyame flags that row and two others because the clock readings have no date. A fourth row records a door alarm at `nite`. Nyame preserves that wording and flags the time as unclear.
+The sample [door log](data/raw/case_MOCK-031_homicide/door_log.tsv) has a keycard entry at `9:05 PM`. Nyame
+flags it and two other rows because the times have no date. Another row has a door alarm at `nite`, so
+Nyame keeps that wording and marks the time as unclear.
 
-**What can you conclude?** The log records a card event. It cannot tell you who held the card, whether the alarm happened before or after the entry, or whether a witness was truthful. Nyame cannot authenticate evidence, identify a suspect, establish guilt or solve a case. Do not use it to profile private individuals.
+**So what does that actually tell you?** That a card was used. Not who had the card, not whether the alarm
+went off before or after, and not whether a witness was telling the truth. Nyame can't verify evidence,
+pick out a suspect, decide who's guilty or solve a case. Don't use it to profile private people.
 
-**The web** lets you follow shared values between records. Select a connection to inspect its sources. Two records that mention the same name may refer to different people.
+**The web** lets you follow shared values from record to record. Click a connection to see where it came
+from. Heads up: two records with the same name might be about two different people.
 
-![Nyame’s interactive web showing how records connect through shared values](docs/images/the_web.jpg)
+![Nyame's interactive web showing how records connect through shared values](docs/images/the_web.jpg)
 
-## What gets extracted
+## What it can read
 
-| Input | What you can inspect |
+| Files | What you get |
 | --- | --- |
-| CSV, TSV, Excel, HTML tables, SQLite, Parquet and Feather | Rows and columns, with separate datasets for sheets or tables |
-| JSON, JSON Lines and XML | Structured records with nested fields flattened where possible |
-| Text-based PDFs, notes, Markdown and logs | Readable lines with source references, including PDF page numbers where available |
-| Text within records | Possible names, email addresses, phone numbers, dates, times, amounts, URLs, IP addresses and coordinates |
+| CSV, TSV, Excel, HTML tables, SQLite, Parquet, Feather | Rows and columns, with each sheet or table as its own dataset |
+| JSON, JSON Lines, XML | Records, with nested fields flattened when it can |
+| Text PDFs, notes, Markdown, logs | Lines you can trace back, with PDF page numbers when there are any |
+| Text inside records | Possible names, emails, phone numbers, dates, times, amounts, links, IPs and coordinates |
 
-Nyame suggests a review type from file names, columns and text excerpts. You can change it. **General** checks data quality. **Commercial** checks amounts and order IDs. **Case review** highlights evidence gaps. **Maintenance** looks for recurring faults. **Research** checks sample IDs and unusual measurements. Each mode applies different checks to the same extracted records.
+Nyame guesses what kind of review you want from file names, columns and text, and you can change it.
+**General** checks data quality, **Commercial** checks amounts and order IDs, **Case review** looks for
+evidence gaps, **Maintenance** looks for repeat faults, and **Research** checks sample IDs and weird
+measurements. Same records, different checks.
 
-## Where the results can be incomplete
+## Where it can miss stuff
 
-- **Scans and images.** Nyame has no built-in OCR. A scan without a text layer needs OCR before Nyame can read it. Image uploads appear as file records.
-- **Names and places.** Pattern matching can miss names or mistake ordinary phrases for names. Nyame cannot reliably identify everyone or every location mentioned in a statement.
-- **Dates and times.** The timeline can infer a date or AM/PM from context. It does not reliably reconcile time zones. Check original timestamps before putting events in order.
-- **Connections.** The web samples up to 2,500 rows and lines across files. It can miss later records and spelling variants such as `PHYS 351` and `Physics 351`. **Compare records → Similar labels** suggests possible matches without merging them.
-- **Missing matches.** Automatic ID comparisons require exactly two original tables with the same recognized ID field. A missing match means Nyame did not find it in those imports.
-- **Source references.** Imported row numbers can differ from physical file lines because parsing can remove headers, blank rows or malformed entries. Keep the originals. A clean review does not guarantee a complete import.
+- **Scans and images.** No built-in OCR, so a scan without a text layer needs OCR first. Images just show up
+  as file records.
+- **Names and places.** Pattern matching can miss names or think a normal phrase is a name. It won't catch
+  everyone or every place in a statement.
+- **Dates and times.** The timeline can guess a date or AM/PM from context, and it doesn't really handle
+  time zones. Check the original timestamps before you put things in order.
+- **Connections.** The web samples up to 2,500 rows and lines, so it can miss later records and spelling
+  differences like `PHYS 351` vs `Physics 351`. **Compare records → Similar labels** suggests possible
+  matches without merging them.
+- **Missing matches.** ID comparisons only run on exactly two original tables with the same ID field. "No
+  match" just means Nyame didn't find one in those imports.
+- **Row numbers.** They can be off from the real file lines, since headers, blank rows and broken entries
+  can get dropped. Keep your originals. A clean review doesn't mean nothing was missed.
 
-## Before uploading sensitive records
+## Got sensitive files?
 
-Use the fictional samples on the public demo. Uploaded files go to the Streamlit server, even if you run a language model locally. The app keeps working data in each visitor’s session by default. A configured database can store shared workspaces.
+Stick to the made-up samples on the public demo. Anything you upload goes to the Streamlit server, even if
+your AI model runs locally. By default your data stays in your own session, but a connected database can
+store shared workspaces.
 
-Extraction and rule-based checks work without an AI key. If you choose a cloud assistant, it can receive excerpts of your records and your question. For confidential material, use an authorized private installation and check the storage and provider settings first.
+You don't need an AI key for the extraction or the checks. If you turn on a cloud assistant, it can see
+bits of your records and your question. For confidential stuff, run your own approved install and check the
+storage and provider settings first.
 
-## Run locally
+## Run it yourself
 
-Install Python 3 and download or clone the repository. From the project folder, run
+Get Python 3, download or clone the repo, then from the project folder:
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 -m streamlit run src/app.py --server.address 127.0.0.1
 ```
 
-Alternatively, use `start_nyame.command` on macOS or `start_nyame.bat` on Windows. For a local PostgreSQL workspace, run `docker compose up` and open [localhost:8501](http://localhost:8501).
+Or just double-click `start_nyame.command` (Mac) or `start_nyame.bat` (Windows). Want PostgreSQL too? Run
+`docker compose up` and open [localhost:8501](http://localhost:8501).
 
 <details>
-<summary>Developer guide, optional tools and tests</summary>
+<summary>For developers: extras and tests</summary>
 
-- [File intake](src/intake.py) reads files and extracts candidate values. [Review rules](src/review.py) flag records and retain references. [Comparison tools](src/investigate.py) handle indexed search, label matching, graph paths and pipeline replay.
-- **Clean up** lets you filter, join and reshape tables. **Charts & search** explores values across datasets. **Save & history** exports CSV, Excel, JSON or Parquet and tracks derived tables.
-- **Ask Nyame** supports local Ollama and optional cloud providers. On macOS, inspect [the Ollama launcher](Nyame-Ollama.command) before running it. It can install Ollama, download models and allow the hosted app to contact the local service.
-- [Review guide](docs/file-review.md) covers the optional worker queue, monitoring and deployment settings.
-- [Pipeline benchmarks](docs/benchmarks.md) include file parsing and database operations. [Review benchmarks](docs/review-benchmarks.md) time checks on tables already in memory.
+- [File intake](src/intake.py) reads files and pulls out values. [Review rules](src/review.py) flag records
+  and keep track of where they came from. [Comparison tools](src/investigate.py) do search, label matching,
+  graph paths and pipeline replay.
+- **Clean up** filters, joins and reshapes tables. **Charts & search** lets you poke around across datasets.
+  **Save & history** exports CSV, Excel, JSON or Parquet and keeps track of where each table came from.
+- **Ask Nyame** works with local Ollama and optional cloud providers. On a Mac, take a look at
+  [the Ollama launcher](Nyame-Ollama.command) before running it. It can install Ollama, download models
+  and let the hosted app talk to your local copy.
+- The [review guide](docs/file-review.md) covers the optional worker queue, monitoring and deployment.
+- [Pipeline benchmarks](docs/benchmarks.md) cover file parsing and database stuff.
+  [Review benchmarks](docs/review-benchmarks.md) time the checks on tables already loaded.
 
 ```bash
 python3 -m pip install -r requirements-dev.txt

@@ -30,7 +30,6 @@ def pdf(name, pages, banner=True):
     c.save()
 
 
-# ---------- Tables ----------
 write("sightings_export_FINAL.csv", f"""{BANNER}
 When,Where,Reported by,What happened,Wearing
 4:00 PM,lighthouse cafe,staff schedule,shift start (tessa vale - head chef),
@@ -69,7 +68,6 @@ tips = {"exported_by": "gull harbor tip line", "tips": [
 ]}
 write("TIPS_export.json", json.dumps(tips, indent=2))
 
-# ---------- Statements and notes ----------
 pdf("statement_tessa_vale.pdf", [
     ["#Statement of Tessa Vale (fictional), head chef. Taken Sunday, November 8.",
      "",
@@ -114,7 +112,6 @@ She came back after 9:40 in a green coat, soaking wet, and went straight to the 
 Ten minutes later she was back on the line in her black jacket like nothing happened.
 """)
 
-# ---------- Things Nyame should report, not crash on ----------
 write("empty_notes.txt", "")
 write("OLD_statement_tessa_vale_DRAFT.txt", f"""{BANNER}
 DRAFT - not signed
@@ -134,7 +131,6 @@ for name, label in (("cam2_harbor_fuel_2112.png", "CAM 2  HARBOR FUEL  21:12"),
     d.text((12, 10), label + "   (FICTIONAL)", fill=(220, 220, 220))
     img.save(os.path.join(case, name))
 
-# ---------- For the Compare documents page ----------
 pdf("compare_these/tessa_vale_job_application.pdf", [[
     "#Tessa Vale",
     "tessa.vale@example.com | (555) 310-0117",

@@ -7,7 +7,6 @@ from collections import deque
 
 from normalize import find_clothing, find_vehicle
 
-# How each kind of thing looks in the graph.
 STYLES = {
     "Event":     {"color": "#8d99ae", "shape": "dot", "size": 14},
     "Flagged event": {"color": "#ff5a5f", "shape": "dot", "size": 18},
