@@ -1,0 +1,46 @@
+name: Keep demo awake
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install browser
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install playwright
+          venv/bin/playwright install --with-deps chromium
+      - name: Visit the demo and wake it if needed
+        run: |
+          cat > visit.py <<'EOF'
+          import time
+          from playwright.sync_api import sync_playwright
+
+          URL = "https://nyame-data.streamlit.app"
+
+          with sync_playwright() as p:
+              page = p.chromium.launch().new_page()
+              page.goto(URL, timeout=90000)
+              deadline = time.time() + 300
+              while time.time() < deadline:
+                  wake = page.get_by_role("button", name="get this app back up")
+                  if wake.count():
+                      print("Asleep, waking it up")
+                      wake.first.click()
+                  for frame in page.frames:
+                      box = frame.locator('[data-testid="stMain"] [data-testid="stMarkdownContainer"]')
+                      if box.count():
+                          page.wait_for_timeout(15000)
+                          print("Demo is up")
+                          raise SystemExit(0)
+                  page.wait_for_timeout(5000)
+              raise SystemExit("Demo did not load in 5 minutes")
+          EOF
+          venv/bin/python visit.py
